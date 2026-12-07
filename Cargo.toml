@@ -2,14 +2,48 @@ cargo-features = ["panic-immediate-abort"]
 
 [workspace]
 resolver = "3"
-members = ["rejs"]
+members = [
+  "crate/rejs_core",
+  "crate/rejs_unicode",
+  "crate/rejs_gc",
+  "crate/rejs_object",
+  "crate/rejs_parse",
+  "crate/rejs_bc",
+  "crate/rejs_regex",
+  "crate/rejs_vm",
+  "crate/rejs_builtin",
+  "crate/rejs_jit",
+  "crate/rejs_wasm",
+  "crate/rejs_temporal",
+  "crate/rejs_intl",
+  "crate/rejs_capi",
+  "rejs",
+  "bench/rejs_bench",
+]
 
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
 license = "MulanPSL-2.0"
 repository = ""
-homepage = ""
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+unused_unsafe = "deny"
+
+[workspace.lints.clippy]
+disallowed_types = "deny"
+undocumented_unsafe_blocks = "deny"
+absolute_paths = "deny"
+ptr_as_ptr = "deny"
+ptr_cast_constness = "deny"
+ref_as_ptr = "deny"
+borrow_as_ptr = "deny"
+as_ptr_cast_mut = "deny"
+cast_ptr_alignment = "deny"
+transmute_ptr_to_ptr = "deny"
+useless_transmute = "deny"
+transmutes_expressible_as_ptr_casts = "deny"
 
 # Maximum speed, minimum size. std/core are rebuilt from source with these
 # settings (see `[unstable] build-std` in .cargo/config.toml), so LTO reaches

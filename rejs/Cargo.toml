@@ -1,16 +1,23 @@
 [package]
 name = "rejs"
 homepage = "https://atomgit.com/net3/reweb/blob/main/rejs/README.md"
-description = "rejs"
-keywords = []
-categories = []
-version = "0.1.0"
+description = "Embeddable JavaScript engine and command-line interpreter"
+keywords = ["javascript", "engine", "interpreter", "cli"]
+categories = ["compilers"]
+version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
 
 [features]
-default = []
+default = ["jit", "wasm", "temporal"]
+jit = ["dep:rejs_jit"]
+wasm = ["dep:rejs_wasm"]
+temporal = ["dep:rejs_temporal"]
+intl = ["dep:rejs_intl"]
+full = ["jit", "wasm", "temporal", "intl"]
+qjs-compat = []
+browser = ["full", "qjs-compat"]
 
 [package.metadata.docs.rs]
 all-features = true
@@ -18,6 +25,10 @@ rustdoc-args = ["--cfg", "docsrs"]
 rustc-args = ["-C", "target-feature=+aes"]
 
 [dependencies]
+rejs_intl = { version = "0.1.0", path = "../crate/rejs_intl", optional = true }
+rejs_jit = { version = "0.1.0", path = "../crate/rejs_jit", optional = true }
+rejs_temporal = { version = "0.1.0", path = "../crate/rejs_temporal", optional = true }
+rejs_wasm = { version = "0.1.0", path = "../crate/rejs_wasm", optional = true }
 thiserror = "2"
 
 [dev-dependencies]
@@ -25,3 +36,6 @@ aok = "0.1"
 ctor = "1"
 log = "0.4"
 log_init = "0.1"
+
+[lints]
+workspace = true
