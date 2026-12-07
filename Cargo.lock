@@ -280,6 +280,8 @@ dependencies = [
  "log_init",
  "rejs_intl",
  "rejs_jit",
+ "rejs_opt",
+ "rejs_snapshot",
  "rejs_temporal",
  "rejs_wasm",
  "thiserror",
@@ -312,6 +314,8 @@ version = "0.1.0"
 dependencies = [
  "rejs_intl",
  "rejs_jit",
+ "rejs_opt",
+ "rejs_snapshot",
  "rejs_temporal",
  "rejs_wasm",
  "thiserror",
@@ -346,7 +350,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "rejs_macro"
+version = "0.1.0"
+
+[[package]]
 name = "rejs_object"
+version = "0.1.0"
+dependencies = [
+ "thiserror",
+]
+
+[[package]]
+name = "rejs_opt"
 version = "0.1.0"
 dependencies = [
  "thiserror",
@@ -361,6 +376,13 @@ dependencies = [
 
 [[package]]
 name = "rejs_regex"
+version = "0.1.0"
+dependencies = [
+ "thiserror",
+]
+
+[[package]]
+name = "rejs_snapshot"
 version = "0.1.0"
 dependencies = [
  "thiserror",

@@ -1,0 +1,14 @@
+[package]
+name = "rejs_opt"
+description = "Tier-3 SSA optimizing JIT for the rejs engine"
+keywords = ["javascript", "jit", "optimizer", "ssa"]
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+thiserror = "2.0.21"
+
+[lints]
+workspace = true

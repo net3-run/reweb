@@ -4,8 +4,8 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "C ABI and QuickJS-compatible embedding interface for rejs"
-keywords = ["javascript", "c-abi", "ffi", "quickjs"]
+description = "Modern native C ABI for embedding the rejs JavaScript engine"
+keywords = ["javascript", "c-abi", "ffi", "blink"]
 
 [lib]
 crate-type = ["cdylib", "staticlib", "rlib"]
@@ -13,19 +13,26 @@ crate-type = ["cdylib", "staticlib", "rlib"]
 [dependencies]
 rejs_intl = { version = "0.1.0", path = "../rejs_intl", optional = true }
 rejs_jit = { version = "0.1.0", path = "../rejs_jit", optional = true }
+rejs_opt = { version = "0.1.0", path = "../rejs_opt", optional = true }
+rejs_snapshot = { version = "0.1.0", path = "../rejs_snapshot", optional = true }
 rejs_temporal = { version = "0.1.0", path = "../rejs_temporal", optional = true }
 rejs_wasm = { version = "0.1.0", path = "../rejs_wasm", optional = true }
 thiserror = "2.0.21"
 
 [features]
-default = ["jit", "wasm", "temporal"]
+default = ["snapshot", "jit", "opt-jit", "wasm", "temporal"]
+snapshot = ["dep:rejs_snapshot"]
 jit = ["dep:rejs_jit"]
+opt-jit = ["jit", "dep:rejs_opt"]
 wasm = ["dep:rejs_wasm"]
+wasm-winch = ["wasm", "rejs_wasm/wasm-winch"]
+wasm-jspi = ["wasm", "rejs_wasm/wasm-jspi"]
 temporal = ["dep:rejs_temporal"]
+temporal-fs-tzdb = ["temporal", "rejs_temporal/temporal-fs-tzdb"]
 intl = ["dep:rejs_intl"]
-full = ["jit", "wasm", "temporal", "intl"]
-qjs-compat = []
-browser = ["full", "qjs-compat"]
+intl-compiled-data = ["intl", "rejs_intl/intl-compiled-data"]
+intl-external-data = ["intl", "rejs_intl/intl-external-data"]
+full = ["snapshot", "jit", "opt-jit", "wasm", "temporal", "intl"]
 
 [lints]
 workspace = true

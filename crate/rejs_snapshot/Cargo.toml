@@ -1,0 +1,14 @@
+[package]
+name = "rejs_snapshot"
+description = "Compile-time serialized Realm startup heap snapshots for rejs"
+keywords = ["javascript", "snapshot", "startup", "heap"]
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+thiserror = "2.0.21"
+
+[lints]
+workspace = true

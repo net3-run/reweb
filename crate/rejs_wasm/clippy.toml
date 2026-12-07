@@ -1,5 +1,7 @@
-# rejs_wasm wraps wasmtime internals that may use cross-thread primitives.
-# It still enforces the shared deterministic hashing policy.
+# rejs_wasm is a single-threaded bridge over wasmtime. Cross-thread primitives
+# used inside wasmtime are dependency-internal and not linted here, so this
+# crate needs no exemption. This file replaces the workspace policy instead of
+# extending it, hence the full list.
 disallowed-types = [
   { path = "std::collections::HashMap", reason = "use ihash::HashMap instead" },
   { path = "std::collections::HashSet", reason = "use ihash::HashSet instead" },
@@ -7,4 +9,38 @@ disallowed-types = [
   { path = "std::hash::RandomState", reason = "use ihash::IBuildHasher instead" },
   { path = "std::collections::hash_map::DefaultHasher", reason = "use ihash::IHasher instead" },
   { path = "std::hash::DefaultHasher", reason = "use ihash::IHasher instead" },
+  { path = "std::sync::Arc", reason = "single-threaded engine: use Rc or arena allocation" },
+  { path = "alloc::sync::Arc", reason = "single-threaded engine: use Rc or arena allocation" },
+  { path = "std::sync::Weak", reason = "single-threaded engine: use Rc or arena allocation" },
+  { path = "alloc::sync::Weak", reason = "single-threaded engine: use Rc or arena allocation" },
+  { path = "std::sync::Mutex", reason = "single-threaded engine: use RefCell or arena state" },
+  { path = "std::sync::RwLock", reason = "single-threaded engine: use RefCell or arena state" },
+  { path = "std::sync::atomic::AtomicBool", reason = "single-threaded engine: use Cell instead" },
+  { path = "std::sync::atomic::AtomicI8", reason = "single-threaded engine: use Cell instead" },
+  { path = "std::sync::atomic::AtomicI16", reason = "single-threaded engine: use Cell instead" },
+  { path = "std::sync::atomic::AtomicI32", reason = "single-threaded engine: use Cell instead" },
+  { path = "std::sync::atomic::AtomicI64", reason = "single-threaded engine: use Cell instead" },
+  { path = "std::sync::atomic::AtomicI128", reason = "single-threaded engine: use Cell instead" },
+  { path = "std::sync::atomic::AtomicIsize", reason = "single-threaded engine: use Cell instead" },
+  { path = "std::sync::atomic::AtomicPtr", reason = "single-threaded engine: use Cell instead" },
+  { path = "std::sync::atomic::AtomicU8", reason = "single-threaded engine: use Cell instead" },
+  { path = "std::sync::atomic::AtomicU16", reason = "single-threaded engine: use Cell instead" },
+  { path = "std::sync::atomic::AtomicU32", reason = "single-threaded engine: use Cell instead" },
+  { path = "std::sync::atomic::AtomicU64", reason = "single-threaded engine: use Cell instead" },
+  { path = "std::sync::atomic::AtomicU128", reason = "single-threaded engine: use Cell instead" },
+  { path = "std::sync::atomic::AtomicUsize", reason = "single-threaded engine: use Cell instead" },
+  { path = "core::sync::atomic::AtomicBool", reason = "single-threaded engine: use Cell instead" },
+  { path = "core::sync::atomic::AtomicI8", reason = "single-threaded engine: use Cell instead" },
+  { path = "core::sync::atomic::AtomicI16", reason = "single-threaded engine: use Cell instead" },
+  { path = "core::sync::atomic::AtomicI32", reason = "single-threaded engine: use Cell instead" },
+  { path = "core::sync::atomic::AtomicI64", reason = "single-threaded engine: use Cell instead" },
+  { path = "core::sync::atomic::AtomicI128", reason = "single-threaded engine: use Cell instead" },
+  { path = "core::sync::atomic::AtomicIsize", reason = "single-threaded engine: use Cell instead" },
+  { path = "core::sync::atomic::AtomicPtr", reason = "single-threaded engine: use Cell instead" },
+  { path = "core::sync::atomic::AtomicU8", reason = "single-threaded engine: use Cell instead" },
+  { path = "core::sync::atomic::AtomicU16", reason = "single-threaded engine: use Cell instead" },
+  { path = "core::sync::atomic::AtomicU32", reason = "single-threaded engine: use Cell instead" },
+  { path = "core::sync::atomic::AtomicU64", reason = "single-threaded engine: use Cell instead" },
+  { path = "core::sync::atomic::AtomicU128", reason = "single-threaded engine: use Cell instead" },
+  { path = "core::sync::atomic::AtomicUsize", reason = "single-threaded engine: use Cell instead" },
 ]
