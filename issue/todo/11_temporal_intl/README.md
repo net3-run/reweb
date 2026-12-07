@@ -1,6 +1,6 @@
 # 工期 11：TC39 Temporal 与模块化 ECMA-402 Intl（4 组合正交互操作）
 
-分别以独立可裁剪 crate `rejs_temporal`（`temporal_rs 0.2.6` + 可选外部文件系统 TZDB）与 `rejs_intl`（`icu` 2.4.0 + `icu_experimental` 0.7.0 + `icu_provider_blob` 2.4.0 叠加数据模型）实现完整三浏览器 Temporal 与 ECMA-402 Intl 标准，依托 `rejs_vm` 轻量纯数据 `TemporalRepr` 与零-`dyn` `TemporalHookTable`/`IntlHookTable` 实现**全部 4 种特性组合（`!T!I`、`T!I`、`!TI`、`TI`）无环协同互操作**（Wave 6 仅交付本包，不修改 `rejs_capi`/`rejs`）。
+分别以独立可裁剪 crate `rejs_temporal`（`temporal_rs` 最新稳定版 + 可选外部文件系统 TZDB）与 `rejs_intl`（`icu`、`icu_experimental`、`icu_provider_blob` 均取最新稳定版的叠加数据模型）实现完整三浏览器 Temporal 与 ECMA-402 Intl 标准，依托 `rejs_vm` 轻量纯数据 `TemporalRepr` 与零-`dyn` `TemporalHookTable`/`IntlHookTable` 实现**全部 4 种特性组合（`!T!I`、`T!I`、`!TI`、`TI`）无环协同互操作**（Wave 6 仅交付本包，不修改 `rejs_capi`/`rejs`）。
 
 - 波次：第 6 波（与 [08_capi_miniblink](../08_capi_miniblink/README.md) `040`..`043`、[09_jit_baseline](../09_jit_baseline/README.md)、[10_wasm_runtime](../10_wasm_runtime/README.md) 并行）
 - 涉及包：`rejs_temporal`、`rejs_intl`

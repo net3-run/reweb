@@ -11,7 +11,8 @@
 ## 二、核心设计与规范要求
 
 1. **ICU4X 2.x 真实组件边界与叠加数据架构（`Cargo.toml`, `lib.rs`）**：
-   - 使用 **`cargo add -p rejs_intl`** 按需接入 `icu`、`icu_experimental` 与 `icu_provider_blob`；**删除多余 `crate/rejs_intl/clippy.toml`**。已核实版本：`icu` `2.4.0`（特性含 `compiled_data`、`serde`）、`icu_experimental` `0.7.0`（模块 `dimension`/`displaynames`/`duration`/`measure`/`personnames`/`relativetime`/`transliterate`/`units`）、`icu_provider_blob` `2.4.0`；两者主版本号不同步，升级时任一方跳动都要重新核实 `BlobDataProvider` 的数据格式兼容性。
+   - 使用 **`cargo add -p rejs_intl`** 按需接入 `icu`、`icu_experimental` 与 `icu_provider_blob`（不带版本号，取最新稳定版；下列版本号是 2026-12-07 的核实快照）；**删除多余 `crate/rejs_intl/clippy.toml`**。快照：`icu` `2.4.0`（特性含 `compiled_data`、`serde`）、`icu_experimental` `0.7.0`（模块 `dimension`/`displaynames`/`duration`/`measure`/`personnames`/`relativetime`/`transliterate`/`units`）、`icu_provider_blob` `2.4.0`；`icu_experimental` 与 `icu` 主版本号不同步（它要求 `icu_* ~2.4.0`），升级时任一方跳动都要重新核实 `BlobDataProvider` 的数据格式兼容性。
+   - **接入方式**：`icu` 系组件的默认特性都自带 `compiled_data`（已核实 `icu_datetime` 默认 `["compiled_data", "ixdtf"]`、`icu_segmenter` 默认 `["compiled_data", "auto"]`、`icu_collator` 默认 `["compiled_data"]`、`icu_normalizer` 默认 `["compiled_data", "utf8_iter", "utf16_iter"]`、`icu_experimental` 默认 `["compiled_data"]`）。因此必须 `--no-default-features` 接入，再逐个补回功能性特性（`ixdtf`/`auto`/`utf8_iter`/`utf16_iter` 等按需），数据特性只经 `intl-compiled-data` 转发各组件的 `compiled_data`；否则单独开启 `intl-external-data` 时数据仍会被编进二进制。
    - `intl-compiled-data` 与 `intl-external-data` 严格**可同时开启**（优先查找运行时注入的外部 `.postcard` `BlobDataProvider`，缺省回退编译期内置数据）。
 2. **`Intl.Locale` 与全局辅函数（`locale.rs`）**：
    - `Intl.getCanonicalLocales`、`Intl.supportedValuesOf`。

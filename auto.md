@@ -60,6 +60,7 @@ flowchart TD
 2. **Code Review 红线**（对照 [skill/rust.md](skill/rust.md) 与 [clippy.toml](clippy.toml)）：
    - 严禁 `#[allow(...)]` / `#![allow(...)]` 绕过警告、热路径 `dyn`、单线程包引入 `Arc`/`Mutex`/`RwLock`/`Atomic*`、任何 `std::collections::{HashMap,HashSet}`。
    - 严禁英文复数标识符（集合变量用 `_li` 后缀，枚举集合变体用 `XxxList`；ECMA-262 规定的 JS 属性名字符串如 `keys`/`values`/`getOwnPropertyNames` 不在此列）；单源码文件 <= 800 行；公共接口极简无冗余 `pub use`；`unsafe` 块具备准确英文 `// SAFETY:` 不变式。
+   - 依赖只允许最新稳定版：`Cargo.toml` 里不得出现 `@版本` 解析出的 `=`/`<` 锁定或降级（`cargo add` 默认写入的 caret 版本即可）。
    - 检查时间/空间复杂度、是否存在冗余堆分配或二次遍历、单测是否置于 `tests/` 且真实覆盖边界而非废话断言。
 3. **审查流转**：
    - 全部通过：执行 `./tool/issueReview.js <done_id...>` 归档至 `issue/reviewed/` 并销毁临时分支/worktree。

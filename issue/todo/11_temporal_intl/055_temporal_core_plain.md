@@ -11,7 +11,8 @@ V8（Chrome）与 Boa 均已选用纯 Rust 的 `temporal_rs` 实现 TC39 Tempora
 ## 二、核心设计与规范要求
 
 1. **纯净无锁依赖与宿主时钟/TZDB 提供者（`Cargo.toml`, `now.rs`）**：
-   - 使用 **`cargo add -p rejs_temporal temporal_rs@0.2 --no-default-features --features compiled_data,sys`** 与 `timezone_provider`。已核实 `temporal_rs` `0.2.6`：默认特性仅 `[sys-local]`，`sys = ["std", "compiled_data", "dep:web-time"]`（已含编译期内嵌 TZDB），`--no-default-features` 关掉 `sys-local` 后本地时区改由宿主钩子注入；预留可选特性 **`temporal-fs-tzdb`**（借助 `timezone_provider::tzif::FsTzdbProvider` 加载外部 TZDB，`CompiledTzdbProvider` 对应内嵌数据）。
+   - 使用 **`cargo add -p rejs_temporal temporal_rs --no-default-features --features compiled_data,sys`** 与 **`cargo add -p rejs_temporal timezone_provider --optional --features tzif`**（均不带版本号，取最新稳定版）。2026-12-07 核实 `temporal_rs` `0.2.6`：默认特性仅 `[sys-local]`，`sys = ["std", "compiled_data", "dep:web-time"]`（已含编译期内嵌 TZDB），`--no-default-features` 关掉 `sys-local` 后本地时区改由宿主钩子注入。
+   - 可选特性 **`temporal-fs-tzdb = ["dep:timezone_provider"]`**：`timezone_provider` `0.2.6` 的 `tzif` 模块受 `#[cfg(feature = "tzif")]` 门控，不开该特性则模块不存在；其中 `FsTzdbProvider`（读外部 TZDB）与 `CompiledTzdbProvider`（内嵌数据）是两个类型别名，默认走内嵌、开启本特性后可切换到外部文件。
    - 严禁创建 `crate/rejs_temporal/clippy.toml`（与 `001r1` 对齐）；`TemporalHostProvider` 通过可注入纯函数指针钩子提供毫秒/纳秒时钟与时区覆盖。
    - **GC `needs_drop == false` 铁律**：所有 Temporal 堆细胞内时区/日历标识统一存 **`AtomId`** 或纯值枚举（`!needs_drop::<JsTemporalCell>()`），防止 Nursery Bump 复位泄漏堆外字符串！
 2. **`Temporal.Now` 与 `Instant`（`now.rs`, `instant.rs`）**：

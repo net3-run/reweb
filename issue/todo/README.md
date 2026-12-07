@@ -25,8 +25,8 @@
 | [07_async_module](07_async_module/README.md) | W5 | `rejs_bc`、`rejs_vm`、`rejs_builtin`、`rejs` | `035`..`039`（5 单） | `04`, `05`, `06`, `066`, `068` | 无栈生成器 + `Iterator` 全套、核心 `Promise` + 微任务、`async`/`using`/`Array.fromAsync`、ESM(`json`/`text`)/TLA、`rejs` CLI（含 `--no-jit`） |
 | [08_capi_miniblink](08_capi_miniblink/README.md) | W6 | `rejs_capi` | `040`..`045`（6 单） | `07`, `054`, `056`, `058` | 纯原生 `include/rejs.h`（零 `qjs-compat`）、O(1) `HandleScope` + `PersistTable`、7 钩子 DOM 拦截器、`SCAN->FREE` + 协同 GC、C++20 Blink + ASan |
 | [09_jit_baseline](09_jit_baseline/README.md) | W6 | `rejs_jit`、`rejs_vm` | `046`..`050`（5 单） | `04`, `067` | W^X（`MAP_JIT`/`memfd` 双映射）与 `JitHookTable`、AArch64/x86_64 汇编器、Sparkplug 级基线 JIT + 内联分配/写屏障、OSR 与差分测试 |
-| [10_wasm_runtime](10_wasm_runtime/README.md) | W6 | `rejs_wasm` | `051`..`054`（4 单） | `07` | 最小化 `wasmtime` `^51`（Cranelift+Winch+GC+Threads）、`ResourceLimiter` 防增长 UAF、WasmGC/EH/Memory64/`toResizableBuffer`/JS String Builtins/JSPI |
-| [11_temporal_intl](11_temporal_intl/README.md) | W6 | `rejs_temporal`、`rejs_intl` | `055`..`058`（4 单） | `07` | `temporal_rs` 0.2.6 与 `icu` 2.4.0（`icu_experimental` 0.7.0 + `icu_provider_blob` 2.4.0），完整 `Temporal`/`Intl` 与 4 组合互操作 |
+| [10_wasm_runtime](10_wasm_runtime/README.md) | W6 | `rejs_wasm` | `051`..`054`（4 单） | `07` | 最小化 `wasmtime`（最新稳定版；Cranelift+Winch+GC+Threads）、`ResourceLimiter` 防增长 UAF、WasmGC/EH/Memory64/`toResizableBuffer`/JS String Builtins/JSPI |
+| [11_temporal_intl](11_temporal_intl/README.md) | W6 | `rejs_temporal`、`rejs_intl` | `055`..`058`（4 单） | `07` | `temporal_rs` 与 `icu`（均为最新稳定版；`icu_experimental` + `icu_provider_blob` 叠加数据模型），完整 `Temporal`/`Intl` 与 4 组合互操作 |
 | [12_bench_compat](12_bench_compat/README.md) | W7 | `rejs_bench`、`rejs` | `059`..`064`（6 单） | `05` (早鸟), `07`..`11` | 进程内 FFI 与隔离 CLI 双组对比、`compat.nt` + 固定 SHA `test262` + `javascript-zoo` `conformance/`、action/s3up、双轨差分 Fuzz |
 | [13_macro_snapshot](13_macro_snapshot/README.md) | W1/W3/W5 | `rejs_macro`、`rejs_parse`、`rejs_vm`、`rejs_snapshot` | `065`..`068`（4 单） | `001r1`, `014`/`020`/`028` | `rejs_macro` 零 `dyn` 过程宏、V8 Pre-Parser 懒跳过、统一 `FeedbackVector`/`CacheIR`、`< 50 µs` 编译期 Realm 启动堆快照 |
 | [14_opt_jit_maglev](14_opt_jit_maglev/README.md) | W7 | `rejs_opt`、`rejs_jit`、`rejs_vm` | `069`..`076`（8 单） | `050`, `067` | **Tier-3 Maglev 级 SSA 优化 JIT**：Oracle + CFG-SSA、多态内联与内建降级、类型特化与 `i32`/`f64` 拆箱、GVN/LICM/BCE、逃逸分析/标量替换、双轨 regalloc+StackMap、ARM64/x64 代码生成、Eager/Lazy Deopt + OSR |
@@ -63,6 +63,7 @@
 
 ## 五、参考实现查阅约定
 
+- **依赖版本**：第三方 crate 一律取最新稳定版——`cargo add` 不带版本号（默认即最新），禁止 `@版本`、`=`、`<` 之类锁定或降级；卡片里标注的版本号只是 2026-12-07 的核实快照，开工时以实际解析到的版本为准，并用 `cargo info <crate>` 复核特性清单。
 - **路径基准**：任务卡与各工期 README 里以 `./` 或 `../git/` 开头的反引号路径一律相对仓库根目录；后者指向仓库旁的只读参考源码，克隆清单见 [../../../REFERENCE_REPOS.md](../../../REFERENCE_REPOS.md)（执行仓库旁的 `scripts/clone-refs.sh` 即可一次拉齐）。
 - **V8 对照**：`../git/v8` 是主干快照 `ff1932435f`（2026-12-06，V8 16.1.0 候选）。[zoo.js.org](https://zoo.js.org/) 榜单基线是 V8 14.7.0，两者版本不同：对照实现以源码为准，对标分数时必须在基准元数据里记录实际对比的 V8 构建版本。
 - **检索方式**：`./search.sh` 只索引本仓库；查 V8 及其他参考仓库用 `codegraph explore -p ../git/v8 "<符号名>"`，或退回 `rg "<符号名>" ../git/v8/src`。V8 的内建实现文件带 `builtins-` 前缀（如 `src/builtins/builtins-number.cc`），Torque 源码为 `.tq`，字节码校验器在 `src/sandbox/`，`test/cctest` 已并入 `test/unittests/`。
