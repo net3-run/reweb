@@ -1,0 +1,5 @@
+error: a generic field is never traced automatically; annotate it with #[gc(trace)] (and bound the parameter by the trace trait) or #[gc(skip)]
+  --> tests/ui/gc_trace_requires_generic_annotation.rs:14:10
+   |
+14 |   value: T,
+   |          ^

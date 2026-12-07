@@ -1,0 +1,5 @@
+error: builtin hooks must return an owned type; a borrowed return needs an explicit lifetime
+ --> tests/ui/js_builtin_rejects_borrowed_return.rs:6:10
+  |
+6 |   pub fn first(left: &[u8], right: &[u8]) -> &[u8] {
+  |          ^^^^^

@@ -1,0 +1,5 @@
+error: conflicting gc options on one field
+  --> tests/ui/gc_trace_rejects_conflicting_mark.rs:20:15
+   |
+20 |   #[gc(trace, skip)]
+   |               ^^^^

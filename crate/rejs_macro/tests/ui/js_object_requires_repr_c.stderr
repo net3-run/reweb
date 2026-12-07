@@ -1,0 +1,5 @@
+error: js_object requires #[repr(C)] to guarantee a stable field layout
+ --> tests/ui/js_object_requires_repr_c.rs:6:8
+  |
+6 | struct Bad {
+  |        ^^^

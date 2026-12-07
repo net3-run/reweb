@@ -1,0 +1,5 @@
+error: GC pointer is hidden inside this type; annotate it with #[gc(trace)] (the wrapper must implement the trace trait) or #[gc(skip)]
+  --> tests/ui/gc_trace_rejects_hidden_ptr.rs:18:8
+   |
+18 |   ptr: Option<mock_gc::GcPtr<u8>>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^
