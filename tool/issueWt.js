@@ -1,8 +1,9 @@
 #!/usr/bin/env -S bun
 import { existsSync } from 'node:fs'
 import { lstat, mkdir, readdir, readlink, rm, symlink } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
+import { dirname, isAbsolute, join } from 'node:path'
 import read from '@1-/read'
+import write from '@3-/write'
 import {
   DONE_DIR,
   ERR_BAD_ARG,
@@ -17,7 +18,8 @@ import cmdRun from './lib/cmdRun.js'
 import { codegraphSync } from './lib/codegraphSync.js'
 import { ROOT, WT_BASE, repoGitExists } from './lib/repo.js'
 
-const LINK_REL_LI = ['target', 'node_modules', '.codegraph', 'sh', 'skill'],
+const LINK_REL_LI = ['node_modules', '.codegraph', 'sh', 'skill'],
+  WT_EXCLUDE_REL_LI = ['target', ...LINK_REL_LI],
   CONFLICT_MARKER_RE = /^(?:<{7}(?: |$)|={7}$|>{7}(?: |$))/m,
   USAGE = [
     'usage:',
@@ -28,8 +30,8 @@ const LINK_REL_LI = ['target', 'node_modules', '.codegraph', 'sh', 'skill'],
     '  ./tool/issueWt.js purge <slug...>'
   ].join('\n'),
   pathExists = async (path) => {
-    const st = await lstat(path).catch(() => null)
-    return st !== null
+    const info = await lstat(path).catch(() => null)
+    return info !== null
   },
   linkCreate = async (src, dst) => {
     if (await pathExists(dst)) return false
@@ -37,14 +39,54 @@ const LINK_REL_LI = ['target', 'node_modules', '.codegraph', 'sh', 'skill'],
     await symlink(src, dst)
     return true
   },
+  targetCopyOnWrite = async (src, dst) => {
+    if (await pathExists(dst)) return false
+    if (!existsSync(src)) {
+      await mkdir(dst, { recursive: true })
+      return true
+    }
+    const copy_cmd =
+        process.platform === 'darwin'
+          ? ['cp', '-cR', src, dst]
+          : ['cp', '-a', '--reflink=auto', src, dst],
+      [copy_code] = await cmdRun(copy_cmd, ROOT)
+    if (copy_code === 0) return true
+    await rm(dst, { recursive: true, force: true }).catch(() => null)
+    await mkdir(dst, { recursive: true })
+    return true
+  },
+  wtPrivateExcludeEnsure = async (wt_dir) => {
+    const [code, out] = await cmdRun(
+      ['git', 'rev-parse', '--git-path', 'info/exclude'],
+      wt_dir
+    )
+    if (code !== 0 || !out.trim()) return
+    const raw_path = out.trim(),
+      exclude_path = isAbsolute(raw_path) ? raw_path : join(wt_dir, raw_path),
+      existing = existsSync(exclude_path) ? await read(exclude_path) : '',
+      line_li = existing.split(/\r?\n/).filter(Boolean),
+      line_set = new Set(line_li)
+    let changed = false
+    for (let idx = 0; idx < WT_EXCLUDE_REL_LI.length; ++idx) {
+      const rel = WT_EXCLUDE_REL_LI[idx]
+      if (!line_set.has(rel)) {
+        line_li.push(rel)
+        changed = true
+      }
+    }
+    if (changed) write(exclude_path, line_li.join('\n') + '\n')
+  },
   wtLinkExcludeList = async (wt_dir, root_dir) => {
     const exclude_li = []
-    for (let i = 0; i < LINK_REL_LI.length; ++i) {
-      const rel = LINK_REL_LI[i],
+    if (await pathExists(join(wt_dir, 'target'))) {
+      exclude_li.push('target')
+    }
+    for (let idx = 0; idx < LINK_REL_LI.length; ++idx) {
+      const rel = LINK_REL_LI[idx],
         src = join(root_dir, rel),
         dst = join(wt_dir, rel),
-        st = await lstat(dst).catch(() => null)
-      if (st && st.isSymbolicLink()) {
+        info = await lstat(dst).catch(() => null)
+      if (info && info.isSymbolicLink()) {
         const target = await readlink(dst).catch(() => '')
         if (target === src) exclude_li.push(rel)
       }
@@ -57,8 +99,8 @@ const LINK_REL_LI = ['target', 'node_modules', '.codegraph', 'sh', 'skill'],
     const seen = new Set(),
       path_li = [],
       line_li = u_out.split(/\r?\n/)
-    for (let i = 0; i < line_li.length; ++i) {
-      const line = line_li[i],
+    for (let idx = 0; idx < line_li.length; ++idx) {
+      const line = line_li[idx],
         tab = line.indexOf('\t')
       if (tab === -1) continue
       const file = line.slice(tab + 1).trim()
@@ -77,7 +119,7 @@ const LINK_REL_LI = ['target', 'node_modules', '.codegraph', 'sh', 'skill'],
     if (d_code === 0 && d_out.trim()) {
       return d_out
         .split(/\r?\n/)
-        .map((s) => s.trim())
+        .map((line) => line.trim())
         .filter(Boolean)
     }
     return unmergedPathList(dir)
@@ -89,21 +131,45 @@ const LINK_REL_LI = ['target', 'node_modules', '.codegraph', 'sh', 'skill'],
     )
     return code === 0
   },
+  branchHasUnmergedCommit = async (dir, branch) => {
+    if (!(await branchExists(dir, branch))) return false
+    const [code, out] = await cmdRun(
+      ['git', 'rev-list', '--count', 'HEAD..' + branch],
+      dir
+    )
+    return code === 0 && Number.parseInt(out.trim(), 10) > 0
+  },
+  cargoLockAutoResolve = async (root_dir) => {
+    const [chk_code] = await cmdRun(
+      ['git', 'checkout', '--ours', '--', 'Cargo.lock'],
+      root_dir
+    )
+    if (chk_code !== 0) return false
+    const [gen_code] = await cmdRun(['cargo', 'generate-lockfile'], root_dir)
+    if (gen_code !== 0) return false
+    const [add_code] = await cmdRun(
+      ['git', 'add', '--', 'Cargo.lock'],
+      root_dir
+    )
+    if (add_code !== 0) return false
+    const [cm_code] = await cmdRun(['git', 'commit', '--no-edit'], root_dir)
+    return cm_code === 0
+  },
   porcelainHasChange = (raw_out, exclude_li) => {
     if (!raw_out) return false
     const exclude_set = new Set(exclude_li),
       entry_li = raw_out.split('\0')
     let skip_next = false
-    for (let i = 0; i < entry_li.length; ++i) {
-      const entry = entry_li[i]
+    for (let idx = 0; idx < entry_li.length; ++idx) {
+      const entry = entry_li[idx]
       if (!entry) continue
       if (skip_next) {
         skip_next = false
         continue
       }
-      const x = entry[0],
+      const status_ch = entry[0],
         path = entry.slice(3)
-      if (x === 'R' || x === 'C') skip_next = true
+      if (status_ch === 'R' || status_ch === 'C') skip_next = true
       if (!exclude_set.has(path)) return true
     }
     return false
@@ -141,8 +207,8 @@ export const branchName = (slug) => 'issue/' + slug,
     if (mh_code === 0) {
       const unmerged_li = await unmergedPathList(dir),
         unresolved_li = []
-      for (let i = 0; i < unmerged_li.length; ++i) {
-        const rel = unmerged_li[i],
+      for (let idx = 0; idx < unmerged_li.length; ++idx) {
+        const rel = unmerged_li[idx],
           abs = join(dir, rel)
         if (!existsSync(abs)) continue
         const content = await read(abs)
@@ -154,6 +220,9 @@ export const branchName = (slug) => 'issue/' + slug,
       const [add_code, add_out] = await cmdRun(['git', 'add', '-A'], dir)
       if (add_code !== 0) {
         throw [ERR_BAD_ARG, 'git add failed in ' + dir + ': ' + add_out]
+      }
+      if (exclude_li.length > 0) {
+        await cmdRun(['git', 'reset', '-q', 'HEAD', '--', ...exclude_li], dir)
       }
       const [cm_code, cm_out] = await cmdRun(
         ['git', 'commit', '--no-edit'],
@@ -211,9 +280,17 @@ export const branchName = (slug) => 'issue/' + slug,
   },
   wtCreate = async (slug, root_dir = ROOT, wt_base = WT_BASE) => {
     await wtRemove(slug, root_dir, wt_base)
+    const branch = branchName(slug)
+    if (await branchHasUnmergedCommit(root_dir, branch)) {
+      throw [
+        ERR_BAD_ARG,
+        'branch ' +
+          branch +
+          ' has unmerged commits; merge or purge it before recreating'
+      ]
+    }
     await mkdir(wt_base, { recursive: true })
     const wt_dir = wtDir(slug, wt_base),
-      branch = branchName(slug),
       [code, out] = await cmdRun(
         ['git', 'worktree', 'add', '-B', branch, wt_dir, 'HEAD'],
         root_dir
@@ -221,14 +298,17 @@ export const branchName = (slug) => 'issue/' + slug,
     if (code !== 0) {
       throw [ERR_BAD_ARG, 'worktree add failed: ' + out]
     }
+    await wtPrivateExcludeEnsure(wt_dir)
     const linked_li = []
-    for (let i = 0; i < LINK_REL_LI.length; ++i) {
-      const rel = LINK_REL_LI[i],
+    if (
+      await targetCopyOnWrite(join(root_dir, 'target'), join(wt_dir, 'target'))
+    ) {
+      linked_li.push('target')
+    }
+    for (let idx = 0; idx < LINK_REL_LI.length; ++idx) {
+      const rel = LINK_REL_LI[idx],
         src = join(root_dir, rel),
         dst = join(wt_dir, rel)
-      if (rel === 'target' && !existsSync(src)) {
-        await mkdir(src, { recursive: true })
-      }
       if (!existsSync(src)) continue
       if (await linkCreate(src, dst)) linked_li.push(rel)
     }
@@ -252,7 +332,7 @@ export const branchName = (slug) => 'issue/' + slug,
     const branch = branchName(slug)
     if (!(await branchExists(root_dir, branch))) {
       await wtRemove(slug, root_dir, wt_base)
-      return { ok: true, slug, merged: false, conflict_li: [] }
+      return { ok: true, slug, merged: false, conflict_li: [], err_out: '' }
     }
     const save_res = await repoAutoSave(
       root_dir,
@@ -269,7 +349,8 @@ export const branchName = (slug) => 'issue/' + slug,
         ok: false,
         slug,
         merged: false,
-        conflict_li: save_res.conflict_li
+        conflict_li: save_res.conflict_li,
+        err_out: ''
       }
     }
     const [cnt_code, cnt_out] = await cmdRun(
@@ -278,18 +359,26 @@ export const branchName = (slug) => 'issue/' + slug,
     )
     if (cnt_code === 0 && Number.parseInt(cnt_out.trim(), 10) === 0) {
       await wtRemove(slug, root_dir, wt_base)
-      return { ok: true, slug, merged: false, conflict_li: [] }
+      return { ok: true, slug, merged: false, conflict_li: [], err_out: '' }
     }
-    const [m_code] = await cmdRun(
+    const [m_code, m_out] = await cmdRun(
       ['git', 'merge', '--no-ff', branch, '-m', merge_msg],
       root_dir
     )
     if (m_code !== 0) {
       const conflict_li = await conflictPathList(root_dir)
-      return { ok: false, slug, merged: false, conflict_li }
+      if (
+        conflict_li.length === 1 &&
+        conflict_li[0] === 'Cargo.lock' &&
+        (await cargoLockAutoResolve(root_dir))
+      ) {
+        await wtRemove(slug, root_dir, wt_base)
+        return { ok: true, slug, merged: true, conflict_li: [], err_out: '' }
+      }
+      return { ok: false, slug, merged: false, conflict_li, err_out: m_out }
     }
     await wtRemove(slug, root_dir, wt_base)
-    return { ok: true, slug, merged: true, conflict_li: [] }
+    return { ok: true, slug, merged: true, conflict_li: [], err_out: '' }
   },
   wtPurge = async (slug, root_dir = ROOT, wt_base = WT_BASE) => {
     await wtRemove(slug, root_dir, wt_base)
@@ -320,8 +409,8 @@ if (import.meta.main) {
   if (cmd === 'list') {
     const wt_li = await wtList()
     console.log('worktrees (' + String(wt_li.length) + '):')
-    for (let i = 0; i < wt_li.length; ++i) {
-      console.log('  - ' + join(WT_BASE, wt_li[i]))
+    for (let idx = 0; idx < wt_li.length; ++idx) {
+      console.log('  - ' + join(WT_BASE, wt_li[idx]))
     }
     process.exit(0)
   }
@@ -331,12 +420,12 @@ if (import.meta.main) {
     process.exit(1)
   }
   if (cmd === 'create') {
-    for (let i = 0; i < arg_li.length; ++i) {
-      const q = arg_li[i],
-        found = await issueFindIn(q, [ING_DIR, TODO_DIR, DONE_DIR]).catch(
+    for (let idx = 0; idx < arg_li.length; ++idx) {
+      const query = arg_li[idx],
+        found = await issueFindIn(query, [ING_DIR, TODO_DIR, DONE_DIR]).catch(
           () => null
         ),
-        slug = found ? found[0] : q,
+        slug = found ? found[0] : query,
         res = await wtCreate(slug)
       console.log('created: ' + res.wt_dir + ' (' + res.branch + ')')
     }
@@ -344,12 +433,20 @@ if (import.meta.main) {
   }
   if (cmd === 'merge') {
     let any_merged = false
-    for (let i = 0; i < arg_li.length; ++i) {
-      const [slug, dev_msg, merge_msg] = await metaMsgResolve(arg_li[i], ROOT),
+    for (let idx = 0; idx < arg_li.length; ++idx) {
+      const [slug, dev_msg, merge_msg] = await metaMsgResolve(
+          arg_li[idx],
+          ROOT
+        ),
         res = await wtMerge(slug, dev_msg, merge_msg)
       if (!res.ok) {
         console.error(
-          'merge conflict on ' + res.slug + ': ' + res.conflict_li.join(', ')
+          'merge conflict on ' +
+            res.slug +
+            ': ' +
+            (res.conflict_li.length > 0
+              ? res.conflict_li.join(', ')
+              : res.err_out)
         )
         process.exit(1)
       }
@@ -360,16 +457,18 @@ if (import.meta.main) {
     process.exit(0)
   }
   if (cmd === 'clean') {
-    for (let i = 0; i < arg_li.length; ++i) {
-      const removed = await wtRemove(arg_li[i])
+    for (let idx = 0; idx < arg_li.length; ++idx) {
+      const removed = await wtRemove(arg_li[idx])
       console.log('cleaned: ' + removed)
     }
     process.exit(0)
   }
   if (cmd === 'purge') {
-    for (let i = 0; i < arg_li.length; ++i) {
-      const deleted = await wtPurge(arg_li[i])
-      console.log('purged: ' + arg_li[i] + ' branch_deleted=' + String(deleted))
+    for (let idx = 0; idx < arg_li.length; ++idx) {
+      const deleted = await wtPurge(arg_li[idx])
+      console.log(
+        'purged: ' + arg_li[idx] + ' branch_deleted=' + String(deleted)
+      )
     }
     process.exit(0)
   }

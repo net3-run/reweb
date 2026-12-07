@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs'
 import { mkdir, readdir, rename } from 'node:fs/promises'
-import { basename, isAbsolute, join, relative } from 'node:path'
+import { basename, isAbsolute, join, relative, resolve } from 'node:path'
 import read from '@1-/read'
 import write from '@3-/write'
 import { ROOT } from './lib/repo.js'
@@ -14,8 +14,10 @@ const SKIP_FILE_SET = new Set(['README.md', '00_index.md']),
     const hit = line_li.find((line) => line.startsWith(prefix))
     return hit ? hit.slice(prefix.length).trim() : ''
   },
-  delimMatch = (base, q) =>
-    base.startsWith(q + '_') || base.startsWith(q + '-') || base === q + MD_EXT
+  delimMatch = (base, query) =>
+    base.startsWith(query + '_') ||
+    base.startsWith(query + '-') ||
+    base === query + MD_EXT
 
 export const ISSUE_DIR = join(ROOT, 'issue'),
   TODO_DIR = join(ISSUE_DIR, 'todo'),
@@ -68,8 +70,8 @@ export const ISSUE_DIR = join(ROOT, 'issue'),
     if (!existsSync(dir)) return []
     const entry_li = await readdir(dir, { withFileTypes: true }),
       out_li = []
-    for (let i = 0; i < entry_li.length; ++i) {
-      const entry = entry_li[i]
+    for (let idx = 0; idx < entry_li.length; ++idx) {
+      const entry = entry_li[idx]
       if (entry.isFile()) {
         if (entry.name.endsWith(MD_EXT) && !SKIP_FILE_SET.has(entry.name)) {
           out_li.push(entry.name)
@@ -78,8 +80,8 @@ export const ISSUE_DIR = join(ROOT, 'issue'),
         const sub_li = await readdir(join(dir, entry.name), {
           withFileTypes: true
         })
-        for (let j = 0; j < sub_li.length; ++j) {
-          const sub = sub_li[j]
+        for (let sub_idx = 0; sub_idx < sub_li.length; ++sub_idx) {
+          const sub = sub_li[sub_idx]
           if (
             sub.isFile() &&
             sub.name.endsWith(MD_EXT) &&
@@ -95,14 +97,13 @@ export const ISSUE_DIR = join(ROOT, 'issue'),
   issueFind = async (query, dir = TODO_DIR) => {
     const clean = String(query ?? '').trim()
     if (!clean) throw [ERR_BAD_ARG, 'empty issue query']
-    const direct_path = isAbsolute(clean) ? clean : join(ROOT, clean)
+    const direct_path = resolve(isAbsolute(clean) ? clean : join(ROOT, clean)),
+      resolved_dir = resolve(dir)
     if (clean.endsWith(MD_EXT) && existsSync(direct_path)) {
-      const rel = relative(dir, direct_path)
-      return [
-        slugFromName(basename(direct_path)),
-        direct_path,
-        rel.startsWith('..') ? basename(direct_path) : rel
-      ]
+      const rel = relative(resolved_dir, direct_path)
+      if (rel && !rel.startsWith('..') && !isAbsolute(rel)) {
+        return [slugFromName(basename(direct_path)), direct_path, rel]
+      }
     }
     const rel_li = await issueList(dir),
       exact = rel_li.find((rel) => {
@@ -131,24 +132,13 @@ export const ISSUE_DIR = join(ROOT, 'issue'),
     throw [ERR_ISSUE_MISSING, clean, dir]
   },
   issueFindIn = async (query, dir_li) => {
-    for (let i = 0; i < dir_li.length; ++i) {
-      const dir = dir_li[i],
-        rel_li = await issueList(dir),
-        clean = String(query ?? '').trim(),
-        has_exact = rel_li.some((rel) => {
-          const base = basename(rel)
-          return (
-            rel === clean ||
-            rel === clean + MD_EXT ||
-            base === clean ||
-            base === clean + MD_EXT ||
-            delimMatch(base, clean) ||
-            base.startsWith(clean)
-          )
-        })
-      if (has_exact) {
-        const [slug, abs_path, rel_path] = await issueFind(clean, dir)
+    for (let idx = 0; idx < dir_li.length; ++idx) {
+      const dir = dir_li[idx]
+      try {
+        const [slug, abs_path, rel_path] = await issueFind(query, dir)
         return [slug, abs_path, rel_path, dir]
+      } catch (err) {
+        if (!Array.isArray(err) || err[0] !== ERR_ISSUE_MISSING) throw err
       }
     }
     throw [ERR_ISSUE_MISSING, query, dir_li.join(',')]
@@ -157,6 +147,9 @@ export const ISSUE_DIR = join(ROOT, 'issue'),
     const rel = relative(from_root, src_path),
       dest_rel = rel.startsWith('..') ? basename(src_path) : rel,
       dest_path = join(to_root, dest_rel)
+    if (existsSync(dest_path)) {
+      throw [ERR_BAD_ARG, 'destination already exists: ' + dest_path]
+    }
     await mkdir(join(dest_path, '..'), { recursive: true })
     await rename(src_path, dest_path)
     return dest_path

@@ -1,951 +1,399 @@
-generated_at: 2026-12-07T03:24:50.463Z
+generated_at: 2026-12-07T03:56:17.735Z
 latest_browser:
-  chrome: 160
+  chrome: 158
   firefox: 161
-  safari: 27.3
+  safari: 27.2
 summary:
-  caniuse_full_count: 113
-  caniuse_partial_count: 3
-  bcd_total_supported: 1644
+  caniuse_full_count: 46
+  caniuse_partial_count: 0
+  caniuse_route_count:
+    core: 32
+    wasm: 10
+    temporal: 0
+    intl: 4
+    excluded: 2
+    unmapped: 0
+  bcd_total_supported: 1640
   bcd_route_count:
-    core: 931
-    wasm: 321
+    core: 929
+    wasm: 320
     temporal: 240
     intl: 151
-    excluded: 1
+    excluded: 0
     unmapped: 0
-  bcd_modern_count: 432
-  baseline_js_wasm_count: 122
+  bcd_modern_count: 429
+  baseline_js_wasm_count: 120
 caniuse_full_li:
-  -
-    id: abortcontroller
-    title: AbortController & AbortSignal
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
   -
     id: array-find
     title: Array.prototype.find
-    route: unmapped
+    route: core
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
   -
     id: array-find-index
     title: Array.prototype.findIndex
-    route: unmapped
+    route: core
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
   -
     id: array-flat
     title: flat & flatMap array methods
-    route: unmapped
+    route: core
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
   -
     id: array-includes
     title: Array.prototype.includes
-    route: unmapped
+    route: core
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
   -
     id: arrow-functions
     title: Arrow functions
-    route: unmapped
+    route: core
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
   -
     id: async-functions
     title: Async functions
-    route: unmapped
+    route: core
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
-  -
-    id: atob-btoa
-    title: Base64 encoding and decoding
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: auxclick
-    title: Auxclick
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: beacon
-    title: Beacon API
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: beforeafterprint
-    title: Printing Events
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
   -
     id: bigint
     title: BigInt
-    route: unmapped
+    route: core
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
-  -
-    id: blobbuilder
-    title: Blob constructing
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: channel-messaging
-    title: Channel messaging
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
   -
     id: console-basic
     title: Basic console logging functions
-    route: unmapped
+    route: core
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
   -
     id: console-time
     title: console.time and console.timeEnd
-    route: unmapped
+    route: core
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
   -
     id: const
     title: const
-    route: unmapped
+    route: core
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
-  -
-    id: constraint-validation
-    title: Constraint Validation API
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: cookie-store-api
-    title: Cookie Store API
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: cors
-    title: Cross-Origin Resource Sharing
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: createimagebitmap
-    title: createImageBitmap
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: css-supports-api
-    title: CSS.supports() API
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: customevent
-    title: CustomEvent
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
   -
     id: date-tolocaledatestring
     title: Date.prototype.toLocaleDateString
-    route: unmapped
+    route: intl
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
-  -
-    id: deviceorientation
-    title: DeviceOrientation & DeviceMotion events
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: document-currentscript
-    title: document.currentScript
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: document-evaluate-xpath
-    title: document.evaluate & XPath
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: document-execcommand
-    title: Document.execCommand()
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: element-scroll-methods
-    title: Scroll methods on elements (scroll, scrollTo, scrollBy)
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: eme
-    title: Encrypted Media Extensions
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
   -
     id: es5
     title: ECMAScript 5
-    route: unmapped
+    route: core
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
   -
     id: es6
     title: ECMAScript 2015 (ES6)
-    route: unmapped
+    route: core
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
   -
     id: es6-class
     title: ES6 classes
-    route: unmapped
+    route: core
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
   -
     id: es6-generators
     title: ES6 Generators
-    route: unmapped
+    route: core
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
   -
     id: es6-module
     title: JavaScript modules via script tag
-    route: unmapped
+    route: core
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
   -
     id: es6-module-dynamic-import
     title: JavaScript modules: dynamic import()
-    route: unmapped
+    route: core
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
   -
     id: es6-number
     title: ES6 Number
-    route: unmapped
+    route: core
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
   -
     id: es6-string-includes
     title: String.prototype.includes
-    route: unmapped
+    route: core
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
-  -
-    id: eventsource
-    title: Server-sent events
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: fileapi
-    title: File API
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: filereader
-    title: FileReader API
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: filereadersync
-    title: FileReaderSync
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: font-loading
-    title: CSS Font Loading
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: fullscreen
-    title: Fullscreen API
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: gamepad
-    title: Gamepad API
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: getboundingclientrect
-    title: Element.getBoundingClientRect()
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: getcomputedstyle
-    title: getComputedStyle
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: hardwareconcurrency
-    title: navigator.hardwareConcurrency
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: hashchange
-    title: Hashchange event
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: high-resolution-time
-    title: High Resolution Time API
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: import-maps
-    title: Import maps
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: input-file-directory
-    title: Directory selection from file input
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: input-selection
-    title: Selection controls for input & textarea
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: insertadjacenthtml
-    title: Element.insertAdjacentHTML()
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
   -
     id: internationalization
     title: Internationalization API
-    route: unmapped
+    route: intl
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
   -
     id: intl-pluralrules
     title: Intl.PluralRules API
     route: intl
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
   -
     id: js-regexp-lookbehind
     title: Lookbehind in JS regular expressions
-    route: unmapped
+    route: core
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
   -
     id: json
     title: JSON parsing
-    route: unmapped
+    route: core
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
   -
     id: let
     title: let
-    route: unmapped
+    route: core
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
   -
     id: localecompare
     title: localeCompare()
-    route: unmapped
+    route: intl
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
-  -
-    id: matchesselector
-    title: matches() DOM method
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: matchmedia
-    title: matchMedia
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: maxlength
-    title: maxlength attribute for input and textarea elements
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: mediarecorder
-    title: MediaRecorder API
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: mediasource
-    title: Media Source Extensions
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: nav-timing
-    title: Navigation Timing API
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
   -
     id: object-entries
     title: Object.entries
-    route: unmapped
+    route: core
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
   -
     id: object-values
     title: Object.values method
-    route: unmapped
+    route: core
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
-  -
-    id: online-status
-    title: Online/offline status
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
   -
     id: pad-start-end
     title: String.prototype.padStart(), String.prototype.padEnd()
-    route: unmapped
+    route: core
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
-  -
-    id: page-transition-events
-    title: PageTransitionEvent
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: pagevisibility
-    title: Page Visibility
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: passkeys
-    title: Passkeys
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: permissions-api
-    title: Permissions API
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: picture-in-picture
-    title: Picture-in-Picture
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: pointer
-    title: Pointer events
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: pointerlock
-    title: Pointer Lock API
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
   -
     id: promise-finally
     title: Promise.prototype.finally
-    route: unmapped
+    route: core
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
   -
     id: promises
     title: Promises
-    route: unmapped
+    route: core
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
   -
     id: proxy
     title: Proxy object
-    route: unmapped
+    route: core
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
-  -
-    id: push-api
-    title: Push API
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: requestanimationframe
-    title: requestAnimationFrame
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: resource-timing
-    title: Resource Timing (basic support)
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
   -
     id: rest-parameters
     title: Rest parameters
-    route: unmapped
+    route: core
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
-  -
-    id: rtcpeerconnection
-    title: WebRTC Peer-to-peer connections
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: screen-orientation
-    title: Screen Orientation
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: scrollintoview
-    title: scrollIntoView
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: selection-api
-    title: Selection API
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: server-timing
-    title: Server Timing
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
   -
     id: sharedarraybuffer
     title: Shared Array Buffer
-    route: unmapped
+    route: core
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
-  -
-    id: speech-synthesis
-    title: Speech Synthesis API
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: stream
-    title: getUserMedia/Stream API
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
   -
     id: template-literals
     title: ES6 Template Literals (Template Strings)
-    route: unmapped
+    route: core
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
-  -
-    id: temporal
-    title: Temporal
-    route: temporal
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: trusted-types
-    title: Trusted Types for DOM manipulation
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
   -
     id: typedarrays
     title: Typed Arrays
-    route: unmapped
+    route: core
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
-  -
-    id: unhandledrejection
-    title: unhandledrejection/rejectionhandled events
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
   -
     id: use-strict
     title: ECMAScript 5 Strict Mode
-    route: unmapped
+    route: core
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
-  -
-    id: user-timing
-    title: User Timing API
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: view-transitions
-    title: View Transitions API (single-document)
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: wake-lock
-    title: Screen Wake Lock API
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
   -
     id: wasm
     title: WebAssembly
     route: wasm
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
   -
     id: wasm-bigint
     title: WebAssembly BigInt to i64 conversion in JS API
     route: wasm
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
   -
     id: wasm-bulk-memory
     title: WebAssembly Bulk Memory Operations
     route: wasm
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
+  -
+    id: wasm-multi-value
+    title: WebAssembly Multi-Value
+    route: wasm
+    support:
+      chrome: 158:y
+      firefox: 161:y
+      safari: 27.2:y
   -
     id: wasm-mutable-globals
     title: WebAssembly Import/Export of Mutable Globals
     route: wasm
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
+  -
+    id: wasm-nontrapping-fptoint
+    title: WebAssembly Non-trapping float-to-int Conversion
+    route: wasm
+    support:
+      chrome: 158:y
+      firefox: 161:y
+      safari: 27.2:y
   -
     id: wasm-reference-types
     title: WebAssembly Reference Types
     route: wasm
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
+  -
+    id: wasm-signext
+    title: WebAssembly Sign Extension Operators
+    route: wasm
+    support:
+      chrome: 158:y
+      firefox: 161:y
+      safari: 27.2:y
+  -
+    id: wasm-simd
+    title: WebAssembly SIMD
+    route: wasm
+    support:
+      chrome: 158:y
+      firefox: 161:y
+      safari: 27.2:y
   -
     id: wasm-threads
     title: WebAssembly Threads and Atomics
     route: wasm
     support:
-      chrome: 160:y
+      chrome: 158:y
       firefox: 161:y
-      safari: 27.3:y
-  -
-    id: web-animation
-    title: Web Animations API
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: webcodecs
-    title: WebCodecs API
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: webtransport
-    title: WebTransport
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: x-doc-messaging
-    title: Cross-document messaging
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: xhr2
-    title: XMLHttpRequest advanced features
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
-  -
-    id: xml-serializer
-    title: DOM Parsing and Serialization
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:y
-      safari: 27.3:y
+      safari: 27.2:y
 caniuse_partial_li:
-  -
-    id: cross-document-view-transitions
-    title: View Transitions (cross-document)
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:a
-      safari: 27.3:y
-  -
-    id: feature-policy
-    title: Feature Policy
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:a
-      safari: 27.3:a
-  -
-    id: mediacapture-fromelement
-    title: Media Capture from DOM Elements API
-    route: unmapped
-    support:
-      chrome: 160:y
-      firefox: 161:a
-      safari: 27.3:a
+  []
 recent_baseline_li:
   -
     id: array-by-copy
@@ -1018,18 +466,6 @@ recent_baseline_li:
     name: Iterator methods
     baseline: low
     baseline_date: 2025-03-31
-    route: core
-  -
-    id: js-modules-service-workers
-    name: JavaScript modules in service workers
-    baseline: low
-    baseline_date: 2026-01-13
-    route: core
-  -
-    id: js-modules-workers
-    name: JavaScript modules in workers
-    baseline: high
-    baseline_date: 2023-06-06
     route: core
   -
     id: json-modules
@@ -1418,13 +854,6 @@ modern_bcd_li:
       chrome: 3
       firefox: 138
       safari: 17.2
-  -
-    path: javascript.builtins.Error.isError
-    route: core
-    ver:
-      chrome: 134
-      firefox: 138
-      safari: preview
   -
     path: javascript.builtins.FinalizationRegistry.register.symbol_as_target
     route: core
@@ -3883,13 +3312,6 @@ modern_bcd_li:
       firefox: 89
       safari: 27
   -
-    path: javascript.operators.import.http_errors_not_cached
-    route: core
-    ver:
-      chrome: 156
-      firefox: 155
-      safari: preview
-  -
     path: javascript.operators.import.options_parameter
     route: core
     ver:
@@ -3917,13 +3339,6 @@ modern_bcd_li:
       chrome: 134
       firefox: 141
       safari: 27.3
-  -
-    path: javascript.statements.import.http_errors_not_cached
-    route: core
-    ver:
-      chrome: 156
-      firefox: 155
-      safari: preview
   -
     path: javascript.statements.import.import_attributes
     route: core
@@ -4177,4 +3592,6 @@ modern_bcd_li:
       firefox: 131
       safari: 18.4
 unmapped_bcd_li:
+  []
+unmapped_caniuse_li:
   []

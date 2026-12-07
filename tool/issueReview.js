@@ -24,21 +24,21 @@ export const issueReview = async (
 ) => {
   if (id_li.length === 0) throw [ERR_BAD_ARG, USAGE]
   const target_li = []
-  for (let i = 0; i < id_li.length; ++i) {
-    const [slug, src_path] = await issueFind(id_li[i], done_dir)
+  for (let idx = 0; idx < id_li.length; ++idx) {
+    const [slug, src_path] = await issueFind(id_li[idx], done_dir)
     if (!target_li.some((item) => item[1] === src_path)) {
       target_li.push([slug, src_path])
     }
   }
   const moved_li = []
-  for (let i = 0; i < target_li.length; ++i) {
-    const [slug, src_path] = target_li[i],
+  for (let idx = 0; idx < target_li.length; ++idx) {
+    const [slug, src_path] = target_li[idx],
       dest_path = await issueMove(src_path, done_dir, reviewed_dir),
       purged = await wtPurge(slug, root_dir, wt_base)
     moved_li.push([slug, dest_path, purged])
   }
   if (do_commit && repoGitExists(root_dir)) {
-    const batch = target_li.map(([s]) => issueIdFromSlug(s)).join('+')
+    const batch = target_li.map(([slug]) => issueIdFromSlug(slug)).join('+')
     await repoAutoSave(
       root_dir,
       bilingualCommitMsg(
@@ -55,12 +55,27 @@ export const issueReview = async (
 }
 
 if (import.meta.main) {
-  const raw_li = Bun.argv.slice(2),
-    no_commit = raw_li.includes('--no-commit'),
-    id_li = raw_li.filter((arg) => arg !== '--no-commit')
-  if (id_li.length === 0 || id_li.includes('--help') || id_li.includes('-h')) {
+  const raw_li = Bun.argv.slice(2)
+  if (raw_li.includes('--help') || raw_li.includes('-h')) {
     console.log(USAGE)
     process.exit(0)
+  }
+  let no_commit = false
+  const id_li = []
+  for (let idx = 0; idx < raw_li.length; ++idx) {
+    const arg = raw_li[idx]
+    if (arg === '--no-commit') no_commit = true
+    else if (arg.startsWith('-')) {
+      console.error('unknown option: ' + arg)
+      console.error(USAGE)
+      process.exit(1)
+    } else {
+      id_li.push(arg)
+    }
+  }
+  if (id_li.length === 0) {
+    console.error(USAGE)
+    process.exit(1)
   }
   const moved_li = await issueReview(
     id_li,
@@ -69,9 +84,12 @@ if (import.meta.main) {
     ROOT,
     WT_BASE,
     !no_commit
-  )
-  for (let i = 0; i < moved_li.length; ++i) {
-    const [slug, dest_path, purged] = moved_li[i]
+  ).catch((err) => {
+    console.error(Array.isArray(err) ? err.join(' ') : String(err))
+    process.exit(1)
+  })
+  for (let idx = 0; idx < moved_li.length; ++idx) {
+    const [slug, dest_path, purged] = moved_li[idx]
     console.log(
       'reviewed: ' +
         slug +

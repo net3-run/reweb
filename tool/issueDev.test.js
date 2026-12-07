@@ -1,13 +1,19 @@
-import { afterEach, beforeEach, expect, test } from 'bun:test'
+import { afterEach, expect, test } from 'bun:test'
 import { existsSync } from 'node:fs'
 import { lstat, mkdtemp, mkdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import read from '@1-/read'
 import write from '@3-/write'
 import { argParse, issueDevRun } from './issueDev.js'
+import { allowScan } from './issueGate.js'
 import { issuePromptBuild } from './issuePrompt.js'
 import { issueReview } from './issueReview.js'
-import { issueFind, issueList, issueMove } from './issueState.js'
+import {
+  ERR_ISSUE_MISSING,
+  issueFind,
+  issueList,
+  issueMove
+} from './issueState.js'
 import { branchName, wtCommit, wtCreate, wtDir, wtMerge } from './issueWt.js'
 import cmdRun from './lib/cmdRun.js'
 
@@ -28,7 +34,9 @@ const tmp_li = [],
     await mkdir(join(repo, 'issue/reviewed'), { recursive: true })
     await mkdir(join(repo, 'sh'), { recursive: true })
     await mkdir(join(repo, 'skill'), { recursive: true })
-    write(join(repo, '.gitignore'), '/sh\n/skill/\ntarget/\n')
+    await mkdir(join(repo, 'target/debug'), { recursive: true })
+    write(join(repo, 'target/debug/stamp'), 'root-target\n')
+    write(join(repo, '.gitignore'), '/sh\n/skill\ntarget\n')
     write(join(repo, 'AGENTS.md'), 'test agents\n')
     write(join(repo, 'clippy.toml'), 'disallowed-types = []\n')
     write(join(repo, 'skill/rust.md'), 'rust rules\n')
@@ -52,8 +60,6 @@ const tmp_li = [],
     return { base, repo, wt_base }
   }
 
-beforeEach(() => {})
-
 afterEach(async () => {
   while (tmp_li.length > 0) {
     const dir = tmp_li.pop()
@@ -61,7 +67,7 @@ afterEach(async () => {
   }
 })
 
-test('phase-aware issueList, issueFind, and issueMove preserve phase dir', async () => {
+test('phase-aware issueList, issueFind boundary, and issueMove', async () => {
   const { repo } = await setupTempRepo(),
     todo_dir = join(repo, 'issue/todo'),
     ing_dir = join(repo, 'issue/ing'),
@@ -70,18 +76,30 @@ test('phase-aware issueList, issueFind, and issueMove preserve phase dir', async
   const [slug, abs_path, rel_path] = await issueFind('001', todo_dir)
   expect(slug).toBe('001_init_test')
   expect(rel_path).toBe('01_phase/001_init_test.md')
+
+  // Direct .md path inside todo_dir MUST NOT match when searching inside ing_dir.
+  const err = await issueFind(abs_path, ing_dir).catch((caught) => caught)
+  expect(Array.isArray(err)).toBe(true)
+  expect(err[0]).toBe(ERR_ISSUE_MISSING)
+
   const moved = await issueMove(abs_path, todo_dir, ing_dir)
   expect(moved).toBe(join(ing_dir, '01_phase/001_init_test.md'))
   expect(existsSync(moved)).toBe(true)
 })
 
-test('wtCreate symlinks sh/skill/target and wtMerge merges without committing symlinks', async () => {
+test('wtCreate isolates target/ via COW, symlinks sh/skill, and wtMerge skips them', async () => {
   const { repo, wt_base } = await setupTempRepo(),
     slug = '001_init_test',
     res = await wtCreate(slug, repo, wt_base)
   expect(res.wt_dir).toBe(wtDir(slug, wt_base))
   expect((await lstat(join(res.wt_dir, 'sh'))).isSymbolicLink()).toBe(true)
   expect((await lstat(join(res.wt_dir, 'skill'))).isSymbolicLink()).toBe(true)
+  const target_stat = await lstat(join(res.wt_dir, 'target'))
+  expect(target_stat.isDirectory()).toBe(true)
+  expect(target_stat.isSymbolicLink()).toBe(false)
+  write(join(res.wt_dir, 'target/debug/stamp'), 'wt-only\n')
+  expect(await read(join(repo, 'target/debug/stamp'))).toBe('root-target\n')
+
   write(join(res.wt_dir, 'hello.txt'), 'world\n')
   const committed = await wtCommit(slug, 'feat: add hello', repo, wt_base)
   expect(committed).toBe(true)
@@ -98,6 +116,21 @@ test('wtCreate symlinks sh/skill/target and wtMerge merges without committing sy
   const ls_out = await gitExec(repo, ['ls-files'])
   expect(ls_out.includes('sh')).toBe(false)
   expect(ls_out.includes('skill')).toBe(false)
+  expect(ls_out.includes('target')).toBe(false)
+})
+
+test('allowScan detects crate-level #![allow] and ignores comments', async () => {
+  const { repo } = await setupTempRepo()
+  await mkdir(join(repo, 'crate/demo/src'), { recursive: true })
+  write(
+    join(repo, 'crate/demo/src/lib.rs'),
+    '// #[allow(dead_code)] inside comment is ok\n#![allow(clippy::all)]\n'
+  )
+  await gitExec(repo, ['add', 'crate/demo/src/lib.rs'])
+  await gitExec(repo, ['commit', '-m', 'add demo'])
+  const hit_li = await allowScan(repo, 'HEAD', true)
+  expect(hit_li.length).toBe(1)
+  expect(hit_li[0].includes('#![allow(clippy::all)]')).toBe(true)
 })
 
 test('issueDev dry-run, prompt build, and issueReview archive flow', async () => {
@@ -110,6 +143,7 @@ test('issueDev dry-run, prompt build, and issueReview archive flow', async () =>
     dry = await issueDevRun(cfg, todo_dir, done_dir, repo, wt_base, ing_dir)
   expect(dry.ok).toBe(true)
   expect(dry.dry_run).toBe(true)
+  expect(dry.gate_mode).toBe('L1-diff')
   expect(dry.wt_plan_li[0][2]).toBe(branchName('001_init_test'))
   const prompt = await issuePromptBuild(
     join(todo_dir, '01_phase/001_init_test.md'),

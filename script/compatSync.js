@@ -11,150 +11,199 @@ import { hideBin } from 'yargs/helpers'
 
 const ERR_CONF = 1,
   ERR_FETCH = 2,
+  ERR_UNMAPPED = 3,
+  ROUTE_CORE = 'core',
+  ROUTE_WASM = 'wasm',
+  ROUTE_TEMPORAL = 'temporal',
+  ROUTE_INTL = 'intl',
+  ROUTE_EXCLUDED = 'excluded',
+  ROUTE_UNMAPPED = 'unmapped',
   CACHE_TTL_MS = 24 * 3600 * 1000,
   REPO_DIR = join(import.meta.dirname, '..'),
   CACHE_DIR = '/tmp/reweb_compat_cache',
-  FAIL = (code, msg) => {
+  fail = (code, msg) => {
     console.error(msg)
     process.exit(code)
   },
   verNum = (raw) => {
     if (typeof raw === 'number') return raw
     if (typeof raw !== 'string') return 0
-    const n = Number.parseFloat(raw.replace(/^[^\d.]*/, ''))
-    return Number.isFinite(n) ? n : 0
+    const parsed = Number.parseFloat(raw.replace(/^[^\d.]*/, ''))
+    return Number.isFinite(parsed) ? parsed : 0
   },
-  cacheFresh = async (fp) => {
-    const info = await stat(fp).catch(() => null)
-    if (!info) return false
-    return Date.now() - info.mtimeMs < CACHE_TTL_MS
+  cacheFresh = async (file_path) => {
+    try {
+      const info = await stat(file_path)
+      return Date.now() - info.mtimeMs < CACHE_TTL_MS
+    } catch {
+      return false
+    }
   },
   jsonFetch = async (name, url, refresh) => {
     await mkdir(CACHE_DIR, { recursive: true })
-    const fp = join(CACHE_DIR, name + '.json')
-    if (!refresh && (await cacheFresh(fp))) {
-      return JSON.parse(await read(fp))
+    const file_path = join(CACHE_DIR, name + '.json')
+    if (!refresh && (await cacheFresh(file_path))) {
+      return JSON.parse(await read(file_path))
     }
     const res = await fetch(url)
     if (!res.ok) {
-      FAIL(ERR_FETCH, 'Fetch failed ' + url + ' status=' + res.status)
+      fail(ERR_FETCH, 'Fetch failed ' + url + ' status=' + res.status)
     }
     const text = await res.text()
-    await write(fp, text)
+    write(file_path, text)
     return JSON.parse(text)
   },
-  prefixMatch = (name, prefix_li) => {
-    for (let i = 0; i < prefix_li.length; ++i) {
-      const p = prefix_li[i]
-      if (name === p || name.startsWith(p)) return true
+  bcdPrefixMatch = (name, prefix_li) => {
+    for (let idx = 0; idx < prefix_li.length; ++idx) {
+      const prefix = prefix_li[idx]
+      if (name === prefix || name.startsWith(prefix + '.')) return true
     }
     return false
   },
-  routeFeature = (name, route_map, exclude_li) => {
-    if (prefixMatch(name, exclude_li)) return 'excluded'
-    const key_li = Object.keys(route_map)
-    for (let i = 0; i < key_li.length; ++i) {
-      const target = key_li[i]
-      if (prefixMatch(name, route_map[target])) return target
+  caniuseRuleMatch = (id, rule_li) => {
+    for (let idx = 0; idx < rule_li.length; ++idx) {
+      const rule = rule_li[idx]
+      if (rule.endsWith('-')) {
+        if (id.startsWith(rule)) return true
+      } else if (id === rule) {
+        return true
+      }
     }
-    return 'unmapped'
+    return false
   },
+  routeBcdFeature = (name, route_map, exclude_li) => {
+    if (bcdPrefixMatch(name, exclude_li)) return ROUTE_EXCLUDED
+    const target_li = Object.keys(route_map)
+    for (let idx = 0; idx < target_li.length; ++idx) {
+      const target = target_li[idx]
+      if (bcdPrefixMatch(name, route_map[target])) return target
+    }
+    return ROUTE_UNMAPPED
+  },
+  routeCaniuseFeature = (id, route_map) => {
+    const target_li = Object.keys(route_map)
+    for (let idx = 0; idx < target_li.length; ++idx) {
+      const target = target_li[idx]
+      if (caniuseRuleMatch(id, route_map[target])) return target
+    }
+    return ROUTE_UNMAPPED
+  },
+  routeCountInit = () => ({
+    [ROUTE_CORE]: 0,
+    [ROUTE_WASM]: 0,
+    [ROUTE_TEMPORAL]: 0,
+    [ROUTE_INTL]: 0,
+    [ROUTE_EXCLUDED]: 0,
+    [ROUTE_UNMAPPED]: 0
+  }),
   caniuseSupport = (stats, browser, ver) => {
     const map = stats?.[browser]
     if (!map) return 'n'
     const raw = map[ver] ?? ''
     return raw.split(' ')[0] || 'n'
   },
-  caniuseCollect = (data, conf) => {
-    const browser_li = conf.browser_li,
-      cat_set = new Set(conf.caniuse_category_li),
-      inc_set = new Set(conf.caniuse_include_id_li),
-      ign_li = conf.caniuse_ignore_id_li,
-      latest = {},
-      full_li = [],
-      partial_li = []
-    for (let i = 0; i < browser_li.length; ++i) {
-      const b = browser_li[i],
-        agent = data.agents?.[b],
+  caniuseCurrentVerMap = (data, browser_li) => {
+    const era_key_li = Object.keys(data.eras ?? {}),
+      e0_idx = era_key_li.indexOf('e0'),
+      latest = {}
+    for (let idx = 0; idx < browser_li.length; ++idx) {
+      const browser = browser_li[idx],
+        agent = data.agents?.[browser],
         ver_li = agent?.versions ?? [],
         usage = agent?.usage_global ?? {}
-      let cur = ''
-      for (let j = ver_li.length - 1; j >= 0; --j) {
-        const v = ver_li[j]
-        if (!v || v === 'TP') continue
-        if ((usage[v] ?? 0) > 0) {
-          cur = v
-          break
-        }
-      }
-      if (!cur) {
-        for (let j = ver_li.length - 1; j >= 0; --j) {
-          const v = ver_li[j]
-          if (v && v !== 'TP') {
-            cur = v
+      let current = e0_idx >= 0 ? (ver_li[e0_idx] ?? '') : ''
+      if (!current || current === 'TP') {
+        for (let rev = ver_li.length - 1; rev >= 0; --rev) {
+          const ver = ver_li[rev]
+          if (!ver || ver === 'TP') continue
+          if ((usage[ver] ?? 0) > 0) {
+            current = ver
             break
           }
         }
       }
-      latest[b] = cur
+      latest[browser] = current
     }
-    const entry_li = Object.entries(data.data ?? {})
-    for (let i = 0; i < entry_li.length; ++i) {
-      const [id, item] = entry_li[i],
-        item_cat_li = item.categories ?? []
-      let hit = inc_set.has(id)
-      if (!hit) {
-        for (let c = 0; c < item_cat_li.length; ++c) {
-          if (cat_set.has(item_cat_li[c])) {
-            hit = true
-            break
-          }
-        }
+    return latest
+  },
+  caniuseCardHit = (id, item, cat_set, inc_set) => {
+    if (inc_set.has(id)) return true
+    const cat_li = item.categories ?? []
+    for (let idx = 0; idx < cat_li.length; ++idx) {
+      if (cat_set.has(cat_li[idx])) return true
+    }
+    return false
+  },
+  caniuseCollect = (data, conf) => {
+    const browser_li = conf.browser_li,
+      cat_set = new Set(conf.caniuse_category_li ?? []),
+      inc_li = conf.caniuse_include_id_li ?? [],
+      inc_set = new Set(inc_li),
+      data_map = data.data ?? {},
+      latest = caniuseCurrentVerMap(data, browser_li),
+      full_li = [],
+      partial_li = [],
+      unmapped_li = [],
+      route_count = routeCountInit()
+
+    for (let idx = 0; idx < inc_li.length; ++idx) {
+      if (!data_map[inc_li[idx]]) {
+        fail(
+          ERR_CONF,
+          'Missing caniuse_include_id_li entry in caniuse.json: ' + inc_li[idx]
+        )
       }
-      if (!hit) continue
-      let ignored = false
-      for (let k = 0; k < ign_li.length; ++k) {
-        if (id.includes(ign_li[k])) {
-          ignored = true
-          break
-        }
-      }
-      if (ignored && !inc_set.has(id)) continue
+    }
+
+    const entry_li = Object.entries(data_map)
+    for (let idx = 0; idx < entry_li.length; ++idx) {
+      const [id, item] = entry_li[idx]
+      if (!caniuseCardHit(id, item, cat_set, inc_set)) continue
+
       let all_y = true,
         all_ya = true
       const ver_rec = {}
       for (let b_idx = 0; b_idx < browser_li.length; ++b_idx) {
-        const b = browser_li[b_idx],
-          st = caniuseSupport(item.stats, b, latest[b])
-        ver_rec[b] = latest[b] + ':' + st
-        if (st !== 'y') all_y = false
-        if (st !== 'y' && st !== 'a') all_ya = false
+        const browser = browser_li[b_idx],
+          state = caniuseSupport(item.stats, browser, latest[browser])
+        ver_rec[browser] = latest[browser] + ':' + state
+        if (state !== 'y') all_y = false
+        if (state !== 'y' && state !== 'a') all_ya = false
       }
-      if (all_y || all_ya) {
-        const target = routeFeature(
-            id,
-            conf.feature_route,
-            conf.exclude_prefix_li
-          ),
-          row = {
-            id,
-            title: item.title ?? id,
-            route: target,
-            support: ver_rec
-          }
-        if (all_y) full_li.push(row)
-        else partial_li.push(row)
+      if (!all_y && !all_ya) continue
+
+      const route = routeCaniuseFeature(id, conf.caniuse_route ?? {})
+      route_count[route] = (route_count[route] ?? 0) + 1
+      if (route === ROUTE_UNMAPPED) unmapped_li.push(id)
+      if (route === ROUTE_EXCLUDED) continue
+
+      const row = {
+        id,
+        title: item.title ?? id,
+        route,
+        support: ver_rec
       }
+      if (all_y) full_li.push(row)
+      else partial_li.push(row)
     }
-    return { latest, full_li, partial_li }
+    return { latest, full_li, partial_li, route_count, unmapped_li }
   },
-  bcdSupportOk = (entry) => {
-    if (!entry) return [false, '']
-    const item = Array.isArray(entry) ? entry[0] : entry
-    if (!item || !item.version_added) return [false, '']
+  bcdItemSupported = (item) => {
+    if (!item || !item.version_added || item.version_added === 'preview') {
+      return [false, '']
+    }
     if (item.version_removed || item.flags?.length) return [false, '']
     if (item.partial_implementation) return [false, '']
     return [true, String(item.version_added)]
+  },
+  bcdSupportOk = (entry) => {
+    if (!entry) return [false, '']
+    if (!Array.isArray(entry)) return bcdItemSupported(entry)
+    for (let idx = 0; idx < entry.length; ++idx) {
+      const res = bcdItemSupported(entry[idx])
+      if (res[0]) return res
+    }
+    return [false, '']
   },
   bcdWalk = (node, path, browser_li, floor_map, out_li) => {
     if (!node || typeof node !== 'object') return
@@ -164,19 +213,21 @@ const ERR_CONF = 1,
       if (!status.deprecated && status.standard_track !== false) {
         const support = compat.support ?? {},
           ver_map = {}
-        let ok = true,
+        let all_supported = true,
           is_modern = false
-        for (let i = 0; i < browser_li.length; ++i) {
-          const b = browser_li[i],
-            [pass, ver] = bcdSupportOk(support[b])
+        for (let idx = 0; idx < browser_li.length; ++idx) {
+          const browser = browser_li[idx],
+            [pass, ver] = bcdSupportOk(support[browser])
           if (!pass) {
-            ok = false
+            all_supported = false
             break
           }
-          ver_map[b] = ver
-          if (verNum(ver) >= verNum(floor_map[b] ?? 9999)) is_modern = true
+          ver_map[browser] = ver
+          if (verNum(ver) >= verNum(floor_map[browser] ?? 9999)) {
+            is_modern = true
+          }
         }
-        if (ok) {
+        if (all_supported) {
           out_li.push({
             path,
             modern: is_modern,
@@ -186,10 +237,10 @@ const ERR_CONF = 1,
       }
     }
     const key_li = Object.keys(node)
-    for (let i = 0; i < key_li.length; ++i) {
-      const k = key_li[i]
-      if (k === '__compat') continue
-      bcdWalk(node[k], path + '.' + k, browser_li, floor_map, out_li)
+    for (let idx = 0; idx < key_li.length; ++idx) {
+      const key = key_li[idx]
+      if (key === '__compat') continue
+      bcdWalk(node[key], path + '.' + key, browser_li, floor_map, out_li)
     }
   },
   bcdCollect = (data, conf) => {
@@ -208,26 +259,19 @@ const ERR_CONF = 1,
       conf.modern_floor ?? {},
       raw_li
     )
-    const count = {
-        core: 0,
-        wasm: 0,
-        temporal: 0,
-        intl: 0,
-        excluded: 0,
-        unmapped: 0
-      },
+    const count = routeCountInit(),
       modern_li = [],
       unmapped_li = []
-    for (let i = 0; i < raw_li.length; ++i) {
-      const item = raw_li[i],
-        route = routeFeature(
+    for (let idx = 0; idx < raw_li.length; ++idx) {
+      const item = raw_li[idx],
+        route = routeBcdFeature(
           item.path,
-          conf.feature_route,
-          conf.exclude_prefix_li
+          conf.bcd_route ?? {},
+          conf.exclude_prefix_li ?? []
         )
       count[route] = (count[route] ?? 0) + 1
-      if (route === 'unmapped') unmapped_li.push(item.path)
-      if (item.modern && route !== 'excluded') {
+      if (route === ROUTE_UNMAPPED) unmapped_li.push(item.path)
+      if (item.modern && route !== ROUTE_EXCLUDED) {
         modern_li.push({
           path: item.path,
           route,
@@ -243,40 +287,48 @@ const ERR_CONF = 1,
     }
   },
   webFeatCollect = (data, conf) => {
-    const entry_li = Object.entries(data.features ?? {}),
+    const exclude_set = new Set(conf.web_feature_exclude_li ?? []),
+      entry_li = Object.entries(data.features ?? {}),
       baseline_li = []
-    for (let i = 0; i < entry_li.length; ++i) {
-      const [id, feat] = entry_li[i],
-        st = feat.status?.baseline
-      if (st !== 'high' && st !== 'low') continue
-      const c_li = feat.compat_features ?? []
+    for (let idx = 0; idx < entry_li.length; ++idx) {
+      const [id, feat] = entry_li[idx],
+        baseline_status = feat.status?.baseline
+      if (baseline_status !== 'high' && baseline_status !== 'low') continue
+      if (exclude_set.has(id)) continue
+
+      const compat_li = feat.compat_features ?? []
       let is_js_wasm = false
-      for (let j = 0; j < c_li.length; ++j) {
+      for (let sub = 0; sub < compat_li.length; ++sub) {
         if (
-          c_li[j].startsWith('javascript.') ||
-          c_li[j].startsWith('webassembly.')
+          compat_li[sub].startsWith('javascript.') ||
+          compat_li[sub].startsWith('webassembly.')
         ) {
           is_js_wasm = true
           break
         }
       }
       if (!is_js_wasm) continue
-      let route = 'core'
-      for (let j = 0; j < c_li.length; ++j) {
-        const r = routeFeature(
-          c_li[j],
-          conf.feature_route,
-          conf.exclude_prefix_li
+
+      let route = ROUTE_CORE
+      for (let sub = 0; sub < compat_li.length; ++sub) {
+        const sub_route = routeBcdFeature(
+          compat_li[sub],
+          conf.bcd_route ?? {},
+          conf.exclude_prefix_li ?? []
         )
-        if (r === 'wasm' || r === 'temporal' || r === 'intl') {
-          route = r
+        if (
+          sub_route === ROUTE_WASM ||
+          sub_route === ROUTE_TEMPORAL ||
+          sub_route === ROUTE_INTL
+        ) {
+          route = sub_route
           break
         }
       }
       baseline_li.push({
         id,
         name: feat.name ?? id,
-        baseline: st,
+        baseline: baseline_status,
         baseline_date: feat.status?.baseline_low_date ?? '',
         route
       })
@@ -290,10 +342,15 @@ const ERR_CONF = 1,
           default: false,
           describe: 'Bypass local HTTP cache and re-fetch browser compat APIs'
         })
+        .option('allow-unmapped', {
+          type: 'boolean',
+          default: false,
+          describe: 'Allow unmapped BCD or Can I Use entries without failing'
+        })
         .parse(),
       conf = load(await read(join(REPO_DIR, 'compat.nt')))
     if (!conf?.source?.caniuse || !conf?.source?.mdn_bcd) {
-      FAIL(ERR_CONF, 'Invalid compat.nt config')
+      fail(ERR_CONF, 'Invalid compat.nt config')
     }
     const [caniuse_json, bcd_json, wf_json] = await Promise.all([
         jsonFetch('caniuse', conf.source.caniuse, argv.refresh),
@@ -304,14 +361,16 @@ const ERR_CONF = 1,
       bcd = bcdCollect(bcd_json, conf),
       baseline_li = webFeatCollect(wf_json, conf),
       recent_baseline_li = baseline_li.filter(
-        (x) => x.baseline_date >= '2023-01-01'
+        (item) => item.baseline_date >= '2023-01-01'
       ),
+      unmapped_total = bcd.unmapped_li.length + caniuse.unmapped_li.length,
       out_doc = {
         generated_at: new Date().toISOString(),
         latest_browser: caniuse.latest,
         summary: {
           caniuse_full_count: caniuse.full_li.length,
           caniuse_partial_count: caniuse.partial_li.length,
+          caniuse_route_count: caniuse.route_count,
           bcd_total_supported: bcd.total_supported,
           bcd_route_count: bcd.count,
           bcd_modern_count: bcd.modern_li.length,
@@ -321,18 +380,35 @@ const ERR_CONF = 1,
         caniuse_partial_li: caniuse.partial_li,
         recent_baseline_li,
         modern_bcd_li: bcd.modern_li,
-        unmapped_bcd_li: bcd.unmapped_li
+        unmapped_bcd_li: bcd.unmapped_li,
+        unmapped_caniuse_li: caniuse.unmapped_li
       },
       out_path = join(REPO_DIR, conf.out)
-    await write(out_path, dump(out_doc) + '\n')
+    write(out_path, dump(out_doc) + '\n')
     console.log(
       'compatSync ok:',
       out_path,
+      'caniuse=' +
+        caniuse.full_li.length +
+        '+' +
+        caniuse.partial_li.length +
+        '(unmapped=' +
+        caniuse.unmapped_li.length +
+        ')',
       'bcd_total=' + bcd.total_supported,
       'modern_3browser=' + bcd.modern_li.length,
       'baseline=' + baseline_li.length,
-      'unmapped=' + bcd.unmapped_li.length
+      'unmapped_bcd=' + bcd.unmapped_li.length
     )
+    if (unmapped_total > 0 && !argv.allowUnmapped) {
+      fail(
+        ERR_UNMAPPED,
+        'Unmapped compat entries detected: bcd=' +
+          bcd.unmapped_li.length +
+          ' caniuse=' +
+          caniuse.unmapped_li.length
+      )
+    }
   }
 
 await compatSync()

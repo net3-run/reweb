@@ -12,89 +12,80 @@ source:
 
 caniuse_category_li:
   - JS
-  - JS API
 
 caniuse_include_id_li:
   - wasm
   - wasm-bigint
   - wasm-bulk-memory
-  - wasm-extended-const
-  - wasm-fixed-width-simd
-  - wasm-multi-memory
-  - wasm-multivalue
+  - wasm-multi-value
   - wasm-mutable-globals
-  - wasm-nontrapping-float-to-int
+  - wasm-nontrapping-fptoint
   - wasm-reference-types
-  - wasm-relaxed-simd
-  - wasm-sign-extension
-  - wasm-tail-calls
+  - wasm-signext
+  - wasm-simd
   - wasm-threads
-  - es5
-  - es6
-  - es6-class
-  - es6-generators
-  - es6-module
-  - es6-module-dynamic-import
-  - es6-number
-  - es6-string-includes
-  - async-functions
-  - bigint
-  - internationalize
-  - intl-pluralrules
-  - json
-  - let
-  - const
-  - arrow-functions
-  - rest-parameters
-  - template-literals
-  - promises
-  - proxy
-  - sharedarraybuffer
-  - typedarrays
+  - console-basic
+  - console-time
 
-caniuse_ignore_id_li:
-  - dom
-  - fetch
-  - webgl
-  - canvas
-  - webrtc
-  - audio
-  - video
-  - storage
-  - indexeddb
-  - serviceworkers
-  - websocket
-  - webgpu
-  - webusb
-  - geolocation
-  - clipboard
-  - notifications
-  - payment-request
-  - custom-elements
-  - shadowdom
-  - mutationobserver
-  - intersectionobserver
-  - resizeobserver
-  - history
-  - url
-  - streams
-  - textencoder
-  - crypto
-  - workers
-  - broadcastchannel
+caniuse_route:
+  wasm:
+    - wasm
+    - wasm-
+  temporal:
+    - temporal
+  intl:
+    - internationalization
+    - intl-pluralrules
+    - date-tolocaledatestring
+    - localecompare
+  excluded:
+    - import-maps
+    - unhandledrejection
+    - object-observe
+    - asmjs
+  core:
+    - array-find
+    - array-find-index
+    - array-flat
+    - array-includes
+    - arrow-functions
+    - async-functions
+    - bigint
+    - console-basic
+    - console-time
+    - const
+    - decorators
+    - es5
+    - es6
+    - es6-class
+    - es6-generators
+    - es6-module
+    - es6-module-dynamic-import
+    - es6-number
+    - es6-string-includes
+    - js-regexp-lookbehind
+    - json
+    - let
+    - object-entries
+    - object-values
+    - pad-start-end
+    - promise-finally
+    - promises
+    - proxy
+    - rest-parameters
+    - sharedarraybuffer
+    - template-literals
+    - typedarrays
+    - use-strict
 
-feature_route:
+bcd_route:
   wasm:
     - webassembly
-    - wasm
   temporal:
     - javascript.builtins.Temporal
     - javascript.builtins.Date.toTemporalInstant
-    - temporal
   intl:
     - javascript.builtins.Intl
-    - internationalize
-    - intl-
   core:
     - javascript.builtins
     - javascript.classes
@@ -133,6 +124,10 @@ exclude_prefix_li:
   - javascript.builtins.RegExp.leftContext
   - javascript.builtins.RegExp.rightContext
   - javascript.builtins.RegExp.n
+
+web_feature_exclude_li:
+  - js-modules-workers
+  - js-modules-service-workers
 
 modern_floor:
   chrome: 115

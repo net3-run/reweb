@@ -15,14 +15,14 @@ const LOG_TAIL_CHAR = 8000,
     const line_li = [
       '先阅读以下架构与研发规范（不可跳过）：',
       ...RULE_REL_LI.map((rel) => '- ' + join(work_root, rel)),
-      '- 竞品与替换对象只读参考源码目录：' +
+      '- 竞品与参考实现只读源码目录：' +
         REF_GIT_DIR +
-        '（含 quickjs / quickjs-ng / hermes / miniblink132 / boa）',
+        '（含 brimstone / quickjs / quickjs-ng / hermes / boa / firefox；miniblink132 仅作 Blink/Chromium 原生嵌入原语参考，严禁实现 QuickJS `JS_*` 兼容层）',
       '',
       '硬性约束：',
       '- 定位既有符号优先运行 ./search.sh "<符号或问题>"。',
       '- 添加任何依赖一律使用 cargo add / cargo add -D，严禁手工编辑 Cargo.toml 依赖版本。',
-      '- 严禁添加 #[allow(...)]、热路径 dyn、单线程引擎包 Arc/Weak/Mutex/RwLock/parking_lot/Atomic*、以及任何 std::collections::{HashMap,HashSet}（统一使用 ihash）。',
+      '- 严禁添加 #[allow(...)] / #![allow(...)]、热路径 dyn、单线程引擎包 Arc/Weak/Mutex/RwLock/parking_lot/Atomic*、以及任何 std::collections::{HashMap,HashSet}（统一使用 ihash）。',
       '- 严禁英文复数命名（crate 名、文件夹、文件名、函数、变量、字段禁用复数，集合用 _li 后缀，枚举集合变体用 XxxList）。',
       '- 严禁引入第三方 JS 解析器/正则库/JSON 库/JS-JIT（必须手写确定性状态机与汇编器）；WebAssembly 仅限 rejs_wasm 使用最小化 wasmtime，Temporal/Intl 仅限 rejs_temporal/rejs_intl。',
       '- 单源码文件 <= 800 行，代码注释用英文，公共导出极简且禁用通配二次导出。',
@@ -33,7 +33,7 @@ const LOG_TAIL_CHAR = 8000,
       line_li.push(
         '- 当前在并发隔离工作树 (' +
           work_root +
-          ') 开发：如本任务修改工作区根请验证 `cargo +nightly clippy --workspace --tests` 与 `./test.sh`；如仅修改单个子包，完成局部自检（`cargo +nightly fmt --check` / `cargo +nightly clippy -p <crate> --tests --all-targets -- -D warnings -W clippy::absolute_paths` / `cargo nextest run -p <crate>`）即可，勿运行慢速全仓 bench。'
+          ') 开发（各工作树拥有独立的 target/ 写时复制目录）：如本任务修改工作区根请验证 `cargo +nightly clippy --workspace --tests --all-features` 与 `./test.sh`；如仅修改单个子包，完成局部自检（`cargo +nightly fmt --check` / `cargo +nightly clippy -p <crate> --tests --all-targets -- -D warnings -W clippy::absolute_paths` / `cargo nextest run -p <crate>`）即可，勿运行慢速全仓 bench。'
       )
     } else {
       line_li.push(
@@ -64,20 +64,27 @@ export const issuePromptBuild = async (issue_path, work_root = ROOT) => {
       issue_body
     ].join('\n')
   },
-  issueFixPromptBuild = async (issue_path_or_li, gate_name, gate_log) => {
+  issueFixPromptBuild = async (
+    issue_path_or_li,
+    gate_name,
+    gate_log,
+    root_dir = ROOT
+  ) => {
     const path_li = Array.isArray(issue_path_or_li)
         ? issue_path_or_li
         : [issue_path_or_li],
       card_li = await Promise.all(
-        path_li.map(async (p) => '- ' + p + '\n' + (await read(p)))
+        path_li.map(
+          async (item_path) => '- ' + item_path + '\n' + (await read(item_path))
+        )
       )
     return [
       '自动化门禁检查失败，请立即定位根因并完成修复，严禁弱化断言或添加 #[allow]。',
       '',
       '失败门禁：' + gate_name,
-      '工作区根目录：' + ROOT,
+      '工作区根目录：' + root_dir,
       '',
-      ruleBlock(ROOT, false),
+      ruleBlock(root_dir, false),
       '',
       '--- 门禁报错日志（末尾） ---',
       tailSlice(String(gate_log ?? ''), LOG_TAIL_CHAR),

@@ -8,50 +8,51 @@ import { LOG_DIR, ROOT } from './lib/repo.js'
 import nowStamp from './lib/stamp.js'
 
 const MAX_RS_LINE = 800,
-  ALLOW_RE = /#\[allow\(/,
+  ALLOW_RE = /^\s*#!?\[allow\(/,
   PKG_NAME_RE = /^\s*name\s*=\s*["']([^"']+)["']/m,
   ESCALATE_PREFIX_LI = ['Cargo.toml', 'clippy.toml', 'crate/rejs_core/'],
   FEATURE_PREFIX_LI = [
     'rejs/',
     'crate/rejs_capi/',
     'crate/rejs_jit/',
+    'crate/rejs_opt/',
     'crate/rejs_wasm/',
     'crate/rejs_temporal/',
-    'crate/rejs_intl/'
+    'crate/rejs_intl/',
+    'crate/rejs_snapshot/',
+    'crate/rejs_macro/'
   ],
   optMapFrom = (opt_li) => new Map(opt_li),
   lineSplit = (text) =>
     String(text ?? '')
       .split(/\r?\n/)
-      .map((s) => s.trim())
+      .map((line) => line.trim())
       .filter(Boolean),
-  dirtyJsFileList = async (dir, path_filter) => {
-    if (!existsSync(join(dir, '.git'))) return []
-    const [code, out] = await cmdRun(
-      ['git', 'status', '--porcelain', '--', path_filter],
-      dir
-    )
-    if (code !== 0) return []
-    const file_li = [],
-      line_li = out.split(/\r?\n/)
-    for (let i = 0; i < line_li.length; ++i) {
-      const raw = line_li[i]
-      if (raw.length < 4) continue
-      const status = raw.slice(0, 2)
-      if (status.includes('D')) continue
-      let rel = raw.slice(3).trim()
-      const arrow = rel.indexOf(' -> ')
-      if (arrow !== -1) rel = rel.slice(arrow + 4).trim()
-      if (rel.endsWith('.js') && existsSync(join(dir, rel))) file_li.push(rel)
+  trackedExtFileList = async (repo_dir, glob_pattern) => {
+    if (!existsSync(join(repo_dir, '.git'))) return []
+    const seen = new Set(),
+      [t_code, t_out] = await cmdRun(
+        ['git', 'ls-files', '--', glob_pattern],
+        repo_dir
+      )
+    if (t_code === 0) {
+      for (const rel of lineSplit(t_out)) seen.add(rel)
     }
-    return file_li
+    const [u_code, u_out] = await cmdRun(
+      ['git', 'ls-files', '--others', '--exclude-standard', '--', glob_pattern],
+      repo_dir
+    )
+    if (u_code === 0) {
+      for (const rel of lineSplit(u_out)) seen.add(rel)
+    }
+    return [...seen].sort()
   },
   changedFileList = async (repo_dir, base_ref = '') => {
     if (!existsSync(join(repo_dir, '.git'))) return []
     const seen = new Set(),
       pushOut = (out) => {
         const line_li = lineSplit(out)
-        for (let i = 0; i < line_li.length; ++i) seen.add(line_li[i])
+        for (let idx = 0; idx < line_li.length; ++idx) seen.add(line_li[idx])
       }
     if (base_ref && base_ref !== 'HEAD') {
       const [c1, o1] = await cmdRun(
@@ -93,15 +94,18 @@ const MAX_RS_LINE = 800,
   affectedPlan = async (root_dir, base_ref = '') => {
     const file_li = await changedFileList(root_dir, base_ref),
       need_feature = file_li.some(
-        (f) =>
-          f === 'Cargo.toml' || FEATURE_PREFIX_LI.some((p) => f.startsWith(p))
+        (file) =>
+          file === 'Cargo.toml' ||
+          FEATURE_PREFIX_LI.some((prefix) => file.startsWith(prefix))
       ),
       pkg_set = new Set()
     let escalate_ws =
       file_li.length === 0 ||
-      file_li.some((f) => ESCALATE_PREFIX_LI.some((p) => f.startsWith(p)))
-    for (let i = 0; i < file_li.length; ++i) {
-      const rel = file_li[i]
+      file_li.some((file) =>
+        ESCALATE_PREFIX_LI.some((prefix) => file.startsWith(prefix))
+      )
+    for (let idx = 0; idx < file_li.length; ++idx) {
+      const rel = file_li[idx]
       if (!rel.endsWith('.rs') && !rel.endsWith('Cargo.toml')) continue
       const pkg = await cratePkgForFile(root_dir, rel)
       if (pkg) pkg_set.add(pkg)
@@ -116,14 +120,14 @@ const MAX_RS_LINE = 800,
     if (diff_code !== 0) return
     let cur_file = ''
     const line_li = diff_out.split(/\r?\n/)
-    for (let i = 0; i < line_li.length; ++i) {
-      const line = line_li[i]
+    for (let idx = 0; idx < line_li.length; ++idx) {
+      const line = line_li[idx]
       if (line.startsWith('+++ b/')) {
         cur_file = line.slice(6)
       } else if (
         line.startsWith('+') &&
         !line.startsWith('+++') &&
-        ALLOW_RE.test(line)
+        ALLOW_RE.test(line.slice(1))
       ) {
         const entry = cur_file + ': ' + line.slice(1).trim()
         if (!seen.has(entry)) {
@@ -133,10 +137,29 @@ const MAX_RS_LINE = 800,
       }
     }
   },
+  fileAllowCollect = async (repo_dir, rel_li, seen, hit_li) => {
+    for (let idx = 0; idx < rel_li.length; ++idx) {
+      const rel = rel_li[idx],
+        abs = join(repo_dir, rel)
+      if (!existsSync(abs)) continue
+      const text = await read(abs),
+        line_li = text.split(/\r?\n/)
+      for (let line_idx = 0; line_idx < line_li.length; ++line_idx) {
+        if (ALLOW_RE.test(line_li[line_idx])) {
+          const entry =
+            rel + ':' + String(line_idx + 1) + ': ' + line_li[line_idx].trim()
+          if (!seen.has(entry)) {
+            seen.add(entry)
+            hit_li.push(entry)
+          }
+        }
+      }
+    }
+  },
   longRsScan = async (repo_dir, file_li) => {
     const bad_li = []
-    for (let i = 0; i < file_li.length; ++i) {
-      const rel = file_li[i]
+    for (let idx = 0; idx < file_li.length; ++idx) {
+      const rel = file_li[idx]
       if (!rel.endsWith('.rs')) continue
       const abs = join(repo_dir, rel)
       if (!existsSync(abs)) continue
@@ -149,23 +172,21 @@ const MAX_RS_LINE = 800,
     }
     return bad_li
   },
-  rejsFeatureList = async (root_dir) => {
-    const cargo_path = join(root_dir, 'rejs/Cargo.toml')
-    if (!existsSync(cargo_path)) return []
+  pkgHasFeatureBlock = async (cargo_path) => {
+    if (!existsSync(cargo_path)) return false
     const text = await read(cargo_path),
       feat_idx = text.indexOf('[features]')
-    if (feat_idx === -1) return []
+    if (feat_idx === -1) return false
     const rest = text.slice(feat_idx + 10),
       next_sec = rest.search(/^\[/m),
-      block = next_sec === -1 ? rest : rest.slice(0, next_sec),
-      out_li = []
+      block = next_sec === -1 ? rest : rest.slice(0, next_sec)
     for (const raw of block.split(/\r?\n/)) {
       const eq = raw.indexOf('=')
       if (eq === -1) continue
       const name = raw.slice(0, eq).trim()
-      if (name && name !== 'default' && !name.startsWith('#')) out_li.push(name)
+      if (name && name !== 'default' && !name.startsWith('#')) return true
     }
-    return out_li
+    return false
   },
   gateFail = (gate_id, passed_li, log) => ({
     ok: false,
@@ -186,9 +207,14 @@ export const GATE_FMT = 1,
     write(log_path, String(log_text ?? ''))
     return log_path
   },
-  allowScan = async (repo_dir, base_ref = 'HEAD') => {
+  allowScan = async (repo_dir, base_ref = 'HEAD', full = false) => {
     const seen = new Set(),
       hit_li = []
+    if (full) {
+      const all_rs_li = await trackedExtFileList(repo_dir, '*.rs')
+      await fileAllowCollect(repo_dir, all_rs_li, seen, hit_li)
+      return hit_li
+    }
     if (base_ref && base_ref !== 'HEAD') {
       await diffAllowCollect(
         repo_dir,
@@ -208,22 +234,7 @@ export const GATE_FMT = 1,
       repo_dir
     )
     if (ls_code === 0) {
-      const rel_li = lineSplit(ls_out)
-      for (let i = 0; i < rel_li.length; ++i) {
-        const rel = rel_li[i],
-          text = await read(join(repo_dir, rel)),
-          line_li = text.split(/\r?\n/)
-        for (let idx = 0; idx < line_li.length; ++idx) {
-          if (ALLOW_RE.test(line_li[idx])) {
-            const entry =
-              rel + ':' + String(idx + 1) + ': ' + line_li[idx].trim()
-            if (!seen.has(entry)) {
-              seen.add(entry)
-              hit_li.push(entry)
-            }
-          }
-        }
-      }
+      await fileAllowCollect(repo_dir, lineSplit(ls_out), seen, hit_li)
     }
     return hit_li
   },
@@ -245,28 +256,28 @@ export const GATE_FMT = 1,
     log_li.push('=== Gate 1: cargo fmt ===\n' + fmt_out)
     if (fmt_code !== 0) return gateFail(GATE_FMT, passed_li, log_li.join('\n'))
 
-    const tool_js_li = [
-      ...(await dirtyJsFileList(root_dir, 'tool')),
-      ...(await dirtyJsFileList(root_dir, 'script'))
-    ]
-    if (tool_js_li.length > 0) {
-      const [lint_code, lint_out] = await cmdRun(
-        ['oxlint', ...tool_js_li],
-        root_dir
-      )
-      log_li.push('=== Gate 1: oxlint ===\n' + lint_out)
+    const js_cand_li = full
+        ? await trackedExtFileList(root_dir, '*.js')
+        : plan.file_li.filter((rel) => rel.endsWith('.js')),
+      js_li = js_cand_li.filter((rel) => existsSync(join(root_dir, rel)))
+    if (js_li.length > 0) {
+      const [lint_code, lint_out] = await cmdRun(['oxlint', ...js_li], root_dir)
+      log_li.push('=== Gate 1: oxlint (' + js_li.length + ') ===\n' + lint_out)
       if (lint_code !== 0) {
         return gateFail(GATE_FMT, passed_li, log_li.join('\n'))
       }
     }
     passed_li.push(GATE_FMT)
 
-    const allow_li = await allowScan(root_dir, base_ref || 'HEAD')
+    const allow_li = await allowScan(root_dir, base_ref || 'HEAD', full)
     if (allow_li.length > 0) {
       log_li.push('=== Gate 2: forbidden #[allow] ===\n' + allow_li.join('\n'))
       return gateFail(GATE_CLIPPY, passed_li, log_li.join('\n'))
     }
-    const long_li = await longRsScan(root_dir, plan.file_li)
+    const rs_scan_li = full
+        ? await trackedExtFileList(root_dir, '*.rs')
+        : plan.file_li,
+      long_li = await longRsScan(root_dir, rs_scan_li)
     if (long_li.length > 0) {
       log_li.push(
         '=== Gate 2: file > ' +
@@ -276,59 +287,71 @@ export const GATE_FMT = 1,
       )
       return gateFail(GATE_CLIPPY, passed_li, log_li.join('\n'))
     }
-    if (full || plan.escalate_ws) {
-      const [clip_code, clip_out] = await cmdRun(['./sh/clippy.sh'], root_dir)
-      log_li.push('=== Gate 2: clippy (workspace) ===\n' + clip_out)
-      if (clip_code !== 0) {
-        return gateFail(GATE_CLIPPY, passed_li, log_li.join('\n'))
-      }
-    } else {
-      const pkg_arg_li = plan.pkg_li.flatMap((p) => ['-p', p]),
-        [clip_code, clip_out] = await cmdRun(
-          [
-            'cargo',
-            '+nightly',
-            'clippy',
-            '-q',
-            ...pkg_arg_li,
-            '--tests',
-            '--all-targets',
-            '--',
-            '-D',
-            'warnings',
-            '-W',
-            'clippy::absolute_paths'
-          ],
-          root_dir
-        )
-      log_li.push(
-        '=== Gate 2: clippy (pkgs: ' +
-          plan.pkg_li.join(', ') +
-          ') ===\n' +
-          clip_out
+    const pkg_arg_li =
+        full || plan.escalate_ws
+          ? ['--workspace']
+          : plan.pkg_li.flatMap((pkg) => ['-p', pkg]),
+      [clip_code, clip_out] = await cmdRun(
+        [
+          'cargo',
+          '+nightly',
+          'clippy',
+          '-q',
+          ...pkg_arg_li,
+          '--tests',
+          '--all-targets',
+          '--all-features',
+          '--',
+          '-D',
+          'warnings',
+          '-W',
+          'clippy::absolute_paths'
+        ],
+        root_dir
       )
-      if (clip_code !== 0) {
-        return gateFail(GATE_CLIPPY, passed_li, log_li.join('\n'))
-      }
+    log_li.push(
+      '=== Gate 2: clippy (' +
+        (full || plan.escalate_ws ? 'workspace' : plan.pkg_li.join(', ')) +
+        ') ===\n' +
+        clip_out
+    )
+    if (clip_code !== 0) {
+      return gateFail(GATE_CLIPPY, passed_li, log_li.join('\n'))
     }
     passed_li.push(GATE_CLIPPY)
 
     if (!fast && (full || plan.need_feature)) {
-      const feat_li = await rejsFeatureList(root_dir)
-      if (feat_li.length > 0) {
+      const target_pkg_li = [
+        ['rejs', join(root_dir, 'rejs/Cargo.toml')],
+        ['rejs_capi', join(root_dir, 'crate/rejs_capi/Cargo.toml')]
+      ]
+      for (let idx = 0; idx < target_pkg_li.length; ++idx) {
+        const [pkg_name, cargo_path] = target_pkg_li[idx]
+        if (!(await pkgHasFeatureBlock(cargo_path))) continue
         const [no_code, no_out] = await cmdRun(
-          ['cargo', '+nightly', 'check', '-p', 'rejs', '--no-default-features'],
+          [
+            'cargo',
+            '+nightly',
+            'check',
+            '-p',
+            pkg_name,
+            '--no-default-features'
+          ],
           root_dir
         )
-        log_li.push('=== Gate 3: rejs --no-default-features ===\n' + no_out)
+        log_li.push(
+          '=== Gate 3: ' + pkg_name + ' --no-default-features ===\n' + no_out
+        )
         if (no_code !== 0) {
           return gateFail(GATE_FEATURE, passed_li, log_li.join('\n'))
         }
         const [all_code, all_out] = await cmdRun(
-          ['cargo', '+nightly', 'check', '-p', 'rejs', '--all-features'],
+          ['cargo', '+nightly', 'check', '-p', pkg_name, '--all-features'],
           root_dir
         )
-        log_li.push('=== Gate 3: rejs --all-features ===\n' + all_out)
+        log_li.push(
+          '=== Gate 3: ' + pkg_name + ' --all-features ===\n' + all_out
+        )
         if (all_code !== 0) {
           return gateFail(GATE_FEATURE, passed_li, log_li.join('\n'))
         }
@@ -343,13 +366,13 @@ export const GATE_FMT = 1,
         return gateFail(GATE_TEST, passed_li, log_li.join('\n'))
       }
     } else {
-      const pkg_arg_li = plan.pkg_li.flatMap((p) => ['-p', p]),
+      const test_pkg_li = plan.pkg_li.flatMap((pkg) => ['-p', pkg]),
         [test_code, test_out] = await cmdRun(
           [
             'cargo',
             'nextest',
             'run',
-            ...pkg_arg_li,
+            ...test_pkg_li,
             '--failure-output',
             'immediate',
             '--status-level',
@@ -375,12 +398,12 @@ export const GATE_FMT = 1,
 if (import.meta.main) {
   const raw_li = Bun.argv.slice(2),
     opt_li = []
-  for (let i = 0; i < raw_li.length; ++i) {
-    const arg = raw_li[i]
+  for (let idx = 0; idx < raw_li.length; ++idx) {
+    const arg = raw_li[idx]
     if (arg === '--full') opt_li.push([OPT_FULL, true])
     else if (arg === '--fast') opt_li.push([OPT_FAST, true])
-    else if (arg === '--base' && i + 1 < raw_li.length) {
-      opt_li.push([OPT_BASE_REF, raw_li[++i]])
+    else if (arg === '--base' && idx + 1 < raw_li.length) {
+      opt_li.push([OPT_BASE_REF, raw_li[++idx]])
     } else if (arg === '--help' || arg === '-h') {
       console.log('usage: ./tool/issueGate.js [--full] [--fast] [--base <ref>]')
       process.exit(0)
