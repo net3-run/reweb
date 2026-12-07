@@ -4,6 +4,18 @@
 //! Unicode Character Database and has no external dependencies.  Code-point
 //! property lookups are O(1); string-property sequence lists are scanned per
 //! entry.  ASCII predicates use an inline fast path.
+//!
+//! # Trust boundary
+//!
+//! Every file under `ucd/` and the generated name tables come from
+//! `gen/unicode_gen.py`, which verifies the SHA-256 of all Unicode 17.0.0
+//! inputs recorded in `gen/README.md`; a changed or missing input aborts
+//! generation.  Outer table sizes are fixed by `const` assertions, and the
+//! generator cross-checks the binary-property enum against its generated
+//! count, so an incompatible size or property layout is rejected at compile
+//! time or generation time.  Indices stored inside a table are trusted
+//! generator output: lookups do not bounds-check them at runtime, and
+//! hand-edited tables are outside the supported contract.
 
 #![forbid(unsafe_code)]
 

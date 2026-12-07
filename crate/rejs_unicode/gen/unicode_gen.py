@@ -7,6 +7,11 @@ upgrading the Unicode version.
 
 Usage:
   python3 gen/unicode_gen.py --ucd /path/to/ucd-17.0.0
+  python3 gen/unicode_gen.py --ucd /path/to/ucd-17.0.0 --update-checksum
+
+Every input is checked against the SHA-256 list in gen/README.md before any
+table is written.  `--update-checksum` recomputes that list (a deliberate step
+of a Unicode upgrade) and exits without touching the generated tables.
 
 Input file list (UCD 17.0.0):
   https://www.unicode.org/Public/17.0.0/ucd/UnicodeData.txt
@@ -30,13 +35,16 @@ little-endian, independent of the host byte order.
 
 import argparse
 import array
+import hashlib
 import os
+import re
 import sys
 from collections import defaultdict
 
 MAX_CP = 0x10FFFF
 BLOCK = 256
 BLOCK_NUM = (MAX_CP + 1) // BLOCK
+FLAG_BITS = 64
 UCD_VERSION = "17.0.0"
 
 # ---------------------------------------------------------------------------
@@ -153,8 +161,17 @@ for _idx, (_variant, _aliases) in enumerate(BINARY_PROPERTY_LI):
         PROP_BIT[_alias] = _idx
 
 # Derived bit used only by the ECMAScript whitespace predicate.  It is not a
-# Unicode binary property and is therefore not part of the public enum.
-JS_WHITESPACE_BIT = len(BINARY_PROPERTY_LI)
+# Unicode binary property and is therefore not part of the public enum.  It
+# follows `XidStart`, which must stay the last property so this position is
+# derived from the enum order instead of duplicating the list length.  The
+# generated count below is checked by a `const` assertion in src/prop.rs, so
+# appending a Rust variant also fails to compile.
+JS_WHITESPACE_BIT = PROP_BIT["XID_Start"] + 1
+if JS_WHITESPACE_BIT != len(BINARY_PROPERTY_LI):
+    raise ValueError("XidStart must be the last binary property")
+# The Rust flag word is a u64 and the whitespace bit needs its own position.
+if JS_WHITESPACE_BIT >= FLAG_BITS:
+    raise ValueError("binary properties do not fit in a u64 flag word")
 
 STRING_PROPERTY_LI = [
     ("BasicEmoji", "Basic_Emoji"),
@@ -173,8 +190,144 @@ STRING_PROPERTY_INDEX = {
 
 ASCII_WHITESPACE = {0x09, 0x0B, 0x0C, 0x20}
 
+# Every UCD and emoji input consumed by this script.  The emoji files are also
+# accepted under --ucd/emoji, matching the two common layouts.
+INPUT_FILE_LI = [
+    "UnicodeData.txt",
+    "DerivedCoreProperties.txt",
+    "PropList.txt",
+    "Scripts.txt",
+    "ScriptExtensions.txt",
+    "PropertyValueAliases.txt",
+    "CaseFolding.txt",
+    "SpecialCasing.txt",
+    "DerivedNormalizationProps.txt",
+    "emoji-data.txt",
+    "emoji-sequences.txt",
+    "emoji-zwj-sequences.txt",
+]
 
-def read_lines(path):
+EMOJI_FILE_LI = {
+    "emoji-data.txt",
+    "emoji-sequences.txt",
+    "emoji-zwj-sequences.txt",
+}
+
+README_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "README.md")
+CHECKSUM_BEGIN = "<!-- checksum:begin -->"
+CHECKSUM_END = "<!-- checksum:end -->"
+SHA256_HEX = re.compile(r"[0-9a-f]{64}")
+
+
+def resolve_input(ucd, name):
+    path = os.path.join(ucd, name)
+    if os.path.isfile(path):
+        return path
+    if name in EMOJI_FILE_LI:
+        path = os.path.join(ucd, "emoji", name)
+        if os.path.isfile(path):
+            return path
+    raise SystemExit("missing input file " + name + " under " + ucd)
+
+
+def resolve_input_li(ucd):
+    return {name: resolve_input(ucd, name) for name in INPUT_FILE_LI}
+
+
+def sha256_file(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def load_checksum(readme_path):
+    with open(readme_path, "r", encoding="utf-8") as handle:
+        line_li = [line.rstrip("\n") for line in handle]
+    if CHECKSUM_BEGIN not in line_li or CHECKSUM_END not in line_li:
+        raise SystemExit("missing checksum markers in " + readme_path)
+    begin = line_li.index(CHECKSUM_BEGIN) + 1
+    try:
+        end = line_li.index(CHECKSUM_END, begin)
+    except ValueError:
+        raise SystemExit(
+            "checksum markers are out of order in " + readme_path
+        ) from None
+    table = {}
+    for line in line_li[begin:end]:
+        field_li = line.split()
+        if not field_li or field_li[0].startswith("```"):
+            continue
+        if len(field_li) != 2 or not SHA256_HEX.fullmatch(field_li[0]):
+            raise SystemExit("invalid checksum line in " + readme_path + ": " + line)
+        table[field_li[1]] = field_li[0]
+    if len(table) != len(INPUT_FILE_LI) or set(table) != set(INPUT_FILE_LI):
+        raise SystemExit(
+            "checksum manifest must list exactly: " + ", ".join(INPUT_FILE_LI)
+        )
+    return table
+
+
+def verify_input(path_by_name, expect):
+    for name in INPUT_FILE_LI:
+        actual = sha256_file(path_by_name[name])
+        if actual != expect[name]:
+            raise SystemExit(
+                "SHA-256 mismatch for "
+                + name
+                + "\n  expected "
+                + expect[name]
+                + "\n  actual   "
+                + actual
+                + "\nConfirm the new Unicode inputs, then rerun with --update-checksum."
+            )
+
+
+def update_checksum(readme_path, hash_by_name):
+    block = [CHECKSUM_BEGIN, "```text"]
+    block.extend(hash_by_name[name] + "  " + name for name in INPUT_FILE_LI)
+    block.extend(["```", CHECKSUM_END])
+    with open(readme_path, "r", encoding="utf-8") as handle:
+        text = handle.read()
+    begin = text.find(CHECKSUM_BEGIN)
+    end = text.find(CHECKSUM_END, begin)
+    if begin < 0 or end < 0:
+        raise SystemExit("missing checksum markers in " + readme_path)
+    updated = text[:begin] + "\n".join(block) + text[end + len(CHECKSUM_END) :]
+    with open(readme_path, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(updated)
+    print("updated checksums in " + readme_path)
+
+
+def check_binary_property_binding(src_dir):
+    """Fail when the Rust enum and BINARY_PROPERTY_LI drift apart."""
+    path = os.path.join(src_dir, "prop.rs")
+    try:
+        with open(path, "r", encoding="utf-8") as handle:
+            text = handle.read()
+    except OSError as error:
+        raise SystemExit("cannot read " + path + ": " + str(error)) from None
+    match = re.search(r"^binary_property! \{(.*?)\n\}", text, re.S | re.M)
+    if match is None:
+        raise SystemExit("cannot find the binary_property! list in " + path)
+    rust_li = [
+        (name, int(value))
+        for name, value in re.findall(
+            r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(\d+),", match.group(1), re.M
+        )
+    ]
+    expected = [(name, bit) for bit, (name, _aliases) in enumerate(BINARY_PROPERTY_LI)]
+    if rust_li != expected:
+        raise SystemExit(
+            "BinaryProperty in " + path + " does not match BINARY_PROPERTY_LI"
+        )
+
+
+def read_input(path_by_name, name):
+    path = path_by_name.get(name)
+    if path is None:
+        raise SystemExit("input file is not registered: " + name)
     with open(path, "r", encoding="utf-8") as handle:
         for line in handle:
             line = line.split("#", 1)[0].strip()
@@ -341,13 +494,28 @@ def main():
     parser.add_argument(
         "--src",
         default=os.path.join(os.path.dirname(__file__), "..", "src"),
-        help="output directory for generated Rust name tables",
+        help="crate src directory: reads prop.rs and writes the name tables there",
+    )
+    parser.add_argument(
+        "--update-checksum",
+        action="store_true",
+        help="recompute input SHA-256 values in gen/README.md and exit",
     )
     args = parser.parse_args()
 
     ucd = args.ucd
     out_dir = os.path.abspath(args.out)
     src_dir = os.path.abspath(args.src)
+
+    input_path = resolve_input_li(ucd)
+    if args.update_checksum:
+        update_checksum(
+            README_PATH, {name: sha256_file(path) for name, path in input_path.items()}
+        )
+        return
+    verify_input(input_path, load_checksum(README_PATH))
+    check_binary_property_binding(src_dir)
+
     os.makedirs(out_dir, exist_ok=True)
 
     total = MAX_CP + 1
@@ -364,7 +532,7 @@ def main():
 
     # ---- UnicodeData.txt -------------------------------------------------
     bidi_mirrored_bit = 1 << PROP_BIT["Bidi_Mirrored"]
-    data_lines = list(read_lines(os.path.join(ucd, "UnicodeData.txt")))
+    data_lines = list(read_input(input_path, "UnicodeData.txt"))
     index = 0
     while index < len(data_lines):
         fields = data_lines[index].split(";")
@@ -397,7 +565,7 @@ def main():
         index += 1
 
     # ---- SpecialCasing.txt (language-independent entries only) -----------
-    for line in read_lines(os.path.join(ucd, "SpecialCasing.txt")):
+    for line in read_input(input_path, "SpecialCasing.txt"):
         fields = [item.strip() for item in line.split(";")]
         cp = int(fields[0], 16)
         condition = fields[4] if len(fields) > 4 else ""
@@ -411,7 +579,7 @@ def main():
             upper[cp] = up
 
     # ---- CaseFolding.txt -------------------------------------------------
-    for line in read_lines(os.path.join(ucd, "CaseFolding.txt")):
+    for line in read_input(input_path, "CaseFolding.txt"):
         fields = [item.strip() for item in line.split(";")]
         status = fields[1]
         if status in ("C", "S"):
@@ -423,7 +591,7 @@ def main():
     # ---- Script aliases --------------------------------------------------
     script_alias = {}
     script_long_li = set()
-    for line in read_lines(os.path.join(ucd, "PropertyValueAliases.txt")):
+    for line in read_input(input_path, "PropertyValueAliases.txt"):
         fields = [item.strip() for item in line.split(";")]
         if fields[0] != "sc":
             continue
@@ -445,7 +613,7 @@ def main():
         raise ValueError("script id does not fit in u8")
 
     # ---- Scripts.txt -----------------------------------------------------
-    for line in read_lines(os.path.join(ucd, "Scripts.txt")):
+    for line in read_input(input_path, "Scripts.txt"):
         fields = [item.strip() for item in line.split(";")]
         start, end = parse_range(fields[0])
         name = fields[1]
@@ -456,7 +624,7 @@ def main():
     # ---- ScriptExtensions.txt -------------------------------------------
     set_map = {}
     set_li = [()]
-    for line in read_lines(os.path.join(ucd, "ScriptExtensions.txt")):
+    for line in read_input(input_path, "ScriptExtensions.txt"):
         fields = [item.strip() for item in line.split(";")]
         start, end = parse_range(fields[0])
         ids = []
@@ -474,10 +642,7 @@ def main():
         "PropList.txt",
         "emoji-data.txt",
     ):
-        path = os.path.join(ucd, file_name)
-        if not os.path.exists(path):
-            path = os.path.join(ucd, "emoji", file_name)
-        for line in read_lines(path):
+        for line in read_input(input_path, file_name):
             fields = [item.strip() for item in line.split(";")]
             prop = fields[1]
             bit_index = PROP_BIT.get(prop)
@@ -676,7 +841,7 @@ def main():
 
     excluded = bytearray(total)
     nfkc_casefolded_bit = 1 << PROP_BIT["Changes_When_NFKC_Casefolded"]
-    for line in read_lines(os.path.join(ucd, "DerivedNormalizationProps.txt")):
+    for line in read_input(input_path, "DerivedNormalizationProps.txt"):
         fields = [item.strip() for item in line.split(";")]
         prop = fields[1]
         if prop == "Full_Composition_Exclusion":
@@ -712,10 +877,7 @@ def main():
     emoji_range = defaultdict(list)
     emoji_sequence = defaultdict(list)
     for file_name in ("emoji-sequences.txt", "emoji-zwj-sequences.txt"):
-        path = os.path.join(ucd, file_name)
-        if not os.path.exists(path):
-            path = os.path.join(ucd, "emoji", file_name)
-        for line in read_lines(path):
+        for line in read_input(input_path, file_name):
             fields = [item.strip() for item in line.split(";")]
             if len(fields) < 2:
                 continue
@@ -812,9 +974,27 @@ def main():
         "",
         "use super::prop::{BinaryProperty, GeneralCategory, StringPropertyKind};",
         "",
-        "pub fn binary_property_by_name(name: &str) -> Option<BinaryProperty> {",
-        "  match name {",
+        "/// Number of generated binary properties; `prop.rs` asserts its enum count.",
+        "pub(crate) const BINARY_PROPERTY_COUNT: usize = "
+        + str(len(BINARY_PROPERTY_LI))
+        + ";",
+        "",
     ]
+    for bit, (variant, _aliases) in enumerate(BINARY_PROPERTY_LI):
+        prop_lines.append(
+            "const _: () = assert!(BinaryProperty::"
+            + variant
+            + " as u64 == "
+            + str(bit)
+            + ");"
+        )
+    prop_lines.extend(
+        [
+            "",
+            "pub fn binary_property_by_name(name: &str) -> Option<BinaryProperty> {",
+            "  match name {",
+        ]
+    )
     for variant, aliases in BINARY_PROPERTY_LI:
         pattern = " | ".join('"' + alias + '"' for alias in aliases)
         prop_lines.append("    " + pattern + " => Some(BinaryProperty::" + variant + "),")

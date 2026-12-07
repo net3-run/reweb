@@ -1,8 +1,15 @@
 //! Unicode general categories, binary properties, scripts and string sets.
+//!
+//! Lookups index the generated `ucd` tables directly.  Those indices come from
+//! the trusted generator output and are never re-validated here; see the
+//! crate-level trust-boundary note in [`crate`].
 
-use crate::table::{
-  self, MAX_CODE_POINT, SCX_DATA, SCX_LEN, SCX_OFF, STRING_PROP_META, STRING_PROP_RANGE,
-  STRING_PROP_SEQ,
+use crate::{
+  prop_name::BINARY_PROPERTY_COUNT as GENERATED_BINARY_PROPERTY_COUNT,
+  table::{
+    self, MAX_CODE_POINT, SCX_DATA, SCX_LEN, SCX_OFF, STRING_PROP_META, STRING_PROP_RANGE,
+    STRING_PROP_SEQ,
+  },
 };
 /// One of the 30 specific Unicode general categories or a category group.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -89,10 +96,39 @@ const GC_BY_INDEX: [GeneralCategory; 38] = [
   GeneralCategory::SpaceSeparator,
 ];
 
-/// The binary Unicode properties accepted by ECMA-262 `\p{...}`.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-#[repr(u8)]
-pub enum BinaryProperty {
+// The binary-property enum and its variant count share one list, so the count
+// below tracks additions instead of drifting from the enum.
+macro_rules! binary_property {
+  ($($variant:ident = $value:literal),+ $(,)?) => {
+    /// The binary Unicode properties accepted by ECMA-262 `\p{...}`.
+    #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+    #[repr(u8)]
+    pub enum BinaryProperty {
+      $($variant = $value),+
+    }
+
+    impl BinaryProperty {
+      /// Number of enum variants.
+      const COUNT: u64 = [$($value as u64),+].len() as u64;
+
+      /// Largest discriminant; contiguous enum values make this `COUNT - 1`.
+      const MAX: u64 = {
+        let value_li = [$($value as u64),+];
+        let mut max = 0;
+        let mut index = 0;
+        while index < value_li.len() {
+          if value_li[index] > max {
+            max = value_li[index];
+          }
+          index += 1;
+        }
+        max
+      };
+    }
+  };
+}
+
+binary_property! {
   Ascii = 0,
   AsciiHexDigit = 1,
   Alphabetic = 2,
@@ -148,7 +184,21 @@ pub enum BinaryProperty {
   XidStart = 52,
 }
 
-const JS_WHITESPACE_BIT: u64 = 1 << 53;
+/// Number of binary properties, derived from the last variant so adding a
+/// property never needs a separate count update.
+const BINARY_PROPERTY_COUNT: u64 = BinaryProperty::XidStart as u64 + 1;
+
+// The generator writes its property count into `prop_name.rs`; comparing it
+// with the macro-derived count rejects any add or remove on either side.
+const _: () = assert!(BinaryProperty::COUNT == BINARY_PROPERTY_COUNT);
+const _: () = assert!(BinaryProperty::MAX == BINARY_PROPERTY_COUNT - 1);
+const _: () = assert!(BINARY_PROPERTY_COUNT == GENERATED_BINARY_PROPERTY_COUNT as u64);
+// The flag table is a `u64` and the ECMAScript whitespace bit follows the last
+// binary property, so at most 63 binary properties fit.
+const _: () = assert!(BINARY_PROPERTY_COUNT < u64::BITS as u64);
+
+/// ECMAScript `WhiteSpace` bit, stored directly after the binary properties.
+const JS_WHITESPACE_BIT: u64 = 1u64 << BINARY_PROPERTY_COUNT;
 
 impl BinaryProperty {
   #[inline(always)]
@@ -334,9 +384,13 @@ impl StringProperty {
   }
 }
 
-/// General category of a code point.  Surrogate code points have their own
-/// category; unassigned code points, including values above U+10FFFF, are
-/// `Unassigned`.
+/// General category of a code point.
+///
+/// The result is always a specific category: surrogate code points report
+/// [`GeneralCategory::Surrogate`], while unassigned code points, including
+/// values above U+10FFFF, report [`GeneralCategory::Unassigned`].  The group
+/// variants such as [`GeneralCategory::Letter`] are accepted only by
+/// [`is_general_category`] and are never returned here.
 #[inline]
 pub fn general_category(cp: u32) -> GeneralCategory {
   if cp > MAX_CODE_POINT {
