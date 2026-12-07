@@ -57,3 +57,11 @@
 3. 验证根 `clippy.toml` 已精确穷举 28 个 `Atomic*` 类型与 `alloc::sync::Weak`，仅 `rejs_capi`/`rejs_wasm`/`rejs_bench` 存在子包 `clippy.toml`，且这三个子包文件各自包含全部 6 条哈希禁用项。
 4. `./sh/clippy.sh`、`./test.sh`、`cargo check -p rejs --no-default-features`、`cargo check -p rejs --all-features`、`cargo check -p rejs_capi --no-default-features`、`cargo check -p rejs_capi --all-features` 全部零警告通过。
 5. `grep -n "^jit\|^opt-jit\|^wasm\|^temporal\|^intl\|^snapshot" rejs/Cargo.toml crate/rejs_capi/Cargo.toml` 中全部转发特性指向的 `rejs_*/<feature>` 与对应子包 `[features]` 同名；`git ls-files rejs/` 不再包含 `Cargo.lock`。
+
+## Dev Execution Report
+- Runner: claude CLI (default, effort=high)
+- Branch: issue/001r1_workspace_v8_cleanup
+- Elapsed: 275.0s
+- Log: /tmp/reweb/log/dev-001r1_workspace_v8_cleanup-20261207-055045.log
+- Gates (L1-diff): Gate 1 (fmt + oxlint), Gate 2 (clippy + no-allow + <=800 lines), Gate 3 (feature matrix), Gate 4 (nextest)
+- Diff: Cargo.lock                       |  22 ++;  Cargo.toml                       |   4 +;  bench/rejs_bench/clippy.toml     |  39 ++-;  clippy.toml                      |   1 +;  crate/rejs_capi/Cargo.toml       |  19 +-;  crate/rejs_capi/clippy.toml      |  38 ++-;  crate/rejs_capi/src/lib.rs       |   4 +;  crate/rejs_intl/Cargo.toml       |   5 +;  crate/rejs_intl/clippy.toml      |  10 -;  crate/rejs_macro/Cargo.toml      |  14 ++;  crate/rejs_macro/src/lib.rs      |   4 +;  crate/rejs_opt/Cargo.toml        |  14 ++;  crate/rejs_opt/src/error.rs      |  10 +;  crate/rejs_opt/src/lib.rs        |   5 +;  crate/rejs_snapshot/Cargo.toml   |  14 ++;  crate/rejs_snapshot/src/error.rs |  10 +;  crate/rejs_snapshot/src/lib.rs   |   5 +;  crate/rejs_temporal/Cargo.toml   |   4 +;  crate/rejs_temporal/clippy.toml  |  10 -;  crate/rejs_wasm/Cargo.toml       |   5 +;  crate/rejs_wasm/clippy.toml      |  40 +++-;  rejs/Cargo.lock                  | 504 ---------------------------------------;  rejs/Cargo.toml                  |  15 +-;  rejs/src/lib.rs                  |   4 +;  24 files changed, 260 insertions(+), 540 deletions(-)
