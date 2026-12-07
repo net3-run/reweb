@@ -30,6 +30,24 @@
 - `./crate/rejs_capi/src/`
 - `./crate/rejs_capi/include/rejs.h`
 - `./skill/rust.md`
+- `../git/v8/include/v8-template.h`（`NamedPropertyHandlerConfiguration`/`IndexedPropertyHandlerConfiguration`：7 钩子拦截器声明）
+- `../git/v8/src/objects/api-callbacks.h`（`InterceptorInfo`：各钩子指针与掩码）
+- `../git/v8/src/objects/js-interceptor-map.h`（携带拦截器与回调数据的 Map 包装）
+- `../git/v8/src/objects/lookup.cc`（`LookupIterator` 的 `INTERCEPTOR` 状态：MOP 路径中的拦截器分派）
+- `../git/v8/src/objects/js-objects.cc`（经拦截器的属性读写与 receiver 处理）
+- `../git/v8/src/objects/keys.cc`（拦截器键收集：`ownKeys` 钩子与描述符联动）
+- `../git/v8/src/builtins/builtins-api.cc`（API 回调调用帧）
+- `../git/v8/src/builtins/builtins-handler-gen.cc`（经 IC 命中 API getter 的路径）
+- `../git/v8/src/handles/global-handles.cc`（`InvokeFirstPassWeakCallbacks`/`InvokeSecondPassPhantomCallbacks`：两阶段弱清理批次）
+- `../git/v8/include/v8-weak-callback-info.h`（`WeakCallbackInfo` 与弱回调类型）
+- `../git/v8/include/v8-embedder-heap.h`（`EmbedderHeapTracer`：宿主堆追踪协议）
+- `../git/v8/src/heap/cppgc-js/unified-heap-marking-visitor.cc`（跨 JS/C++ 堆的联合标记）
+- `../git/v8/src/heap/cppgc-js/cross-heap-remembered-set.h`（跨堆记忆集）
+- `../git/v8/src/heap/gc-callbacks.h`（GC 前后回调类型）
+- `../git/v8/src/heap/gc-tracer.cc`（GC 各阶段的回调触发点）
+- `../git/v8/src/api/api.cc`（GC 前后回调注册与对象弱化 `SetWeak`）
+- `../git/v8/test/unittests/api/api-interceptors-unittest.cc`（拦截器各钩子的行为测试样例）
+- `../git/v8/test/unittests/heap/weak-references-unittest.cc`（弱引用与两阶段回调的行为测试样例）
 - `../git/miniblink132/quickjs/MiniV8Impl.cpp`
 
 ## 四、验收标准与执行命令

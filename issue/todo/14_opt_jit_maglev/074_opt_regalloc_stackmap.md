@@ -22,6 +22,22 @@
 
 - `./crate/rejs_opt/src/`
 - `./skill/rust.md`
+- `../git/v8/src/maglev/maglev-regalloc.cc`（通用/浮点双轨寄存器分配：活跃区间、溢出与提示）
+- `../git/v8/src/maglev/maglev-regalloc.h`（寄存器分配器接口）
+- `../git/v8/src/maglev/maglev-regalloc-data.h`（寄存器状态与溢出槽）
+- `../git/v8/src/maglev/maglev-regalloc-node-info.h`（每节点的寄存器/栈位结果）
+- `../git/v8/src/maglev/maglev-register-frame-array.h`（帧内寄存器值数组）
+- `../git/v8/src/maglev/maglev-code-generator.cc`（并行 move 解析与安全点表构建）
+- `../git/v8/src/codegen/maglev-safepoint-table.cc`（Maglev 安全点表）
+- `../git/v8/src/codegen/maglev-safepoint-table.h`（安全点表读取接口与位图布局）
+- `../git/v8/src/codegen/safepoint-table.cc`（通用安全点表：寄存器位图/栈槽位图）
+- `../git/v8/src/codegen/aligned-slot-allocator.cc`（按值宽度分配对齐帧槽）
+- `../git/v8/src/compiler/backend/register-allocator.cc`（TurboFan 寄存器分配：活跃区间拆分与线性扫描）
+- `../git/v8/src/compiler/backend/register-allocator.h`（活跃区间结构）
+- `../git/v8/src/compiler/backend/gap-resolver.cc`（并行 move 的环破解 = 对照 `MoveResolver`）
+- `../git/v8/src/compiler/backend/register-allocator-verifier.cc`（分配结果的数据流校验器）
+- `../git/v8/src/compiler/backend/instruction.h`（指令操作数：寄存器/栈槽/立即数/分配前）
+- `../git/v8/src/codegen/reglist.h`（寄存器位集运算）
 - `../git/firefox/js/src/jit/{BacktrackingAllocator.h,Snapshots.h}`
 
 ## 四、验收标准与执行命令

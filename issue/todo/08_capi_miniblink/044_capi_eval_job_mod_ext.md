@@ -27,6 +27,21 @@
 - `./crate/rejs_capi/src/`
 - `./crate/rejs_capi/include/rejs.h`
 - `./skill/rust.md`
+- `../git/v8/include/v8-script.h`（`ScriptCompiler`：编译入口/`CachedData`/`Source` 与 `v8::Module` API、动态导入与 `import.meta` 宿主回调）
+- `../git/v8/src/snapshot/code-serializer.cc`（`CodeSerializer::Serialize`/`SerializedCodeData::FromCachedData`：缓存数据的编码与解码校验）
+- `../git/v8/src/codegen/compilation-cache.cc`（编译缓存：源码到脚本的查重与失效）
+- `../git/v8/include/v8-exception.h`（`TryCatch`：`HasCaught`/`Exception`/`StackTrace`/`Reset` = 对照 `rejs_take_exception`/`rejs_err_stack`）
+- `../git/v8/src/execution/messages.cc`（未捕获异常的行号/列号/脚本名等信息）
+- `../git/v8/include/v8-message.h`（`Message` API：行号/源码行/栈）
+- `../git/v8/include/v8-json.h`（`JSON::Parse`/`Stringify` 的 C++ 内建 API）
+- `../git/v8/src/execution/microtask-queue.cc`（微任务作用域深度计数与运行策略）
+- `../git/v8/include/v8-microtask-queue.h`（`MicrotasksScope` 构造/析构 = 对照 `REJS_JOB_PRE`/`POST` 成对钩子）
+- `../git/v8/include/v8-promise.h`（`Promise::Resolver`：创建/决议/拒绝）
+- `../git/v8/include/v8-callbacks.h`（`WasmStreamingCallback` 与 Promise 拒绝回调）
+- `../git/v8/src/d8/d8.cc`（d8 宿主侧模块解析/加载/动态导入实现）
+- `../git/v8/include/v8-wasm.h`（`WasmStreaming`：分块接收/完成/中止 = 对照流式加载钩子）
+- `../git/v8/src/wasm/c-api.cc`（Wasm 的 C API：引擎/存储/实例的 C 边界）
+- `../git/v8/src/api/api.cc`（`Isolate::SetWasmStreamingCallback` 等可选能力回调注册）
 - `../git/miniblink132/quickjs/MiniV8Impl.cpp`
 
 ## 四、验收标准与执行命令

@@ -15,6 +15,7 @@ import {
   issueGateRun
 } from './issueGate.js'
 import { issueFixPromptBuild, issuePromptBuild } from './issuePrompt.js'
+import { issueRefCheck } from './issueRefCheck.js'
 import {
   DONE_DIR,
   ERR_BAD_ARG,
@@ -23,6 +24,7 @@ import {
   ERR_ISSUE_AMBIGUOUS,
   ERR_ISSUE_CLAIMED,
   ERR_ISSUE_MISSING,
+  ERR_ISSUE_REF_BAD,
   ERR_MERGE_CONFLICT,
   ING_DIR,
   TODO_DIR,
@@ -310,6 +312,10 @@ export const argParse = (raw_li) => {
         if (existsSync(claimed_path)) {
           throw [ERR_ISSUE_CLAIMED, slug, claimed_path]
         }
+        // Reject the card before claiming it: a developer agent cannot
+        // recover from a reference path that points at nothing.
+        const { bad_li } = await issueRefCheck([abs_path], root_dir)
+        if (bad_li.length > 0) throw [ERR_ISSUE_REF_BAD, slug, bad_li]
       }
       if (!target_li.some((item) => item[1] === abs_path)) {
         const meta = issueMetaParse(await read(abs_path)),
@@ -565,6 +571,16 @@ if (import.meta.main) {
                 log_path
             )
           }
+        } else if (code === ERR_ISSUE_REF_BAD) {
+          console.error('broken reference path in card ' + err[1] + ':')
+          err[2].forEach(([md_path, line_no, path]) =>
+            console.error(
+              '  ' + md_path + ':' + String(line_no) + ' missing ' + path
+            )
+          )
+          console.error(
+            'next: fix the card, or scan everything with ./tool/issueRefCheck.js'
+          )
         } else if (code === ERR_ISSUE_CLAIMED) {
           console.error(
             'already claimed in issue/ing: ' +

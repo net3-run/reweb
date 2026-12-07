@@ -23,6 +23,24 @@
 
 - `./crate/rejs_gc/src/`
 - `./skill/rust.md`
+- `../git/v8/src/heap/mark-compact.cc`（`CollectEvacuationCandidates`：按页存活率选疏散候选；疏散与指针更新）
+- `../git/v8/src/heap/mark-compact.h`（`MarkCompactCollector`：阶段枚举与疏散候选页列表）
+- `../git/v8/src/heap/evacuation-allocator.cc`（疏散目标空间的分配器）
+- `../git/v8/src/heap/evacuation-verifier.cc`（疏散后活对象位置与指针更新校验）
+- `../git/v8/src/heap/sweeper.cc`（增量/并发清扫与空闲链表回填、可释放页判定）
+- `../git/v8/src/heap/large-spaces.cc`（大对象空间：大对象页直通与清扫）
+- `../git/v8/src/heap/large-page.h`（一页一对象的大对象页）
+- `../git/v8/src/heap/read-only-spaces.cc`（只读页共享、标记期 O(1) 跳过）
+- `../git/v8/src/heap/read-only-heap.cc`（只读堆：多 isolate 共享）
+- `../git/v8/src/heap/read-only-promotion.cc`（只读晋升判定）
+- `../git/v8/src/heap/memory-chunk.h`（页标志与元数据布局、标记位图）
+- `../git/v8/src/heap/mutable-page.h`（页元数据：存活字节、记忆集与活跃系统页）
+- `../git/v8/src/heap/heap-layout.h`（按页标志的 O(1) 空间判定：新生代/只读空间）
+- `../git/v8/src/heap/zapping.cc`（调试态毒化空闲内存）
+- `../git/v8/src/heap/stress-scavenge-observer.cc`（按分配步长强制 Minor GC）
+- `../git/v8/src/heap/allocation-observer.cc`（分配路径上的压测观察器）
+- `../git/v8/src/heap/base/active-system-pages.cc`（向 OS 归还物理页）
+- `../git/v8/src/heap/marking-progress-tracker.h`（增量标记进度跟踪与预算估计）
 - `../git/brimstone/src/js/runtime/gc/{heap.rs,garbage_collector.rs}`
 
 ## 四、验收标准与执行命令

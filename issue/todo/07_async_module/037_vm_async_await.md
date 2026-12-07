@@ -28,6 +28,17 @@
 - `./crate/rejs_vm/src/`
 - `./crate/rejs_builtin/src/`
 - `./skill/rust.md`
+- `../git/v8/src/builtins/builtins-async-gen.cc`（`JSAsyncGeneratorObject`：请求队列与状态机）
+- `../git/v8/src/builtins/builtins-async-gen.h`（异步生成器内部类与辅助函数声明）
+- `../git/v8/src/builtins/builtins-async-generator-gen.cc`（`AsyncGeneratorAwait`/`AsyncGeneratorPrototypeNext`：请求出队与状态推进）
+- `../git/v8/src/builtins/builtins-async-function-gen.cc`（`AsyncFunctionEnter`/`AsyncFunctionAwait`/`AsyncFunctionReject`：`async`/`await` 的运行时桥）
+- `../git/v8/src/builtins/builtins-async-iterator-gen.cc`（`AsyncFromSyncIterator` 适配器的 CSA 实现）
+- `../git/v8/src/builtins/builtins-async-module.cc`（TLA 模块求值包装）
+- `../git/v8/src/interpreter/bytecode-generator.cc`（`async function`/`for await`/`await using` 降维：`BuildAwait`/`BuildDisposeScope`/挂起点）
+- `../git/v8/src/objects/js-generator.h`（`JSAsyncGeneratorObject` 字段）
+- `../git/v8/src/objects/js-disposable-stack.cc`（`await using` 对 `null`/`undefined` 仍让出一个微任务的处理）
+- `../git/v8/src/builtins/array-from-async.tq`（`Array.fromAsync`：同步/异步可迭代与 `IteratorClose`）
+- `../git/v8/src/runtime/runtime-generator.cc`（异步生成器的运行时辅助）
 - `../git/brimstone/src/js/runtime/async_generator_object.rs`
 
 ## 四、验收标准与执行命令

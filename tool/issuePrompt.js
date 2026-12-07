@@ -17,7 +17,14 @@ const LOG_TAIL_CHAR = 8000,
       ...RULE_REL_LI.map((rel) => '- ' + join(work_root, rel)),
       '- 竞品与参考实现只读源码目录：' +
         REF_GIT_DIR +
-        '（含 brimstone / quickjs / quickjs-ng / hermes / boa / firefox；miniblink132 仅作 Blink/Chromium 原生嵌入原语参考，严禁实现 QuickJS `JS_*` 兼容层）',
+        '（含 v8 / brimstone / quickjs / quickjs-ng / hermes / boa / firefox；miniblink132 仅作 Blink/Chromium 原生嵌入原语参考，严禁实现 QuickJS `JS_*` 兼容层）。',
+      '- 任务卡“相对参考路径”里的 ./ 路径相对当前工作树根目录，../git/ 一律指向上面的参考源码目录（工作树内没有同名相对路径）；../git/v8/ 条目是 V8 主干（16.1.0 候选）源码对照，动手前必须先读对应文件。',
+      '- ./search.sh 只索引本仓库；查 V8 等参考仓库用 codegraph explore -p ' +
+        join(REF_GIT_DIR, 'v8') +
+        ' "<符号名>"，或 rg "<符号名>" ' +
+        join(REF_GIT_DIR, 'v8', 'src') +
+        '。',
+      '- 需要 Miri 时统一用 ./miri.sh -p <crate>（不要直接 cargo miri，仓库启用了 build-std）；ihash 硬件层是 aese 内联汇编，Miri 用例路径不得经过哈希表。',
       '',
       '硬性约束：',
       '- 定位既有符号优先运行 ./search.sh "<符号或问题>"。',

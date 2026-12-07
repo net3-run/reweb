@@ -24,6 +24,16 @@
 
 - `./crate/rejs_vm/src/`
 - `./skill/rust.md`
+- `../git/v8/src/runtime/runtime-compiler.cc`（`Runtime_ResolvePossiblyDirectEval`：`%eval%` 身份校验与直接/间接求值分派）
+- `../git/v8/src/interpreter/bytecode-generator.cc`（`BuildCall`：直接 `eval` 调用点发射 `ResolvePossiblyDirectEval` 运行时调用）
+- `../git/v8/src/codegen/compiler.cc`（`Compiler::GetFunctionFromEval`/`GetFunctionFromString`：eval 与 `Function` 构造器的编译入口）
+- `../git/v8/src/parsing/parsing.cc`（`ParseFunction`：形参与函数体分离解析）
+- `../git/v8/src/builtins/builtins-function.cc`（`BUILTIN(FunctionConstructor)`：形参拼接后单独解析）
+- `../git/v8/src/objects/contexts.cc`（`Context::Lookup`：`with` 扩展、eval 声明、脚本上下文与 `unscopables` 处理）
+- `../git/v8/src/ast/scopes.cc`（`DeclarationScope` 对 eval/函数/脚本的变量解析与 `ScopeInfo` 回放）
+- `../git/v8/src/ast/scopes.h`（`Scope` 树与 eval/with 标记）
+- `../git/v8/src/objects/scope-info.h`（`ScopeInfo::HasContextExtension`：动态作用域判定）
+- `../git/v8/src/init/bootstrapper.cc`（脚本上下文与全局词法绑定的建立）
 - `../git/hermes/lib/VM/Operations.cpp`
 - `../git/quickjs/quickjs.c`
 

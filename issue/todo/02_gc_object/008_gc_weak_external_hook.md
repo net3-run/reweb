@@ -25,6 +25,17 @@ ECMAScript 要求完备的 `WeakMap`/`WeakSet`/`WeakRef`/`FinalizationRegistry`�
 
 - `./crate/rejs_gc/src/`
 - `./skill/rust.md`
+- `../git/v8/src/objects/js-weak-refs.cc`（`JSWeakRef`/`JSFinalizationRegistry` 内部槽与清理调度）
+- `../git/v8/src/objects/js-weak-refs.h`（`JSWeakRef`/`JSFinalizationRegistry` 声明与 kept 对象接口）
+- `../git/v8/src/objects/ordered-hash-table.cc`（`EphemeronHashTable`：弱键表的插入、重哈希与死亡键清理）
+- `../git/v8/src/heap/ephemeron-remembered-set.h`（弱表的跨代记忆集：对照 `nursery_weak_li`）
+- `../git/v8/src/heap/marking-visitor-inl.h`（Ephemeron 不动点处理与弱引用 visits）
+- `../git/v8/src/heap/weak-object-worklists.cc`（弱对象工作表：各阶段的弱清理次序）
+- `../git/v8/src/heap/finalization-registry-cleanup-task.cc`（`FinalizationRegistryCleanupTask`：清理回调投递到任务队列）
+- `../git/v8/src/handles/global-handles.cc`（两阶段弱回调：`InvokeFirstPassWeakCallbacks` -> `InvokeSecondPassPhantomCallbacks`）
+- `../git/v8/include/v8-weak-callback-info.h`（`WeakCallbackType::kParameter`/`kInternalFields` 与 first/second pass 语义）
+- `../git/v8/src/heap/cppgc-js/unified-heap-marking-visitor.cc`（JS 与宿主堆联合标记：协同 Trace 防重入）
+- `../git/v8/include/v8-embedder-heap.h`（`EmbedderHeapTracer`：宿主图追踪协议）
 - `../git/miniblink132/quickjs/MiniV8Impl.cpp`
 - `../git/hermes/doc/GenGC.md`
 

@@ -23,6 +23,7 @@ QuickJS 对每个堆对象调用 `malloc`/`free` 并维护 `ref_count`，Hermes 
    - 判断边界 `is_in_nursery(ptr)` 采用 `addr.wrapping_sub(nursery_start) < nursery_len`（兼容可变尺寸）。
    - `alloc_fast(layout_size_aligned: usize)` 仅做 `cursor + size <= end` 检查与指针递增；超过大对象阈值（如 32 KiB）直接路由至老生代/大对象路径。
    - **固定 1 步 Cheney 疏散（Minor GC）**：直接晋升至老生代（无 Survivor 50% 空间浪费）；扫描 VM `reg_buf`、固定页 `HandleScope`、`PersistentTable`、记住集与卡片表脏卡，写入 Bit-0 转发头并原地更新引用（遇老生代不足或接近限额时允许当轮疏散完成后抛 `MemoryLimit`，严禁半疏散返回）；通过解耦后的 `atom_sweep_cb` 通知外部 `AtomTable` 标记与清扫而非强持有 `AtomTable` 为强根；最后 `nursery.cursor = nursery.start` O(1) 回收全部短命对象。
+   - **零 `dyn` 根扫描契约**：`rejs_gc` 对 `rejs_vm` 零依赖，根集经纯函数指针 `RootHook { scan_stack: fn(&mut Tracer, opaque: usize), sweep_atom: fn(mark: bool, opaque: usize), opaque: usize }` 注册——VM `reg_buf[0..sp]`、`ShapeTable` 原型表与 Symbol 原子根均由上层注册（`018`/`010`/`003` 对接），缺失注册时 `debug_assert!` 报错而非静默漏根。
 4. 设计 **固定页不可移动 `HandleScope`** 与 **`PersistentTable`**：
    - 根句柄池由链式/向量固定页 `Box<[Value; 512]>` 组成，**底层槽位页地址永不重分配移动**（彻底杜绝原 `Vec` 重分配导致 `Local<T>` 与原生 C `RejsVal` 悬垂 UB）；支持 `HandleScope` O(1) 水位弹出与 `EscapeHandleScope` 向上迁移单一返回值。
    - `PersistentTable` 分配带 32-bit `generation` 防 ABA 的持久槽位，同时服务 Rust 宿主与 `rejs_capi`（取代废弃的 `CapiHandleTable`）。
@@ -32,12 +33,22 @@ QuickJS 对每个堆对象调用 `malloc`/`free` 并维护 `ref_count`，Hermes 
 
 - `./crate/rejs_gc/src/`
 - `./skill/rust.md`
+- `../git/v8/src/heap/linear-allocation-area.h`（`LinearAllocationArea`：top/limit 双指针 Bump 分配区与 `Allocate` 快路径）
+- `../git/v8/src/heap/main-allocator-inl.h`（`MainAllocator::AllocateRaw`：Bump 快路径与 LAB 用尽转慢路径）
+- `../git/v8/src/heap/new-spaces.cc`（新生代半空间：线性区 refill、`AllocateRawSlow` 与容量伸缩）
+- `../git/v8/src/heap/scavenger.cc`（Minor GC 疏散：根集收集、存活对象拷贝与晋升判定 `Heap::ShouldBePromoted`）
+- `../git/v8/src/objects/map-word-inl.h`（`MapWord::FromForwardingAddress`/`IsForwardingAddress`：转发指针编码与原位回写）
+- `../git/v8/src/handles/handles.h`（`HandleScope`/`Handle`/`MaybeHandle` 语义：进入/退出/转义）
+- `../git/v8/src/handles/handle-scope-implementer.h`（固定块句柄池 `kHandleBlockSize`：对照固定页 `Box<[Value; 512]>`）
+- `../git/v8/src/handles/handles.cc`（`HandleScope::DeleteExtensions` 与作用域扩展块管理）
+- `../git/v8/src/handles/global-handles.h`（`GlobalHandles` 持久句柄节点：对照 `PersistentTable`）
+- `../git/v8/src/heap/factory-inl.h`（`Factory::AllocateRaw`/`NewFillerObject`：分配入口与对齐）
 - `../git/brimstone/src/js/runtime/gc/`
 - `../git/hermes/doc/GenGC.md`
 - `../git/hermes/lib/VM/GCBase.cpp`
 
 ## 四、验收标准与执行命令
 
-1. 单元测试覆盖：100 万次短命对象循环分配与 10% 晋升、Bit-0 转发指针全 64 位对齐地址零碰撞测试、`> 32 KiB` 大对象直通老生代、嵌套 `HandleScope` + `EscapeHandleScope` 跨页扩容（> 1000 句柄）经多轮 Minor GC 零悬垂、`AtomTable` 解耦清扫回调。
-2. `cargo +nightly miri test -p rejs_gc` 验证核心分配与 Cheney 疏散路径（不调用含 AES 的 `ihash` 或走 `#[cfg(miri)]` 路径，按独立 Miri 参数绕开 `.cargo/config.toml` 的 `build-std`）零 UB。
+1. 单元测试覆盖：100 万次短命对象循环分配与 10% 晋升、Bit-0 转发指针全 64 位对齐地址零碰撞测试、`> 32 KiB` 大对象直通老生代、嵌套 `HandleScope` + `EscapeHandleScope` 跨页扩容（> 1000 句柄）经多轮 Minor GC 零悬垂、`RootHook` 解耦根扫描与原子清扫回调。
+2. `./miri.sh -p rejs_gc` 验证核心分配与 Cheney 疏散路径零 UB（脚本从仓库外目录以 `--manifest-path` 调用 Miri，绕开 `.cargo/config.toml` 的 `build-std` 与 `+aes`）。**Miri 硬约束**：`ihash` 硬件层是 `aese` 内联汇编，Miri 下直接 abort（实测 ihash 0.2.5 在 aarch64 上即使不加 `+aes` 也会编入），因此 `rejs_gc` 核心路径只用数组/位图/自由链表/函数指针表，不得引入任何哈希表。
 3. 运行 `./sh/clippy.sh` 与 `./test.sh` 全绿通过。

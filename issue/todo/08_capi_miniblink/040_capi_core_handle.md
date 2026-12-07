@@ -27,6 +27,22 @@
 - `./crate/rejs_capi/src/`
 - `./crate/rejs_capi/include/rejs.h`
 - `./skill/rust.md`
+- `../git/v8/include/APIDesign.md`（V8 嵌入式 API 设计原则：句柄/异常/稳定性 = 对照 `rejs.h` 设计）
+- `../git/v8/include/v8-handle-base.h`（`HandleScope`/`Handle`/`Local` 的客户端接口）
+- `../git/v8/include/v8-local-handle.h`（`Local`/`MaybeLocal`/`EscapableHandleScope`）
+- `../git/v8/include/v8-persistent-handle.h`（跨作用域持久句柄：对照 `RejsPersist`）
+- `../git/v8/src/handles/handles.h`（VM 内 `HandleScope` 数据结构与水位）
+- `../git/v8/src/handles/handles.cc`（`HandleScope` 扩展块分配/释放）
+- `../git/v8/src/handles/handle-scope-implementer.h`（固定块句柄存储与作用域进入/离开）
+- `../git/v8/src/handles/global-handles.h`（`GlobalHandles` 节点块与弱回调注册）
+- `../git/v8/src/handles/global-handles.cc`（`GlobalHandles` 节点创建/销毁与回收）
+- `../git/v8/include/v8-isolate.h`（`Isolate::New`/`Dispose`/`RequestInterrupt`/`SetStackLimit` 等宿主接口）
+- `../git/v8/include/v8-context.h`（`Context::New`/`DetachGlobal`/`SetData`：对照 `rejs_ctx_*`）
+- `../git/v8/include/v8-callbacks.h`（`InterruptCallback` 等宿主回调类型）
+- `../git/v8/include/v8-statistics.h`（`HeapStatistics` 字段清单：对照 `rejs_rt_heap_stat`）
+- `../git/v8/include/v8-array-buffer.h`（`ArrayBuffer::Allocator`：自定义分配/释放回调 = 对照 `ab_alloc`/`ab_free`）
+- `../git/v8/src/api/api.cc`（各 API 入口的异常边界宏与 `EscapableHandleScope::Escape`）
+- `../git/v8/src/execution/isolate.cc`（`Isolate::RequestInterrupt`/`StackOverflow` 实现）
 - `../git/miniblink132/quickjs/MiniV8Api.h`（仅参照 Blink 嵌入所需概念，禁用 QuickJS API）
 
 ## 四、验收标准与执行命令

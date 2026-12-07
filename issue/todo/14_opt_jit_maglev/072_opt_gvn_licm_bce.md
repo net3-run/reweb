@@ -23,7 +23,19 @@
 
 - `./crate/rejs_opt/src/`
 - `./skill/rust.md`
-- `../git/firefox/js/src/jit/{LICM.cpp,ValueNumbering.cpp,BoundsCheckElimination.cpp}`
+- `../git/v8/src/maglev/maglev-graph-optimizer.cc`（基于已知节点态的加载/守卫去重）
+- `../git/v8/src/maglev/maglev-known-node-aspects.cc`（可用表达式与加载缓存）
+- `../git/v8/src/maglev/maglev-post-hoc-optimizations-processors.h`（后置优化图处理器：死节点清扫等）
+- `../git/v8/src/maglev/maglev-graph-processor.h`（按块前向/后向遍历的 Pass 框架）
+- `../git/v8/src/compiler/loop-analysis.cc`（循环分析：自然循环发现与归纳变量）
+- `../git/v8/src/compiler/loop-variable-optimizer.cc`（归纳变量界约束与类型收窄）
+- `../git/v8/src/compiler/value-numbering-reducer.cc`（全局值编号）
+- `../git/v8/src/compiler/redundancy-elimination.cc`（检查冗余消除：`CheckMaps`/`CheckBounds` 的支配去重）
+- `../git/v8/src/compiler/load-elimination.cc`（加载消除与别名分析状态）
+- `../git/v8/src/compiler/js-native-context-specialization.cc`（元素访问降级：长度加载 + 边界检查的发射位置 = BCE 前的形态）
+- `../git/v8/src/compiler/access-builder.h`（数组/类型化数组的长度与基址字段访问描述）
+- `../git/v8/src/compiler/simplified-operator.cc`（`CheckBounds`/`CheckedUint32Bounds` 等简化算子）
+- `../git/firefox/js/src/jit/{LICM.cpp,ValueNumbering.cpp,RangeAnalysis.cpp}`（循环不变量外提、值编号与基于区间分析的循环边界检查消除；当前主干没有独立的 `BoundsCheckElimination.cpp`，BCE 并入 `RangeAnalysis.cpp`）
 
 ## 四、验收标准与执行命令
 

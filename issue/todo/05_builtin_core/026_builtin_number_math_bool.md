@@ -2,7 +2,7 @@
 
 目标包: `rejs_builtin`
 目标文件: `crate/rejs_builtin/src/{number.rs,math.rs,bool.rs,error_obj.rs,uri.rs}`
-前置依赖: `004`, `021`
+前置依赖: `004`, `020`, `021`
 
 ## 一、背景与动机
 
@@ -16,7 +16,7 @@
    - `Boolean` 与 `Boolean.prototype` 装箱与 `toString`/`valueOf`。
 2. **`Math`（`math.rs`）**：
    - 完整常数与 ES2015+ 函数（`abs`/`acos`..`trunc`/`imul`/`clz32`/`fround`/`hypot`）。
-   - ES2025 **`Math.f16round(x)`**（直接复用 `rejs_core` 导出的 `half::f16` 精确转换）与 ES2026 **`Math.sumPrecise(iterable)`**（调用 **`xsum::XsumAuto`** 确保无误差 IEEE-754 求和：`Math.sumPrecise([]) === -0`、`+0` 与 `-0` 符号保留，且遇非数字元素按规范调用 **`IteratorClose`**！）。
+   - ES2025 **`Math.f16round(x)`**（`rejs_builtin` 直接依赖 `half::f16` 做精确转换；`rejs_core` 不二次导出，见 `004`）与 ES2026 **`Math.sumPrecise(iterable)`**（直接依赖 **`xsum::XsumAuto`** 确保无误差 IEEE-754 求和：`Math.sumPrecise([]) === -0`、`+0` 与 `-0` 符号保留，且遇非数字元素按规范调用 **`IteratorClose`**！）。
    - `Math.random()`：使用无锁的 **`fastrand::Rng`** 挂载于单线程 `Vm`（支持按种子或 OS 熵初始化）。
 3. **`Error` 家族（`error_obj.rs`）**：
    - `Error`、`TypeError`、`RangeError`、`ReferenceError`、`SyntaxError`、`URIError`、`EvalError`、`AggregateError`（`{ cause }`）及 **`SuppressedError(error, suppressed, message)`**；**`Error.isError(arg)`** 跨 Realm 校验内部 `ErrorData` 槽（`Proxy` 返回 `false`）；懒 `.stack` 与 `Error.captureStackTrace`（`021`）。
@@ -27,10 +27,26 @@
 
 - `./crate/rejs_builtin/src/`
 - `./skill/rust.md`
+- `../git/v8/src/builtins/number.tq`（`Number` 静态方法与 `toString`/`toFixed`/`toExponential`/`toPrecision`/`valueOf`）
+- `../git/v8/src/builtins/builtins-number.cc`（`Number.prototype.toString` 进制分派）
+- `../git/v8/src/builtins/builtins-number-gen.cc`（`NumberToString` 缓存查询与 `StringToNumber`）
+- `../git/v8/src/builtins/math.tq`（`Math.*` 各函数的规范分派）
+- `../git/v8/src/builtins/builtins-math.cc`（`Math.*` 的 C++ 实现）
+- `../git/v8/src/builtins/builtins-math-xsum.cc`（`Math.sumPrecise` 精确求和算法）
+- `../git/v8/src/builtins/builtins-math-xsum.h`（精确累加器数据结构）
+- `../git/v8/src/numbers/ieee754.cc`（fdlibm 移植：`pow`/`exp`/`log`/三角函数）
+- `../git/v8/src/numbers/math-random.cc`（`MathRandom`：状态型 RNG 与缓存填充）
+- `../git/v8/src/builtins/boolean.tq`（`Boolean` 构造器与原型）
+- `../git/v8/src/builtins/builtins-error.cc`（`Error` 家族、`ErrorUtils`、`Error.isError`/`Error.captureStackTrace`）
+- `../git/v8/src/builtins/suppressed-error.tq`（`SuppressedError` 构造器）
+- `../git/v8/src/builtins/aggregate-error.tq`（`AggregateError`）
+- `../git/v8/src/strings/uri.cc`（URI 百分号编解码状态机）
+- `../git/v8/src/strings/uri.h`（URI 编解码接口与掩码常量）
+- `../git/v8/src/init/bootstrapper.cc`（`parseInt`/`parseFloat` 与 `Number.parseInt` 共享同一函数对象的安装方式）
 - `../git/brimstone/src/js/runtime/intrinsics/{math_object.rs,number_prototype.rs}`
 
 ## 四、验收标准与执行命令
 
-1. 通过 `cargo add -p rejs_builtin fastrand xsum half` 补全对应依赖。
+1. 通过 `cargo add -p rejs_builtin fastrand xsum half` 添加依赖（`xsum`/`half` 是 `rejs_builtin` 的直接依赖，不经 `rejs_core` 转出）。
 2. 单元测试覆盖：`(-Number.MIN_VALUE).toString(2)`、`Number.parseInt === parseInt`、`Math.sumPrecise([]) === -0`、`Math.sumPrecise([1e20, 0.1, -1e20]) === 0.1`、非数字中止触发 `IteratorClose`、`Math.f16round` 边界、`Error.isError`、`SuppressedError` 与 `URIError`。
 3. 运行 `./sh/clippy.sh` 与 `./test.sh` 全绿通过。

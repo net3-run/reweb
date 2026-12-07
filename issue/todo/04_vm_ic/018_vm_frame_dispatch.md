@@ -26,6 +26,21 @@
 
 - `./crate/rejs_vm/src/`
 - `./skill/rust.md`
+- `../git/v8/src/execution/frames.h`（`StackFrame` 类型与解释器/基线帧布局常量）
+- `../git/v8/src/execution/frames.cc`（`StackFrameIterator` 与按帧类型计算 sp/fp 的规则）
+- `../git/v8/src/execution/frame-constants.h`（固定帧槽与寄存器文件基址）
+- `../git/v8/src/execution/x64/frame-constants-x64.h`（x64 调用约定下的参数/调用者栈帧常量）
+- `../git/v8/src/execution/arm64/frame-constants-arm64.h`（arm64 调用约定下的对应帧常量）
+- `../git/v8/src/interpreter/interpreter-generator.cc`（`Generate_InterpreterEntryTrampoline`：帧建立、寄存器初始化与 `Dispatch` 分派）
+- `../git/v8/src/interpreter/interpreter.cc`（分派表构建与字节码偏移迭代）
+- `../git/v8/src/interpreter/interpreter-assembler.h`（`InterpreterAssembler`：`LoadRegister`/`StoreRegister`/`Jump`/`Dispatch`）
+- `../git/v8/src/execution/thread-local-top.h`（`ThreadLocalTop`：处理器链、入口 sp 等线程态）
+- `../git/v8/src/execution/isolate-data.h`（`IsolateData`：根表/外部引用表/Builtin 入口表的固定偏移布局）
+- `../git/v8/src/execution/stack-guard.cc`（`StackGuard::HandleInterrupts` 与栈溢出检查）
+- `../git/v8/src/execution/interrupts-scope.h`（`InterruptsScope`：中断请求与可运行判定）
+- `../git/v8/src/api/api.cc`（`Isolate::RequestInterrupt`/`SetStackLimit`/`TerminateExecution` 宿主接口）
+- `../git/v8/src/objects/contexts.h`（`NATIVE_CONTEXT_FIELDS` 宏：每 Realm 固定槽位 = 对照 `RealmIntrinsic`）
+- `../git/v8/src/init/bootstrapper.cc`（`Genesis`：Realm 创建与内建挂载流程）
 - `../git/brimstone/src/js/runtime/bytecode/vm.rs`
 - `../git/hermes/lib/VM/Interpreter.cpp`
 

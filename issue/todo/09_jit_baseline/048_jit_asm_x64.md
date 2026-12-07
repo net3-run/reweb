@@ -22,6 +22,17 @@ x86_64（Linux/macOS System V AMD64 与 Windows Microsoft x64）同样需要完�
 
 - `./crate/rejs_jit/src/`
 - `./skill/rust.md`
+- `../git/v8/src/codegen/x64/register-x64.h`（`Register`：`rax..r15` 编码与 `rsp`/`rbp` 常量）
+- `../git/v8/src/codegen/x64/constants-x64.h`（`Condition` 条件码（含奇偶/溢出）与比例因子枚举）
+- `../git/v8/src/codegen/x64/sse-instr.h`（SSE 指令 opcode 表）
+- `../git/v8/src/codegen/x64/assembler-x64.h`（`Assembler` 接口：REX/ModRM/SIB 封装与跳转/比较/浮点指令）
+- `../git/v8/src/codegen/x64/assembler-x64.cc`（编码实现：REX 前缀与 ModRM/SIB 的 rbp/r13/rsp/r12 特例）
+- `../git/v8/src/codegen/x64/assembler-x64-inl.h`（字节/立即数写入内联）
+- `../git/v8/src/codegen/x64/macro-assembler-x64.cc`（`MacroAssembler`：Smi 运算溢出检查与 `idiv` 的 0 / `INT_MIN / -1` 防护）
+- `../git/v8/src/builtins/x64/builtins-x64.cc`（x64 上的内建序言/尾声：JS 入口跳板与 Win64 非易失寄存器保存）
+- `../git/v8/src/execution/x64/frame-constants-x64.h`（x64 JS 帧布局：参数槽与调用者帧指针偏移）
+- `../git/v8/src/codegen/x64/interface-descriptors-x64-inl.h`（System V 与 Win64 下各内置的参数寄存器差异）
+- `../git/v8/src/diagnostics/disassembler.cc`（x64 反汇编器：对照机器码字节的测试预言机）
 - `../git/hermes/lib/VM/JIT/`
 
 ## 四、验收标准与执行命令

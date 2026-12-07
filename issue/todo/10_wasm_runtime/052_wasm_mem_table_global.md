@@ -28,6 +28,15 @@
 - `./crate/rejs_object/src/`
 - `./skill/rust.md`
 - `./issue/compat_matrix.nt`
+- `../git/v8/src/wasm/wasm-js.cc`（`WebAssembly.Memory`/`Table`/`Global`/`Tag`/`Exception` 的 JS API 实现）
+- `../git/v8/src/wasm/wasm-objects.cc`（`WasmMemoryObject::Grow`：增长后更新缓冲与实例；表/全局对象操作）
+- `../git/v8/src/objects/backing-store.cc`（`BackingStore::GrowWasmMemoryInPlace`/`ResizeInPlace`：内存增长的地址空间策略）
+- `../git/v8/src/wasm/module-instantiate.cc`（`InstanceBuilder`：导入匹配校验）
+- `../git/v8/src/wasm/wasm-module.h`（`WasmModule`/`WasmMemory`/`WasmTable`：memory64、共享与最大页数描述）
+- `../git/v8/src/wasm/value-type.h`（`ValueType`：数值/引用类型编码）
+- `../git/v8/src/wasm/effect-handler.h`（异常处理效果处理器栈）
+- `../git/v8/src/runtime/runtime-wasm.cc`（标签异常相关运行时入口）
+- `../git/v8/src/wasm/function-body-decoder-impl.h`（`memory.grow`/`table.*`/`try_table` 的验证）
 
 ## 四、验收标准与执行命令
 

@@ -9,7 +9,7 @@
 
 ## 任务清单
 
-- [035_vm_generator.md](035_vm_generator.md) 实现无栈 `JsGenerator` 与 ES2025/2026 `Iterator` 全套助手（包：`rejs_vm`, `rejs_builtin`；前置 `019`, `024`）
+- [035_vm_generator.md](035_vm_generator.md) 实现无栈 `JsGenerator` 与 ES2025/2026 `Iterator` 全套助手（包：`rejs_vm`, `rejs_builtin`；前置 `019`, `021`, `024`）
 - [036_builtin_promise_job.md](036_builtin_promise_job.md) 实现核心 `Promise` + 环缓冲 `JobQueue` 与 `DisposableStack`（包：`rejs_vm`, `rejs_builtin`；前置 `028`, `031`, `032`, `035`）
 - [037_vm_async_await.md](037_vm_async_await.md) 实现 `async`/`await`、异步生成器、`Array.fromAsync` 与 `using`/`await using`（包：`rejs_bc`, `rejs_vm`, `rejs_builtin`；前置 `035`, `036`）
 - [038_vm_esm_loader.md](038_vm_esm_loader.md) 实现 ES Module、实时绑定、TLA 与 Import Attributes（`json`/`text`）（包：`rejs_bc`, `rejs_vm`；前置 `037`）

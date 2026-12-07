@@ -25,6 +25,14 @@
 
 - `./crate/rejs_parse/src/`
 - `./skill/rust.md`
+- `../git/v8/src/ast/ast.h`（`AstNode`/`Expression`/`Statement` 继承体系与位置字段）
+- `../git/v8/src/ast/ast.cc`（`AstNodeFactory`：Arena 分配节点构造与属性位域）
+- `../git/v8/src/ast/ast-value-factory.h`（`AstValueFactory`：字面量旁表与内部化）
+- `../git/v8/src/ast/ast-source-ranges.h`（与主节点分离的源码范围旁表：对照 `expr_span_li`）
+- `../git/v8/src/ast/variables.h`（`Variable`/`VariableProxy`：绑定模式与赋值标记）
+- `../git/v8/src/ast/modules.h`（`ImportDeclaration`/`ExportDeclaration` 与说明符结构）
+- `../git/v8/src/ast/modules.cc`（模块声明 AST 构造）
+- `../git/v8/src/zone/zone.h`（`Zone` 线性 Arena 分配器）
 - `../git/brimstone/src/js/parser/ast.rs`
 - `../git/hermes/include/hermes/AST/`
 

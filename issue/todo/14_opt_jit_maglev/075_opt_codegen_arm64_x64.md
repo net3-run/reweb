@@ -23,6 +23,16 @@
 - `./crate/rejs_opt/src/`
 - `./crate/rejs_jit/src/asm/`
 - `./skill/rust.md`
+- `../git/v8/src/maglev/maglev-code-generator.cc`（热路径顺序发射 + 尾部集中发射去优化出口/异常跳板：热冷分离）
+- `../git/v8/src/maglev/maglev-code-generator.h`（代码生成器接口与去优化出口记录）
+- `../git/v8/src/maglev/maglev-code-gen-state.h`（发射状态：当前块/偏移/标签映射）
+- `../git/v8/src/maglev/maglev-assembler.h`（与体系结构无关的机器操作接口）
+- `../git/v8/src/maglev/maglev-assembler-inl.h`（压栈/出栈/调用/批量读写内联）
+- `../git/v8/src/maglev/maglev-assembler.cc`（通用辅助实现）
+- `../git/v8/src/maglev/maglev-pre-regalloc-codegen-processors.h`（分配前把 IR 节点降为体系结构无关的机器操作）
+- `../git/v8/src/codegen/x64/macro-assembler-x64.cc`（x64 宏汇编：内存操作数、调用与尾跳）
+- `../git/v8/src/codegen/arm64/macro-assembler-arm64.cc`（arm64 宏汇编：内存操作数与远跳中继）
+- `../git/v8/src/maglev/maglev-ir.cc`（节点的寄存器约束与发射成对）
 
 ## 四、验收标准与执行命令
 

@@ -27,6 +27,23 @@ Tier-2 Sparkplug 级基线 JIT 以单遍线性扫描 1:1 把 `rejs_bc` 编译为
 
 - `./crate/rejs_jit/src/`
 - `./skill/rust.md`
+- `../git/v8/src/baseline/baseline-compiler.cc`（`BaselineCompiler::Visit*`：逐字节码 1:1 翻译为机器码的驱动与访求值）
+- `../git/v8/src/baseline/baseline-compiler.h`（`BaselineCompiler` 类：寄存器/累加器状态机与汇编接口）
+- `../git/v8/src/baseline/baseline.cc`（`Compile`：序言、逐字节码预访问/访问与 tiering）
+- `../git/v8/src/baseline/baseline-assembler.h`（与体系结构无关的基线汇编接口）
+- `../git/v8/src/baseline/baseline-assembler-inl.h`（寄存器读写/压栈/调用内联）
+- `../git/v8/src/baseline/x64/baseline-compiler-x64-inl.h`（x64 上各访求值的机器码发射）
+- `../git/v8/src/baseline/arm64/baseline-compiler-arm64-inl.h`（arm64 上各访求值的机器码发射）
+- `../git/v8/src/baseline/x64/baseline-assembler-x64-inl.h`（x64 基线汇编器：序言、栈检查与调用）
+- `../git/v8/src/baseline/arm64/baseline-assembler-arm64-inl.h`（arm64 基线汇编器）
+- `../git/v8/src/execution/frames.h`（基线帧固定槽：字节码数组/偏移/反馈向量）
+- `../git/v8/src/ic/handler-configuration.h`（数据驱动 IC 处理器：基线复用的内联槽读写与守卫）
+- `../git/v8/src/heap/heap-write-barrier-inl.h`（内联写屏障快路径：对照 4 指令卡片写屏障）
+- `../git/v8/src/heap/marking-barrier-inl.h`（标记屏障内联部分）
+- `../git/v8/src/heap/main-allocator-inl.h`（内联 Bump 分配快路径：对照 3 指令分配）
+- `../git/v8/src/codegen/x64/macro-assembler-x64.cc`（Smi 乘除的 `-0.0` 与溢出精确处理）
+- `../git/v8/src/codegen/arm64/macro-assembler-arm64.cc`（arm64 的对应算术辅助）
+- `../git/v8/src/execution/tiering-manager.cc`（基线编译触发预算与调用/回边计数）
 - `../git/firefox/js/src/jit/{BaselineCodeGen.cpp,BaselineCacheIRCompiler.cpp}`
 - `../git/hermes/lib/VM/JIT/`
 

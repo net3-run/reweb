@@ -25,6 +25,21 @@
 
 - `./crate/rejs_builtin/src/`
 - `./skill/rust.md`
+- `../git/v8/src/builtins/arraybuffer.tq`（`ArrayBuffer` 构造器与 `slice`/`resize`/`transfer`）
+- `../git/v8/src/builtins/builtins-arraybuffer.cc`（`ArrayBufferIsView`/`ArrayBufferPrototypeSlice` 等内建）
+- `../git/v8/src/builtins/builtins-sharedarraybuffer.cc`（`Atomics` 内建：`AtomicsLoad`/`AtomicsStore`/`AtomicsNotify`/`AtomicsPause`/`wait`/`waitAsync`）
+- `../git/v8/src/execution/futex-emulation.cc`（`FutexEmulation`：`waitAsync` 的异步唤醒列表）
+- `../git/v8/src/runtime/runtime-atomics.cc`（原子操作运行时入口与共享内存校验）
+- `../git/v8/src/builtins/data-view.tq`（`DataView` 的 get/set 方法族与字节序）
+- `../git/v8/src/builtins/builtins-dataview.cc`（`DataView` 构造与越界检查）
+- `../git/v8/src/builtins/data-view-ops.h`（DataView 读写操作定义表）
+- `../git/v8/src/builtins/typed-array.tq`（`%TypedArray%`/`%TypedArray%.prototype`：`length`/`byteLength`/`buffer` 与迭代器）
+- `../git/v8/src/builtins/typed-array-createtypedarray.tq`（按描述符/类数组/可迭代对象构造）
+- `../git/v8/src/builtins/typed-array-set.tq`（`set` 的同类型快路径与越界语义）
+- `../git/v8/src/builtins/typed-array-sort.tq`（`sort`：totalOrder 比较与复制排序）
+- `../git/v8/src/builtins/typed-array-with.tq`（`with`/`toSorted`/`toReversed` 共用的越界规则）
+- `../git/v8/src/builtins/builtins-typed-array.cc`（`Uint8ArrayFromBase64` 等 Base64/Hex 编解码实现）
+- `../git/v8/src/objects/js-array-buffer.cc`（定长/长度追踪视图与可调整大小缓冲的越界判定）
 - `../git/brimstone/src/js/runtime/intrinsics/{typed_array_fast.rs,typed_array_prototype.rs}`
 - `../git/hermes/lib/VM/JSTypedArray.cpp`
 

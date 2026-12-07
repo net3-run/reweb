@@ -25,6 +25,16 @@
 
 - `./crate/rejs_vm/src/`
 - `./skill/rust.md`
+- `../git/v8/src/ic/binary-op-assembler.cc`（`BinaryOpAssembler`：Smi 快路径 -> Number -> String/BigInt 与 `BinaryOperationFeedback` 更新）
+- `../git/v8/src/ic/unary-op-assembler.cc`（一元运算的类型分派与反馈）
+- `../git/v8/src/interpreter/interpreter-generator.cc`（各算术/位运算/比较字节码的精确语义）
+- `../git/v8/src/objects/feedback-vector.h`（`BinaryOperationFeedback`/`CompareOperationFeedback`：单调上移状态）
+- `../git/v8/src/builtins/builtins-call-gen.cc`（`Generate_Call`：可调用性检查、绑定函数与 Proxy 分派）
+- `../git/v8/src/builtins/builtins-constructor-gen.cc`（`Generate_Construct`：基类/派生类构造与 `this` 未初始化检查）
+- `../git/v8/src/builtins/x64/builtins-x64.cc`（`Generate_JSEntryTrampoline`/`Generate_JSConstructStubGeneric`：实参补齐 `undefined` 与压帧）
+- `../git/v8/src/objects/arguments.h`（实参对象布局：对照参数窗口与 `arguments`）
+- `../git/v8/src/objects/bigint.cc`（`BigInt` 规范算术入口：VM 指令直接调用）
+- `../git/v8/src/execution/arguments.h`（`Arguments`：argc/argv 切片视图）
 - `../git/hermes/lib/VM/Interpreter.cpp`
 - `../git/hermes/lib/VM/Interpreter-slowpaths.cpp`
 

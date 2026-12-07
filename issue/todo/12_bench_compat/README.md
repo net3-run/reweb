@@ -9,8 +9,8 @@
 
 ## 任务清单
 
-- [059_bench_harness_engine.md](059_bench_harness_engine.md) 装配 `rejs` 扩展特性并构建进程内/CLI 双组 `rejs_bench` 与 `parity` 框架（包：`rejs`, `rejs_bench`；前置 `039`, `050`, `054`, `056`, `058`）
-- [060_bench_workload_suite.md](060_bench_workload_suite.md) 实现 8 大基准负载（纯原生 `rejs.h` `W6`、子进程 RSS 与剥离体积预算）（包：`rejs_bench`；前置 `059`）
+- [059_bench_harness_engine.md](059_bench_harness_engine.md) 装配 `rejs` 扩展特性并构建进程内/CLI 双组 `rejs_bench` 与 `parity` 框架（包：`rejs`, `rejs_bench`；前置 `039`, `043`, `050`, `054`, `056`, `058`）
+- [060_bench_workload_suite.md](060_bench_workload_suite.md) 实现 8 大基准负载（纯原生 `rejs.h` `W6`、子进程 RSS 与剥离体积预算）（包：`rejs_bench`；前置 `043`, `059`）
 - [061_compat_test262_runner.md](061_compat_test262_runner.md) 实现固定 SHA `test262`、`javascript-zoo/conformance/` 与差分预言机（包：`rejs_bench`；前置 `059`）
 - [062_bench_report_action.md](062_bench_report_action.md) 安装 `@i18n.site/rs.action` / `s3up` 并实现 SVG/mdt 报告流水线（包：`rejs_bench`, `rejs`；前置 `060`）
 - [063_perf_profile_tune.md](063_perf_profile_tune.md) Profile 剖析与 Track A（iOS 无 JIT 超越 Hermes-v1）及 Tier-2 Sparkplug 达标（包：全核心引擎包；前置 `045`, `060`）

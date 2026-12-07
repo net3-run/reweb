@@ -19,6 +19,20 @@ ECMA-262 的 `JsProxy` 细胞与 13 项内部 MOP 方法及陷阱/不变量分�
 
 - `./crate/rejs_builtin/src/`
 - `./skill/rust.md`
+- `../git/v8/src/builtins/proxy-constructor.tq`（`Proxy(target, handler)` 构造）
+- `../git/v8/src/builtins/proxy-revocable.tq`（`Proxy.revocable`：`revoke` 闭包）
+- `../git/v8/src/builtins/proxy-revoke.tq`（撤销后各陷阱的 `TypeError`）
+- `../git/v8/src/builtins/proxy-get-property.tq`（`[[Get]]` 陷阱分发与 receiver 传递）
+- `../git/v8/src/builtins/proxy-set-property.tq`（`[[Set]]` 陷阱与布尔结果处理）
+- `../git/v8/src/builtins/proxy-has-property.tq`（`has` 陷阱）
+- `../git/v8/src/builtins/proxy-delete-property.tq`（`deleteProperty` 陷阱）
+- `../git/v8/src/builtins/proxy-get-prototype-of.tq`（`getPrototypeOf` 陷阱与不变量校验入口）
+- `../git/v8/src/builtins/proxy-set-prototype-of.tq`（`setPrototypeOf` 陷阱）
+- `../git/v8/src/builtins/proxy-is-extensible.tq`（`isExtensible`/`preventExtensions` 陷阱）
+- `../git/v8/src/builtins/reflect.tq`（`Reflect.*` 静态方法）
+- `../git/v8/src/builtins/builtins-reflect.cc`（Reflect 的 C++ 内建）
+- `../git/v8/src/objects/objects.cc`（`JSProxy`：不变量校验与 revoked 检查）
+- `../git/v8/src/runtime/runtime-proxy.cc`（Proxy 的 `ownKeys`/`getOwnPropertyDescriptor` 运行时实现）
 - `../git/hermes/lib/VM/JSProxy.cpp`
 - `../git/quickjs/quickjs.c`
 

@@ -29,11 +29,24 @@
 
 - `./crate/rejs_object/src/`
 - `./skill/rust.md`
+- `../git/v8/src/objects/elements-kind.h`（`ElementsKind` 格与转移函数：PACKED/HOLEY × SMI/DOUBLE/ELEMENTS -> DICTIONARY）
+- `../git/v8/src/objects/elements-kind.cc`（`ElementsKind` 单调降级转移规则）
+- `../git/v8/src/objects/elements.cc`（`FastElementsAccessor` 各 kind 的读/写/增删实现与字典元素访问器）
+- `../git/v8/src/objects/fixed-array.h`（`FixedDoubleArray` 与空洞表示：对照 `HOLE_F64_BITS`）
+- `../git/v8/src/objects/hole.h`（`TheHole` 等空洞种类）
+- `../git/v8/src/objects/js-array.h`（`JSArray`：`length` 字段）
+- `../git/v8/src/objects/js-array-buffer.h`（`JSArrayBuffer`/`JSArrayBufferView`/`JSTypedArray`/`JSDataView` 布局与可调整大小缓冲字段）
+- `../git/v8/src/objects/js-array-buffer.cc`（`JSTypedArray::GetLengthOrOutOfBounds`：可调整大小缓冲上的视图越界判定）
+- `../git/v8/src/objects/backing-store.cc`（`BackingStore::TryAllocateAndPartiallyCommitMemory`/`ResizeInPlace`：预留地址空间不搬移的可调整缓冲）
+- `../git/v8/src/objects/allocation-site.h`（`AllocationSite`：数组字面量的 ElementsKind 反馈）
+- `../git/v8/src/objects/literal-objects.cc`（字面量 boilerplate 的拷贝与分配点更新）
+- `../git/v8/src/runtime/runtime-array.cc`（数组增长/收缩运行时入口）
 - `../git/brimstone/src/js/runtime/array_properties.rs`
 - `../git/brimstone/src/js/runtime/intrinsics/typed_array_fast.rs`
 - `../git/hermes/lib/VM/FastArray.cpp`
 
 ## 四、验收标准与执行命令
 
-1. 单元测试覆盖：100 万次短命数组循环分配零堆外内存泄漏、`PackedI32` 写入 `-0.0` 升 `PackedF64`、`HoleyF64` 空洞与合法非规范 NaN 隔离、`new Array(1000)` 顺序写保持紧致、不可配置元素阻止 `arr.length = 0`、`Resizable ArrayBuffer` 扩缩容与 `Detached` 下 12 种 `TypedArray`（含 `Float16Array`）零 UAF 与越界语义。
-2. 运行 `./sh/clippy.sh` 与 `./test.sh` 全绿通过。
+1. 使用 `cargo add -p rejs_object half ihash` 添加依赖（`half::f16` 供 `Float16Array` 元素转换，`rejs_object` 不经 `rejs_core` 二次导出获取）。
+2. 单元测试覆盖：100 万次短命数组循环分配零堆外内存泄漏、`PackedI32` 写入 `-0.0` 升 `PackedF64`、`HoleyF64` 空洞与合法非规范 NaN 隔离、`new Array(1000)` 顺序写保持紧致、不可配置元素阻止 `arr.length = 0`、`Resizable ArrayBuffer` 扩缩容与 `Detached` 下 12 种 `TypedArray`（含 `Float16Array`）零 UAF 与越界语义。
+3. 运行 `./sh/clippy.sh` 与 `./test.sh` 全绿通过。

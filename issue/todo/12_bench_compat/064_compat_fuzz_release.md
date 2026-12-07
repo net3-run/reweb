@@ -26,6 +26,13 @@
 - `./skill/doc.md`
 - `./skill/bench.md`
 - `./issue/index.md`
+- `../git/v8/test/fuzzer/`（Fuzz 目标集：解析/RegExp/JSON/Wasm 等的入口写法）
+- `../git/v8/test/fuzzer/regexp.cc`（正则 Fuzz：模式生成 + 多引擎结果差分）
+- `../git/v8/tools/clusterfuzz/js_fuzzer/`（JS 变异 Fuzz：模板/变异器/基准驱动）
+- `../git/v8/src/flags/flag-definitions.h`（Fuzz 模式开关）
+- `../git/v8/src/sandbox/bytecode-verifier.cc`（不可信字节码的校验：对照 `.rjsb` 截断/偏移变异）
+- `../git/v8/test/unittests/regexp/regexp-fuzzer.cc`（正则 Fuzz 的单元测试入口）
+- `../git/v8/test/unittests/wasm/`（Wasm 解码/验证的一致性测试样例）
 
 ## 四、验收标准与执行命令
 

@@ -26,6 +26,22 @@
 - `./crate/rejs_vm/src/`
 - `./rejs/src/`
 - `./skill/rust.md`
+- `../git/v8/src/deoptimizer/deoptimizer.cc`（按翻译重建解释器/基线帧与惰性去优化触发）
+- `../git/v8/src/deoptimizer/deoptimizer.h`（去优化器/去优化类型/帧描述）
+- `../git/v8/src/deoptimizer/translated-state.cc`（帧值还原与虚拟对象物化）
+- `../git/v8/src/deoptimizer/frame-description.h`（输出帧的寄存器与栈槽集合）
+- `../git/v8/src/deoptimizer/frame-translation-builder.cc`（帧状态翻译流：寄存器/栈槽/捕获对象编码）
+- `../git/v8/src/deoptimizer/deoptimize-reason.cc`（全部去优化原因及到文本的映射）
+- `../git/v8/src/deoptimizer/translation-opcode.h`（翻译操作码表）
+- `../git/v8/src/objects/deoptimization-data.h`（去优化入口表与字面量数组）
+- `../git/v8/src/objects/dependent-code.cc`（`DependentCode::MarkCodeForDeoptimization`：标记代码待惰性去优化）
+- `../git/v8/src/objects/code.h`（代码对象的去优化标记与相关数据字段）
+- `../git/v8/src/execution/frames.cc`（遍历优化帧并在返回点触发惰性去优化）
+- `../git/v8/src/codegen/maglev-safepoint-table.cc`（按返回地址查安全点表以定位活引用）
+- `../git/v8/src/execution/tiering-manager.cc`（Tier-3 升级与 OSR 入口请求）
+- `../git/v8/src/runtime/runtime-test.cc`（优化编译测试钩子：差分测试驱动）
+- `../git/v8/src/flags/flag-definitions.h`（GC 压测与堆校验开关）
+- `../git/v8/test/mjsunit/maglev/`（优化编译/去优化回归用例）
 - `../git/firefox/js/src/jit/Bailouts.cpp`
 
 ## 四、验收标准与执行命令

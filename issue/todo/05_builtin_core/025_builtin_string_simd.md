@@ -23,6 +23,23 @@
 
 - `./crate/rejs_builtin/src/`
 - `./skill/rust.md`
+- `../git/v8/src/builtins/builtins-string.tq`（`String` 构造器静态方法：`fromCharCode`/`fromCodePoint`/`raw`）
+- `../git/v8/src/builtins/builtins-string-gen.cc`（字符串索引/码点等 CSA 快路径）
+- `../git/v8/src/builtins/string-indexof.tq`（`indexOf`/`lastIndexOf`/`includes`）
+- `../git/v8/src/builtins/string-startswith.tq`（`startsWith`/`endsWith`）
+- `../git/v8/src/builtins/string-slice.tq`（`slice`/`substring`/`substr`：切片与参数钳制）
+- `../git/v8/src/builtins/string-substring.tq`（`SubString`：短串拷贝、长串切片视图）
+- `../git/v8/src/builtins/string-trim.tq`（`trim`/`trimStart`/`trimEnd` 的 Unicode 空白扫描）
+- `../git/v8/src/builtins/string-pad.tq`（`padStart`/`padEnd`）
+- `../git/v8/src/builtins/string-repeat.tq`（`repeat` 与长度上限）
+- `../git/v8/src/builtins/string-iswellformed.tq`（ES2024 `isWellFormed`）
+- `../git/v8/src/builtins/string-towellformed.tq`（ES2024 `toWellFormed`）
+- `../git/v8/src/builtins/string-replaceall.tq`（`replaceAll` 与 `Symbol.replace` 协议分派）
+- `../git/v8/src/builtins/string-match-search.tq`（`match`/`search` 的 `Symbol.match`/`Symbol.search` 分派）
+- `../git/v8/src/strings/string-case.cc`（`ConvertCase`：ASCII 快路径、希腊语 Sigma 与 ICU 回退）
+- `../git/v8/src/builtins/builtins-intl.cc`（`toLocaleLowerCase`/`toLocaleUpperCase`/`normalize` 的 Intl 钩子分派）
+- `../git/v8/src/builtins/string-iterator.tq`（`String.prototype[Symbol.iterator]` 码点迭代）
+- `../git/v8/src/builtins/builtins-string.cc`（C++ 内建：`split`/`match` 等协议入口）
 - `../git/brimstone/src/js/runtime/intrinsics/string_prototype.rs`
 - `../git/hermes/lib/VM/StringPrimitive.cpp`
 

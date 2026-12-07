@@ -27,6 +27,19 @@ Blink WebIDL 生成的数千个 DOM 接口类需要：批量定义原型与静�
 - `./crate/rejs_capi/src/`
 - `./crate/rejs_capi/include/rejs.h`
 - `./skill/rust.md`
+- `../git/v8/include/v8-object.h`（`Object` 的 `Get/Set/Has/Delete/DefineProperty` 与内部字段读写 API）
+- `../git/v8/include/v8-template.h`（`ObjectTemplate`/`FunctionTemplate`：`SetInternalFieldCount`/`SetHandler`/`MarkAsUndetectable`/`RemovePrototype`）
+- `../git/v8/include/v8-function.h`（`Function` API：`NewInstance`/`CallAsConstructor`/`SetName`）
+- `../git/v8/include/v8-function-callback.h`（`FunctionCallbackInfo`：`This()`/`Holder()`/`Args`/`Data()`/`IsConstructCall()`/`NewTarget()` = 对照 `RejsCallInfo`）
+- `../git/v8/src/objects/embedder-data-slot.h`（内部字段槽的原始值/对齐指针编码与 GC 可见性）
+- `../git/v8/src/objects/templates.h`（`FunctionTemplateInfo`/`ObjectTemplateInfo` 内部槽）
+- `../git/v8/src/objects/templates.cc`（模板到函数/对象实例的物化）
+- `../git/v8/src/objects/api-callbacks.h`（`FunctionTemplateInfo` 回调与数据槽）
+- `../git/v8/src/builtins/builtins-api.cc`（API 回调调用帧：普通调用/构造调用/函数调用）
+- `../git/v8/src/objects/property-descriptor.cc`（`ToPropertyDescriptor`/`FromPropertyDescriptor`：属性描述符互转）
+- `../git/v8/src/objects/js-objects.cc`（`DefineOwnPropertyIgnoreAttributes`/`SetOwnPropertyIgnoreAttributes` 的行为位）
+- `../git/v8/src/objects/keys.cc`（`KeyAccumulator`：属性名枚举顺序与过滤器标志）
+- `../git/v8/src/objects/js-function.cc`（`JSFunction` 名称读取与原型获取）
 - `../git/miniblink132/quickjs/MiniV8Api.h`
 
 ## 四、验收标准与执行命令

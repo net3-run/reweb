@@ -27,6 +27,24 @@
 
 - `./crate/rejs_regex/src/`
 - `./skill/rust.md`
+- `../git/v8/src/regexp/regexp-parser.h`（正则 `Parser` 接口与报错点）
+- `../git/v8/src/regexp/regexp-parser.cc`（正则语法解析：具名组/重复具名组、内联修饰符、`/v` 集合运算与 `MayContainStrings` 校验）
+- `../git/v8/src/regexp/regexp-ast.h`（正则 AST 节点体系）
+- `../git/v8/src/regexp/regexp-ast.cc`（AST 节点构造与区间合并）
+- `../git/v8/src/regexp/regexp-compiler.cc`（编译到节点：量词展开、`EmitQuickCheck` 必含字符预检、大小写等价类）
+- `../git/v8/src/regexp/regexp-nodes.h`（正则节点图：`Node`/`SeqNode`/`ActionNode`/`ChoiceNode` 层次）
+- `../git/v8/src/regexp/regexp-compiler-tonode.cc`（AST 到节点图的转换：量词的贪婪/惰性/POSIX 循环）
+- `../git/v8/src/regexp/regexp-interpreter.cc`（Irregexp 字节码回溯 VM：捕获槽写入与 `ClearCaptures`）
+- `../git/v8/src/regexp/regexp-bytecodes.h`（Irregexp 字节码集：最左优先语义的可执行规格）
+- `../git/v8/src/regexp/regexp-bytecode-peephole.cc`（字节码窥孔融合：对照指令融合优化）
+- `../git/v8/src/regexp/experimental/experimental-compiler.cc`（线性引擎编译：NFA 状态图与捕获寄存器清理）
+- `../git/v8/src/regexp/experimental/experimental-interpreter.cc`（线性 NFA 解释器：无回溯的并行执行）
+- `../git/v8/src/regexp/experimental/experimental-bytecode.h`（线性引擎字节码与寄存器编码）
+- `../git/v8/src/regexp/regexp.cc`（`RegExpImpl`：编译分层、全局匹配循环与最近匹配信息）
+- `../git/v8/src/regexp/regexp-stack.cc`（回溯栈的伸缩与上限）
+- `../git/v8/src/regexp/regexp-error.cc`（正则错误类型到消息的映射）
+- `../git/v8/src/regexp/regexp-flags.h`（标志位掩码与合法性组合）
+- `../git/v8/src/objects/js-regexp.cc`（`JSRegExp` 编译层级：未编译/ATOM/IRREGEXP/EXPERIMENTAL）
 - `../git/brimstone/src/js/runtime/regexp/{compiler.rs,matcher.rs,match_start_filter.rs,required_literal_filter.rs}`
 - `../git/quickjs/libregexp.c`
 

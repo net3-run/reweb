@@ -28,6 +28,14 @@
 
 - `./crate/rejs_object/src/`
 - `./skill/rust.md`
+- `../git/v8/src/objects/string.h`（`String` 物理布局体系：Seq/Cons/Sliced/Thin/External 与长度/哈希字段）
+- `../git/v8/src/objects/string.cc`（`String::Flatten`/`SlowFlatten`/`MakeThin`/`VisitFlat`：展平与瘦串转发）
+- `../git/v8/src/objects/string-inl.h`（`StringShape` 判别与各类布局的内联访问）
+- `../git/v8/src/strings/string-hasher.cc`（`StringHasher`：单/双字节同内容同哈希的计算方式）
+- `../git/v8/src/objects/string-comparator.cc`（跨编码比较：`String::Equals`/`Compare`）
+- `../git/v8/src/strings/string-builder.cc`（`StringBuilder`：拼接累积与超限展平策略）
+- `../git/v8/src/strings/owning-external-string-resource.h`（外部字符串资源的所有权与释放时机）
+- `../git/v8/src/api/api.cc`（`String::NewExternalOneByte`/`NewExternalTwoByte` 与 `String::WriteUtf8`）
 - `../git/brimstone/src/js/runtime/string_value.rs`
 - `../git/hermes/lib/VM/StringPrimitive.cpp`
 - `../git/quickjs/quickjs.c`

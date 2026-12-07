@@ -26,6 +26,22 @@
 
 - `./crate/rejs_jit/src/`
 - `./skill/rust.md`
+- `../git/v8/src/common/code-memory-access.h`（W^X 写权限作用域 `RwxMemoryWriteScope`）
+- `../git/v8/src/common/code-memory-access-inl.h`（写作用域进入/退出的内联实现）
+- `../git/v8/src/common/code-memory-access.cc`（按平台的代码页权限切换实现）
+- `../git/v8/src/heap/code-range.cc`（`CodeRange`：代码空间预留与命中判定）
+- `../git/v8/src/heap/memory-allocator.cc`（页分配/权限设置/共享内存映射）
+- `../git/v8/src/base/platform/platform.h`（`OS::Allocate`/`SetPermissions`/`DiscardSystemPages`：mmap/VirtualAlloc 抽象层）
+- `../git/v8/src/base/platform/platform-posix.cc`（POSIX 平台实现：`mmap`/`mprotect`）
+- `../git/v8/src/base/platform/platform-darwin.cc`（Darwin 平台：MAP_JIT 与写保护细节）
+- `../git/v8/src/codegen/flush-instruction-cache.cc`（改写机器码后的 I-Cache 刷新）
+- `../git/v8/src/codegen/assembler.h`（`Assembler`：代码缓冲区增长、`Label`/跳转回填）
+- `../git/v8/src/codegen/label.h`（`Label`：绑定前后的链式回填）
+- `../git/v8/src/execution/frames.h`（出口帧布局：JIT/内建调用运行时的边界 = 对照 `JitExit`）
+- `../git/v8/src/codegen/interface-descriptors.h`（`CallDescriptor`：按内置约定分配参数寄存器 = 对照 `REG_CTX`/`REG_BASE` 固定寄存器）
+- `../git/v8/src/codegen/x64/interface-descriptors-x64-inl.h`（x64 上各内置的寄存器约定）
+- `../git/v8/src/codegen/arm64/interface-descriptors-arm64-inl.h`（arm64 上各内置的寄存器约定）
+- `../git/v8/src/objects/instruction-stream.h`（JIT 代码对象布局）
 - `../git/hermes/doc/JIT.md`
 - `../git/hermes/lib/VM/JIT/`
 

@@ -48,7 +48,7 @@ flowchart TD
 
 ## 三、并发隔离与异常恢复契约
 
-1. **构建缓存隔离**：每个并发 worktree 通过 APFS 写时复制（`cp -cR`，Linux 回退 `--reflink=auto`）拥有完全独立的 `target/` 目录，彻底杜绝多 `cargo` 进程争抢 `.cargo-lock` 与 `build-std` 编译污染；仅 `node_modules`/`.codegraph`/`sh`/`skill` 使用只读软链。
+1. **构建缓存隔离**：每个并发 worktree 通过 APFS 写时复制（`cp -cR`，Linux 回退 `--reflink=auto`）拥有完全独立的 `target/` 目录，彻底杜绝多 `cargo` 进程争抢 `.cargo-lock` 与 `build-std` 编译污染；仅 `node_modules`/`.codegraph`/`sh`/`skill` 使用只读软链；参考仓库 `../git`（v8 / brimstone / quickjs 等）不软链，开发提示词以绝对路径下发，卡片里以 `../git/` 开头的路径一律按该绝对目录解析。
 2. **互斥锁与批次恢复**：运行期间持有 `.git/reweb-dev.lock` 防止多调度器并发写 `main`，并将 `pre_merge_sha` 持久化到 `.git/reweb-batch.json`。若因 Ctrl-C（自动清理活跃 `claude` 子进程与锁）或合并冲突中断，解决冲突后执行 `./tool/issueDev.js --merge <本批id...>` 即可精确恢复合并前基线完成门禁，或执行 `--release <id...>` 销毁工作树/分支并将卡片退回 `issue/todo/`；若仅 `Cargo.lock` 冲突，脚本自动按 `ours + cargo generate-lockfile` 解决并提交。
 3. **只读全量门禁（`--full`）**：Gate 1 扫描全部仓库 `.js`（`oxlint`）与 `cargo +nightly fmt --all -- --check`；Gate 2 全仓扫描 `#![allow(`/`#[allow(` 与 `> 800` 行 `.rs` 文件并只读运行 `cargo +nightly clippy --workspace --tests --all-targets --all-features -- -D warnings -W clippy::absolute_paths`（绝不运行会改写源码的 `--fix`）；Gate 3 验证 `rejs` 与 `rejs_capi` 的 `--no-default-features`（零 JIT iOS 基线）与 `--all-features`；Gate 4 运行 `./test.sh`。
 
@@ -56,10 +56,10 @@ flowchart TD
 
 ## 四、正交派发、Code Review 与修订拆卡规则
 
-1. **正交选卡**：对照 [issue/todo/README.md](issue/todo/README.md) 挑选 2–4 张前置依赖均已进入 `issue/reviewed/`、且修改的目标 Crate/文件互不重叠的卡片并发执行 `./tool/issueDev.js <id1> <id2> ...`。
+1. **正交选卡**：对照 [issue/todo/README.md](issue/todo/README.md) 挑选 2–4 张前置依赖均已进入 `issue/reviewed/`、且修改的目标 Crate/文件互不重叠的卡片并发执行 `./tool/issueDev.js <id1> <id2> ...`（含 `--dry-run`）。派发前会自动校验卡片的外部参考路径与 Markdown 链接，失效即拒绝认领（`ERR_ISSUE_REF_BAD`）。
 2. **Code Review 红线**（对照 [skill/rust.md](skill/rust.md) 与 [clippy.toml](clippy.toml)）：
    - 严禁 `#[allow(...)]` / `#![allow(...)]` 绕过警告、热路径 `dyn`、单线程包引入 `Arc`/`Mutex`/`RwLock`/`Atomic*`、任何 `std::collections::{HashMap,HashSet}`。
-   - 严禁英文复数标识符（集合变量用 `_li` 后缀，枚举集合变体用 `XxxList`）；单源码文件 <= 800 行；公共接口极简无冗余 `pub use`；`unsafe` 块具备准确英文 `// SAFETY:` 不变式。
+   - 严禁英文复数标识符（集合变量用 `_li` 后缀，枚举集合变体用 `XxxList`；ECMA-262 规定的 JS 属性名字符串如 `keys`/`values`/`getOwnPropertyNames` 不在此列）；单源码文件 <= 800 行；公共接口极简无冗余 `pub use`；`unsafe` 块具备准确英文 `// SAFETY:` 不变式。
    - 检查时间/空间复杂度、是否存在冗余堆分配或二次遍历、单测是否置于 `tests/` 且真实覆盖边界而非废话断言。
 3. **审查流转**：
    - 全部通过：执行 `./tool/issueReview.js <done_id...>` 归档至 `issue/reviewed/` 并销毁临时分支/worktree。
@@ -75,3 +75,5 @@ flowchart TD
 | `./tool/issueGate.js` | 独立运行四段只读门禁（fmt+jslint / clippy+allow+800行 / features / nextest） | `--full` `--fast` `--base <ref>` |
 | `./tool/issueReview.js <done_id...>` | 归档 `done/` -> `reviewed/`、清理 worktree/分支、同步 codegraph | `<done_id...>` `--no-commit` |
 | `./tool/issueWt.js <cmd>` | 底层工作树管理（`list` / `create` / `merge` / `clean` / `purge`） | `<slug...>` |
+| `./tool/issueRefCheck.js` | 校验卡片与 README 的参考路径和链接：`../git/` 引用及链接失效即报错，尚未创建的本地 `./` 路径记为 pending | `[issue_dir_or_file...]` `-v` `-s` |
+| `./miri.sh -p <crate>` | Miri 校验（从仓库外目录调用，绕开 `.cargo/config.toml` 的 `build-std`） | 其余参数透传给 `cargo miri test` |

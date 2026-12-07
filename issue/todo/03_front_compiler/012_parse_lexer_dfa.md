@@ -23,6 +23,15 @@
 
 - `./crate/rejs_parse/src/`
 - `./skill/rust.md`
+- `../git/v8/src/parsing/scanner.h`（`Scanner` 接口：`Next`/`Peek`/`ScanRegExpPattern`/`ScanTemplateSpan`）
+- `../git/v8/src/parsing/scanner.cc`（词法扫描：数字/字符串/模板/正则重扫/HTML 注释与换行标记）
+- `../git/v8/src/parsing/scanner-inl.h`（单字符消费的内联快路径）
+- `../git/v8/src/parsing/token.h`（`Token` 枚举与名称/属性表）
+- `../git/v8/src/parsing/token.cc`（Token 名称/拼写与运算符映射）
+- `../git/v8/src/parsing/keywords.txt`（关键字表源：生成关键字识别表）
+- `../git/v8/src/parsing/keywords-gen.h`（由 `keywords.txt` 生成的关键字查表：对照 `phf::phf_map!`）
+- `../git/v8/src/parsing/literal-buffer.h`（`LiteralBuffer`：一字节/双字节缓冲的字面量累积）
+- `../git/v8/src/strings/char-predicates.h`（空白/行终结符/标识符字符谓词）
 - `../git/brimstone/src/js/parser/lexer.rs`
 - `../git/hermes/lib/Parser/JSLexer.cpp`
 - `../git/quickjs/quickjs.c`

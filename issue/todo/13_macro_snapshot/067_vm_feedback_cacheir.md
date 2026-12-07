@@ -25,6 +25,20 @@
 
 - `./crate/rejs_vm/src/`
 - `./skill/rust.md`
+- `../git/v8/src/objects/feedback-vector.h`（`FeedbackVector`/`FeedbackMetadata`/`FeedbackSlotKind`：各类反馈格布局）
+- `../git/v8/src/objects/feedback-vector.cc`（反馈向量分配与更新）
+- `../git/v8/src/objects/feedback-vector-inl.h`（反馈格内联读写）
+- `../git/v8/src/objects/feedback-cell.h`（`FeedbackCell`：函数到反馈向量的间接单元与中断预算）
+- `../git/v8/src/objects/allocation-site.h`（`AllocationSite`：分配点的 ElementsKind 反馈与嵌套点）
+- `../git/v8/src/objects/literal-objects.cc`（字面量 boilerplate 与分配点更新）
+- `../git/v8/src/interpreter/interpreter-generator.cc`（调用反馈与二元运算反馈的采集）
+- `../git/v8/src/ic/binary-op-assembler.cc`（二元/比较运算反馈状态迁移）
+- `../git/v8/src/ic/ic.cc`（IC 状态迁移与反馈格写入）
+- `../git/v8/src/execution/tiering-manager.cc`（`TieringManager`：预算扣减与分层编译请求）
+- `../git/v8/src/execution/tiering-manager.h`（分层状态与预算口径定义）
+- `../git/v8/src/objects/js-function.h`（`JSFunction` 的反馈单元晋升为完整反馈向量的时机）
+- `../git/v8/src/ic/handler-configuration.h`（IC 处理器的线性位编码 = 对照 `CacheOp` 序列）
+- `../git/v8/src/compiler/processed-feedback.h`（供优化编译器消费的只读反馈视图）
 - `../git/firefox/js/src/jit/{CacheIR.h,CacheIRCompiler.h,WarpOracle.h}`
 
 ## 四、验收标准与执行命令

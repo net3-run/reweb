@@ -27,6 +27,13 @@
 
 - `./crate/rejs_bc/src/`
 - `./skill/rust.md`
+- `../git/v8/src/snapshot/code-serializer.h`（`CodeSerializer`/`SerializedCodeData`：缓存数据格式接口）
+- `../git/v8/src/snapshot/code-serializer.cc`（Magic/版本哈希/源码哈希/校验和与 `SanityCheck`：对照 `.rjsb` Header 与 CRC32）
+- `../git/v8/src/sandbox/bytecode-verifier.cc`（反序列化字节码的指令级校验：操作数范围与终止性检查）
+- `../git/v8/src/sandbox/bytecode-verifier.h`（`BytecodeVerifier::Verify` 接口与不变量）
+- `../git/v8/src/interpreter/bytecode-array-writer.cc`（发射完成后调用 `BytecodeVerifier::Verify` 的接法）
+- `../git/v8/src/snapshot/snapshot-data.h`（快照段头：magic/长度/校验和字段布局）
+- `../git/v8/src/objects/bytecode-array.h`（需序列化的 `BytecodeArray` 字段清单：常量池/处理器表/帧大小）
 - `../git/hermes/doc/Design.md`
 - `../git/hermes/doc/Strings.md`
 

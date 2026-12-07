@@ -2,7 +2,7 @@
 
 目标包: `rejs_vm`, `rejs_builtin`
 目标文件: `crate/rejs_vm/src/generator.rs`, `crate/rejs_builtin/src/iterator.rs`
-前置依赖: `019`, `024`
+前置依赖: `019`, `021`, `024`
 
 ## 一、背景与动机
 
@@ -25,6 +25,18 @@
 - `./crate/rejs_vm/src/`
 - `./crate/rejs_builtin/src/`
 - `./skill/rust.md`
+- `../git/v8/src/objects/js-generator.h`（`JSGeneratorObject`：`continuation` 与挂起的寄存器文件）
+- `../git/v8/src/objects/js-generator.tq`（生成器对象字段类型声明）
+- `../git/v8/src/builtins/generator.tq`（`next`/`return`/`throw`：状态机校验与恢复/释放）
+- `../git/v8/src/builtins/builtins-generator-gen.cc`（`ResumeGenerator`：恢复寄存器并按续点跳转）
+- `../git/v8/src/interpreter/interpreter-generator.cc`（`SwitchOnGeneratorState`/`SuspendGenerator`/`ResumeGenerator` 字节码）
+- `../git/v8/src/interpreter/bytecode-generator.cc`（`BuildSuspendPoint`/`BuildGeneratorPrologue`/`yield*` 委托降维）
+- `../git/v8/src/objects/js-iterator-helpers.h`（迭代器助手对象的内部槽）
+- `../git/v8/src/builtins/iterator-helpers.tq`（`%IteratorPrototype%`、`[Symbol.dispose]` 与 `map`/`filter`/`take`/`drop`/`flatMap`/`reduce`/`toArray` 等）
+- `../git/v8/src/builtins/iterator.tq`（`Iterator.from`/`concat` 与惰性迭代器基类）
+- `../git/v8/src/builtins/iterator-from.tq`（`Iterator.from` 的迭代器适配）
+- `../git/v8/src/builtins/builtins-iterator-gen.cc`（迭代器助手的 CSA 辅助）
+- `../git/v8/src/runtime/runtime-generator.cc`（生成器关闭等运行时辅助）
 - `../git/hermes/lib/VM/JSGeneratorObject.cpp`
 - `../git/brimstone/src/js/runtime/generator_object.rs`
 

@@ -27,6 +27,21 @@
 
 - `./crate/rejs_vm/src/`
 - `./skill/rust.md`
+- `../git/v8/src/ic/ic.h`（`IC` 状态机：UNINITIALIZED -> MONOMORPHIC -> POLYMORPHIC -> MEGAMORPHIC）
+- `../git/v8/src/ic/ic.cc`（`UpdatePolymorphicIC` 等：IC 状态迁移与反馈格写入）
+- `../git/v8/src/ic/accessor-assembler.cc`（IC 处理器：内联槽/溢出槽读写、原型链 validity cell 检查、accessor 调用）
+- `../git/v8/src/ic/handler-configuration.h`（`LoadHandler`/`StoreHandler` 位配置）
+- `../git/v8/src/ic/keyed-store-generic.cc`（Megamorphic 键值存储的通用慢路径）
+- `../git/v8/src/ic/stub-cache.h`（Megamorphic 桩缓存：主/次级哈希表）
+- `../git/v8/src/objects/lookup.h`（`LookupIterator`：MOP 核心，`NOT_FOUND`/`INTERCEPTOR`/`ACCESSOR`/`DATA` 状态机）
+- `../git/v8/src/objects/lookup.cc`（`LookupIterator::Next` 与可缓存判定）
+- `../git/v8/src/objects/js-objects.cc`（`Object::GetProperty`/`SetProperty`/`AddDataProperty`）
+- `../git/v8/src/objects/objects.cc`（`JSProxy` 13 陷阱分发与不变量校验）
+- `../git/v8/src/objects/prototype-info.h`（原型对象的有效性单元与子原型弱链）
+- `../git/v8/src/objects/map.cc`（`Map::GetOrCreatePrototypeChainValidityCell`：级联失效的登记）
+- `../git/v8/src/execution/protectors.h`（Protector 单元种类：`NoElementsProtector` 等）
+- `../git/v8/src/execution/protectors.cc`（Protector 的创建与失效）
+- `../git/v8/src/objects/property-cell.h`（全局属性单元：对照 `GlobalPicEntry`）
 - `../git/brimstone/src/js/runtime/bytecode/cache.rs`
 - `../git/brimstone/src/js/runtime/proxy_object.rs`
 - `../git/hermes/include/hermes/VM/PropertyCache.h`

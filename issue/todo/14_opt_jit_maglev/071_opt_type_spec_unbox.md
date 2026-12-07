@@ -23,6 +23,20 @@
 
 - `./crate/rejs_opt/src/`
 - `./skill/rust.md`
+- `../git/v8/src/maglev/maglev-phi-representation-selector.cc`（Phi 表示选择：Int32/Float64/Tagged 的转换插入与回边拆装盒消除）
+- `../git/v8/src/maglev/maglev-phi-representation-selector.h`（表示选择器接口）
+- `../git/v8/src/maglev/maglev-reducer.h`（归约器接口：拆箱转换的统一入口）
+- `../git/v8/src/maglev/maglev-reducer-inl.h`（归约器内联实现）
+- `../git/v8/src/maglev/maglev-graph-optimizer.cc`（图优化器：类型收窄、常量折叠与归约规则循环）
+- `../git/v8/src/maglev/maglev-graph-optimizer.h`（优化器配置与规则表）
+- `../git/v8/src/maglev/maglev-range-analysis.h`（Int32 值域分析：区间传播与溢出证明）
+- `../git/v8/src/maglev/maglev-range.h`（区间表示与运算）
+- `../git/v8/src/maglev/maglev-range-verification.cc`（值域分析的运行期校验模式）
+- `../git/v8/src/maglev/maglev-truncation.cc`（截断反馈：按使用方式选择 Int32 截断）
+- `../git/v8/src/maglev/maglev-node-type.cc`（类型格运算）
+- `../git/v8/src/maglev/maglev-code-generator.cc`（`Switch` 发射：密集跳转表）
+- `../git/v8/src/compiler/representation-change.cc`（TurboFan 的表示转换插入规则）
+- `../git/v8/src/compiler/simplified-lowering.cc`（TurboFan 表示选择与类型降级）
 - `../git/firefox/js/src/jit/{RangeAnalysis.cpp,ValueNumbering.cpp}`
 
 ## 四、验收标准与执行命令

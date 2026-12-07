@@ -10,6 +10,7 @@ import { issuePromptBuild } from './issuePrompt.js'
 import { issueReview } from './issueReview.js'
 import {
   ERR_ISSUE_MISSING,
+  ERR_ISSUE_REF_BAD,
   issueFind,
   issueList,
   issueMove
@@ -168,4 +169,29 @@ test('issueDev dry-run, prompt build, and issueReview archive flow', async () =>
   expect(existsSync(moved_done)).toBe(false)
   expect(rev_li.length).toBe(1)
   expect(existsSync(join(reviewed_dir, '01_phase/001_init_test.md'))).toBe(true)
+})
+
+test('issueDev dry-run rejects a card whose reference path does not exist', async () => {
+  const { repo, wt_base } = await setupTempRepo(),
+    card_path = join(repo, 'issue/todo/01_phase/003_broken_ref_test.md')
+  write(
+    card_path,
+    '# 003 Broken Ref Test\n\n目标包: `rejs_core`\n目标文件: `src/x.rs`\n前置依赖: 无\n\n' +
+      '## 三、相对参考路径\n\n- `./skill/rust.md`\n- `../git/v8/src/nope.cc`\n'
+  )
+  const err = await issueDevRun(
+    argParse(['--dry-run', '003']),
+    join(repo, 'issue/todo'),
+    join(repo, 'issue/done'),
+    repo,
+    wt_base,
+    join(repo, 'issue/ing')
+  ).catch((caught) => caught)
+  expect(err[0]).toBe(ERR_ISSUE_REF_BAD)
+  expect(err[1]).toBe('003_broken_ref_test')
+  expect(err[2]).toEqual([
+    ['issue/todo/01_phase/003_broken_ref_test.md', 10, '../git/v8/src/nope.cc']
+  ])
+  expect(existsSync(card_path)).toBe(true)
+  expect(existsSync(join(repo, 'issue/ing/01_phase'))).toBe(false)
 })

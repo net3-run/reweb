@@ -24,6 +24,18 @@
 - `./crate/rejs_bc/src/`
 - `./crate/rejs_vm/src/`
 - `./skill/rust.md`
+- `../git/v8/src/parsing/preparser.cc`（`PreParser`：仅做语法校验的轻量扫描与内层函数变量记录）
+- `../git/v8/src/parsing/preparser.h`（`PreParser` 接口与函数特征记录）
+- `../git/v8/src/parsing/preparse-data.cc`（预解析数据：内层函数使用的变量字节流编码）
+- `../git/v8/src/parsing/preparse-data.h`（预解析数据访问接口）
+- `../git/v8/src/parsing/preparse-data-impl.h`（预解析数据的字节读写实现）
+- `../git/v8/src/parsing/preparser-logger.h`（函数特征记录接口）
+- `../git/v8/src/parsing/parsing.cc`（带预解析数据的全量解析与跳过）
+- `../git/v8/src/parsing/parser.cc`（惰性顶层函数的 `SkipFunction` 与 `produced_preparse_data`）
+- `../git/v8/src/ast/scopes.cc`（预解析阶段的变量解析与预解析数据保存）
+- `../git/v8/src/objects/shared-function-info.h`（未编译数据：惰性函数的源码区间与预解析数据槽）
+- `../git/v8/src/codegen/compiler.cc`（惰性编译触发：首次调用时解析+编译并回填）
+- `../git/v8/src/codegen/compilation-cache.cc`（编译缓存的键与查找）
 
 ## 四、验收标准与执行命令
 

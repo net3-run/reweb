@@ -11,7 +11,7 @@
 ## 二、核心设计与规范要求
 
 1. **ICU4X 2.x 真实组件边界与叠加数据架构（`Cargo.toml`, `lib.rs`）**：
-   - 使用 **`cargo add -p rejs_intl`** 按需接入 `icu`（2.x）、**`icu_experimental`** 与 **`icu_provider_blob`**；**删除多余 `crate/rejs_intl/clippy.toml`**。
+   - 使用 **`cargo add -p rejs_intl`** 按需接入 `icu`、`icu_experimental` 与 `icu_provider_blob`；**删除多余 `crate/rejs_intl/clippy.toml`**。已核实版本：`icu` `2.4.0`（特性含 `compiled_data`、`serde`）、`icu_experimental` `0.7.0`（模块 `dimension`/`displaynames`/`duration`/`measure`/`personnames`/`relativetime`/`transliterate`/`units`）、`icu_provider_blob` `2.4.0`；两者主版本号不同步，升级时任一方跳动都要重新核实 `BlobDataProvider` 的数据格式兼容性。
    - `intl-compiled-data` 与 `intl-external-data` 严格**可同时开启**（优先查找运行时注入的外部 `.postcard` `BlobDataProvider`，缺省回退编译期内置数据）。
 2. **`Intl.Locale` 与全局辅函数（`locale.rs`）**：
    - `Intl.getCanonicalLocales`、`Intl.supportedValuesOf`。
@@ -26,6 +26,18 @@
 - `./crate/rejs_intl/src/`
 - `./skill/rust.md`
 - `./issue/compat_matrix.nt`
+- `../git/v8/src/builtins/builtins-intl.cc`（`Collator` 等构造器、`Intl.getCanonicalLocales`/`Intl.supportedValuesOf` 的 C++ 内建）
+- `../git/v8/src/builtins/builtins-intl-gen.cc`（Intl 相关的 CSA 辅助）
+- `../git/v8/src/objects/intl-objects.cc`（`Intl` 命名空间辅助：规范化区域设置/支持区域设置/默认区域设置）
+- `../git/v8/src/objects/js-locale.cc`（`JSLocale`：`maximize`/`minimize` 与信息访问器）
+- `../git/v8/src/objects/js-locale.h`（`JSLocale` 内部槽）
+- `../git/v8/src/objects/js-collator.cc`（`JSCollator`：选项解析与 `compare`/`resolvedOptions`）
+- `../git/v8/src/objects/js-number-format.cc`（`JSNumberFormat`：v3 选项与 `format`/`formatRange`）
+- `../git/v8/src/objects/js-plural-rules.cc`（`JSPluralRules`：选项解析与 `select`/`selectRange`）
+- `../git/v8/src/objects/js-plural-rules-internal.cc`（PluralRules 的内部类型运算）
+- `../git/v8/src/objects/option-utils.cc`（Intl 选项解析通用工具）
+- `../git/v8/src/init/icu_util.cc`（ICU 数据初始化：外部数据文件的加载 = 对照 `intl-external-data`）
+- `../git/v8/src/init/bootstrapper.cc`（`Intl` 全局与各构造器的安装）
 - `../git/brimstone/icu/`
 - `../git/quickjs/intl/`
 

@@ -2,11 +2,11 @@
 
 目标包: `rejs_bench`
 目标文件: `bench/rejs_bench/bench/main.rs`, `bench/rejs_bench/fixture/`, `bench/rejs_bench/src/workload/{mod.rs,w1_startup.rs,w2_micro.rs,w3_octane.rs,w4_web_json_regex.rs,w5_gc.rs,w6_capi.rs,w7_footprint.rs,w8_wasm_temporal.rs}`
-前置依赖: `059`
+前置依赖: `043`, `059`
 
 ## 一、背景与动机
 
-针对原 `060` 存在的三处设计误差：① `W6` 仍沿用已废弃的 `JSCFunction`/`JS_ExternalString`；② `W7` 在单进程内顺序调各引擎测量 `ru_maxrss` 会因高水位单调不减而完全失真，且缺少嵌入式至关重要的剥离（stripped）产物二进制体积预算；③ `../git/hermes/benchmarks/octane/nbody.js` 路径有误（真实路径为 `../git/hermes/benchmarks/nbody/`）且随机生成 JSON 会导致跨机 `parity` 不一致。
+针对原 `060` 存在的三处设计误差：① `W6` 仍沿用已废弃的 `JSCFunction`/`JS_ExternalString`；② `W7` 在单进程内顺序调各引擎测量 `ru_maxrss` 会因高水位单调不减而完全失真，且缺少嵌入式至关重要的剥离（stripped）产物二进制体积预算；③ Octane 的 `nbody` 夹具路径原先误写在 `octane` 子目录下（真实路径为 `../git/hermes/benchmarks/nbody/`），且随机生成 JSON 会导致跨机 `parity` 不一致。
 
 ## 二、核心设计与规范要求
 
@@ -27,6 +27,10 @@
 
 - `./bench/rejs_bench/`
 - `./skill/bench.md`
+- `../git/v8/test/benchmarks/cpp/benchmark-main.cc`（基准驱动：计时循环与统计输出）
+- `../git/v8/src/base/platform/time.cc`（高精度计时与线程 CPU 时间获取）
+- `../git/v8/src/heap/heap.cc`（堆统计口径：对照 RSS 与停顿统计字段）
+- `../git/v8/src/heap/gc-tracer.cc`（GC 追踪：停顿分位数与吞吐统计的采集口径）
 - `../git/quickjs/tests/microbench.js`
 - `../git/hermes/benchmarks/`
 

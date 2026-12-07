@@ -30,6 +30,18 @@ C ABI 跨语言界面最容易发生结构体偏移漂移、头文件漏声明�
 - `./crate/rejs_capi/include/rejs.h`
 - `./crate/rejs_capi/tests/`
 - `./skill/rust.md`
+- `../git/v8/test/unittests/api/api-unittest.cc`（C++ API 行为测试的组织方式与断言风格）
+- `../git/v8/test/unittests/api/interceptor-unittest.cc`（拦截器 API 的单元测试样例）
+- `../git/v8/test/unittests/test-utils.h`（测试夹具与原生上下文辅助）
+- `../git/v8/src/heap/heap-verifier.cc`（全堆不变量校验）
+- `../git/v8/src/heap/evacuation-verifier.cc`（疏散后指针更新正确性的校验）
+- `../git/v8/src/heap/zapping.cc`（调试态用哨兵字节覆写空闲内存：对照 `gc-stress` 毒化）
+- `../git/v8/src/heap/stress-scavenge-observer.cc`（按分配节奏强制触发 Minor GC 的压测观察器）
+- `../git/v8/src/heap/allocation-observer.cc`（在分配路径插入 GC 压力回调）
+- `../git/v8/src/flags/flag-definitions.h`（`--verify-heap`/`--stress-compaction`/`--gc-interval` 等压测开关）
+- `../git/v8/tools/sanitizers/`（ASan/MSan/UBSan 构建配置参照）
+- `../git/v8/src/diagnostics/unwinder.cc`（栈回溯信息：C++ 宿主帧与 JS 帧的边界）
+- `../git/v8/include/v8config.h`（导出符号/内联/调用约定宏：跨平台 ABI 声明方式）
 - `../git/miniblink132/quickjs/MiniV8Impl.cpp`
 
 ## 四、验收标准与执行命令

@@ -22,6 +22,19 @@
 
 - `./crate/rejs_opt/src/`
 - `./skill/rust.md`
+- `../git/v8/src/maglev/turbolev-escape-analysis.cc`（逃逸分析：对象逃逸判定与标量替换）
+- `../git/v8/src/maglev/turbolev-escape-analysis.h`（逃逸分析 Pass 接口）
+- `../git/v8/src/maglev/maglev-ir.h`（`VirtualObject`/`InlinedAllocation`/`AllocationBlock`：虚拟对象与分配块）
+- `../git/v8/src/maglev/maglev-graph-builder.cc`（`BuildInlinedAllocation`：虚拟对象创建与分配合并）
+- `../git/v8/src/maglev/maglev-post-hoc-optimizations-processors.h`（无逃逸分配的消除）
+- `../git/v8/src/deoptimizer/translated-state.cc`（去优化时物化捕获对象与嵌套对象图）
+- `../git/v8/src/deoptimizer/translated-state.h`（翻译帧与翻译值结构）
+- `../git/v8/src/deoptimizer/frame-translation-builder.cc`（帧状态翻译流：捕获对象的编码）
+- `../git/v8/src/deoptimizer/translation-opcode.h`（翻译操作码表）
+- `../git/v8/src/deoptimizer/materialized-object-store.cc`（物化对象的存储与复用）
+- `../git/v8/src/compiler/escape-analysis.cc`（TurboFan 逃逸分析）
+- `../git/v8/src/compiler/escape-analysis-reducer.cc`（TurboFan 标量替换归约器）
+- `../git/v8/src/compiler/js-create-lowering.cc`（对象创建降级与折叠分配）
 - `../git/firefox/js/src/jit/ScalarReplacement.cpp`
 
 ## 四、验收标准与执行命令

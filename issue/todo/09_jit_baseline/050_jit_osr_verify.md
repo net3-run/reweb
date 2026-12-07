@@ -23,6 +23,19 @@
 - `./crate/rejs_jit/src/`
 - `./rejs/src/`
 - `./skill/rust.md`
+- `../git/v8/src/execution/tiering-manager.cc`（分层升级判定：回边/调用预算触发与 OSR 判定）
+- `../git/v8/src/execution/tiering-manager.h`（分层状态与预算字段）
+- `../git/v8/src/codegen/compiler.cc`（基线/优化编译入口与 OSR 编译标志）
+- `../git/v8/src/compiler/osr.cc`（OSR 图改写：循环入口到 OSR 入口的替换）
+- `../git/v8/src/compiler/osr.h`（OSR 工具函数声明）
+- `../git/v8/src/runtime/runtime-test.cc`（`%CompileBaseline`/`%OptimizeFunctionOnNextCall` 等测试钩子：对照差分测试开关）
+- `../git/v8/src/interpreter/bytecodes.h`（`JumpLoop`：回边指令 = OSR 入口候选）
+- `../git/v8/src/interpreter/bytecode-generator.cc`（`LoopBuilder`：循环头与回边的发射位置）
+- `../git/v8/src/objects/code.h`（`Code`：OSR 标志/偏移/种类字段）
+- `../git/v8/src/execution/frames.cc`（栈上帧类型识别与优化帧替换）
+- `../git/v8/src/flags/flag-definitions.h`（分层预算等阈值开关）
+- `../git/v8/src/d8/d8.cc`（`--allow-natives-syntax` 与 `%` 原语：差分测试的驱动方式）
+- `../git/v8/test/mjsunit/maglev/`（优化编译/去优化相关的 mjsunit 用例）
 
 ## 四、验收标准与执行命令
 

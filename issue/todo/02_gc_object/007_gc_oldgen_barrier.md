@@ -29,11 +29,25 @@
 
 - `./crate/rejs_gc/src/`
 - `./skill/rust.md`
+- `../git/v8/src/heap/paged-spaces.cc`（`PagedSpace`：页式老生代的空闲链表分配、扩容与清扫衔接）
+- `../git/v8/src/heap/free-list.h`（`FreeListCategory` 尺寸分级桶）
+- `../git/v8/src/heap/free-list.cc`（空闲块分类、查找与合并实现）
+- `../git/v8/src/heap/heap-write-barrier.cc`（写屏障总入口：分代/标记屏障分派）
+- `../git/v8/src/heap/heap-write-barrier-inl.h`（`WriteBarrier` 热路径内联快路径）
+- `../git/v8/src/heap/marking-barrier.cc`（标记屏障慢路径：三色着色与灰栈推进）
+- `../git/v8/src/heap/remembered-set.h`（`RememberedSet`：记忆集槽位集合接口）
+- `../git/v8/src/heap/slot-set.cc`（`SlotSet` 分桶位图与老生代到新生代槽位迭代）
+- `../git/v8/src/heap/incremental-marking.cc`（增量标记步骤、预算与推进条件）
+- `../git/v8/src/heap/marking.cc`（主标记循环与 `MarkingProgressTracker`）
+- `../git/v8/src/heap/mark-compact.cc`（Remark 收尾：根重扫、弱引用清理与清扫启动）
+- `../git/v8/src/heap/sweeper.cc`（惰性/并行清扫与空闲链表回填）
+- `../git/v8/src/heap/memory-chunk.h`（页标志 `FROM_PAGE`/`TO_PAGE`/`EVACUATION_CANDIDATE` 与元数据布局）
+- `../git/v8/src/heap/heap.cc`（`Heap::CollectGarbage` 选路、内存限额与近限额回调）
 - `../git/hermes/doc/Hades.md`
 - `../git/hermes/lib/VM/gcs/`
 
 ## 四、验收标准与执行命令
 
 1. 单元测试与压测覆盖：**跨 512B 卡片边界对象**的脏卡还原测试（验证 BOT）、**向 `LargeObj` 写入新生代指针**的写屏障测试（验证走 `dirty_large_li` 零越界）、**增量标记中途频繁触发 Minor GC** 的并发三色完备性测试、以及 `MemoryLimit` 边界返回。
-2. `cargo +nightly miri test -p rejs_gc` 验证老生代 16B+ 桶分配、块拆分合并与清扫无 UB。
+2. `./miri.sh -p rejs_gc` 验证老生代 16B+ 桶分配、块拆分合并与清扫无 UB（包装脚本绕开 `.cargo/config.toml` 的 `build-std`；同 `006` 约束，Miri 用例路径不得经过 `ihash`）。
 3. 运行 `./sh/clippy.sh` 与 `./test.sh` 全绿通过。

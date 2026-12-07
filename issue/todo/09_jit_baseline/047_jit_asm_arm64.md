@@ -23,6 +23,19 @@ Apple Silicon（macOS ARM64）与 ARM64 服务器是 `rejs` 在 `zoo.js.org` 冲
 
 - `./crate/rejs_jit/src/`
 - `./skill/rust.md`
+- `../git/v8/src/codegen/arm64/register-arm64.h`（`Register`/`CPURegister` 与 SP/XZR 的编码区分）
+- `../git/v8/src/codegen/arm64/utils-arm64.h`（指令位域工具）
+- `../git/v8/src/codegen/arm64/instructions-arm64.h`（AArch64 指令编码常量：各指令的 opcode/位域掩码）
+- `../git/v8/src/codegen/arm64/instructions-arm64-constants.cc`（指令掩码/值表与位移字段定义）
+- `../git/v8/src/codegen/arm64/constants-arm64.h`（条件码 `Condition` 与移位类型枚举）
+- `../git/v8/src/codegen/arm64/assembler-arm64.h`（`Assembler` 接口：`movz/movk/ldr/str/stp/tbz/b.cond` 等）
+- `../git/v8/src/codegen/arm64/assembler-arm64.cc`（编码实现：SP 的特殊处理、跳转范围检查与 veneer 发射）
+- `../git/v8/src/codegen/arm64/assembler-arm64-inl.h`（指令写入内联）
+- `../git/v8/src/codegen/arm64/macro-assembler-arm64.cc`（`MacroAssembler`：算术/访存/比较与尾调用）
+- `../git/v8/src/codegen/arm64/decoder-arm64.h`（指令解码器：自检编码正确性）
+- `../git/v8/src/codegen/arm64/decoder-arm64.cc`（逐指令解码实现）
+- `../git/v8/src/diagnostics/disassembler.cc`（反汇编器：对照机器码字节的测试预言机）
+- `../git/v8/src/builtins/arm64/builtins-arm64.cc`（AArch64 上的内建序言/尾调用）
 - `../git/hermes/lib/VM/JIT/`
 
 ## 四、验收标准与执行命令

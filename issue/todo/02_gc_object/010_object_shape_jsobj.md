@@ -35,6 +35,31 @@
 
 - `./crate/rejs_object/src/`
 - `./skill/rust.md`
+- `../git/v8/src/objects/js-objects.h`（`JSObject` 头部布局：map/properties/elements 与内联属性槽）
+- `../git/v8/src/objects/js-objects.cc`（`JSObject::AddProperty`/`MigrateToMap`/`DefineOwnPropertyIgnoreAttributes`）
+- `../git/v8/src/objects/map.h`（隐藏类 `Map`：描述符、`instance_size`、slack tracking 计数 `kSlackTrackingCounterStart = 7`、`prototype_validity_cell`）
+- `../git/v8/src/objects/map.cc`（`InobjectSlackTrackingStep`、`GetOrCreatePrototypeChainValidityCell`、`Map::SetPrototype`）
+- `../git/v8/src/objects/map-inl.h`（`Map` 内联访问：实例大小随 slack 收缩的调整）
+- `../git/v8/src/objects/transitions.cc`（`TransitionArray`：按属性名/描述符查找并插入转移边）
+- `../git/v8/src/objects/descriptor-array.h`（`DescriptorArray`：键 + `PropertyDetails` + 值的三元组紧凑排布）
+- `../git/v8/src/objects/property-details.h`（`PropertyDetails`/`PropertyKind`/`PropertyConstness`/`Representation`：对照 `PropAttr` 与 `FieldRepr`）
+- `../git/v8/src/objects/map-updater.cc`（`MapUpdater`：字段表示泛化与映射废弃）
+- `../git/v8/src/objects/property-array.h`（对象外属性数组：对照 `overflow: GcPtr<PropStore>`）
+- `../git/v8/src/objects/dictionary.h`（字典模式 `NameDictionary`/`NumberDictionary`：对照 `DictPropMap`/`SparseDict`）
+- `../git/v8/src/objects/prototype-info.h`（`PrototypeInfo` 原型用户弱链与 validity cell：对照级联原型守卫）
+- `../git/v8/src/objects/property-cell.h`（`PropertyCell` 与 `PropertyCellType`：对照全局属性单元与 `ConstFunc`）
+- `../git/v8/src/objects/contexts.h`（`Context` 槽位布局与 `PREVIOUS_INDEX`/`EXTENSION_INDEX`：对照 `JsEnv`）
+- `../git/v8/src/objects/struct.h`（`AccessorPair`：getter/setter 双槽细胞）
+- `../git/v8/src/objects/js-proxy.h`（`JSProxy`：`target`/`handler` 内部槽）
+- `../git/v8/src/objects/js-promise.h`（`JSPromise`：状态位与 `reactions_or_result`）
+- `../git/v8/src/objects/js-regexp.h`（`JSRegExp`：`data`/`source`/`flags`/`last_index`）
+- `../git/v8/src/bigint/bigint.h`（BigInt 内部表示：符号位 + limb 数组）
+- `../git/v8/src/bigint/mul-karatsuba.cc`（大数乘法分治算法）
+- `../git/v8/src/bigint/div-burnikel.cc`（大数除法/取模算法）
+- `../git/v8/src/objects/bigint.cc`（`BigInt` 规范算术入口与 `AsIntN`/`AsUintN`）
+- `../git/v8/src/objects/api-callbacks.h`（`InterceptorInfo`：拦截器各钩子函数指针与标志）
+- `../git/v8/src/objects/js-interceptor-map.h`（携带拦截器的 Map：对照 `has_interceptor` 不可缓存位）
+- `../git/v8/src/objects/embedder-data-slot.h`（内部字段槽的值/对齐指针编码：对照 `HostOpaque`）
 - `../git/brimstone/src/js/runtime/shape.rs`
 - `../git/brimstone/src/js/runtime/common_shapes.rs`
 - `../git/brimstone/src/js/runtime/object_value.rs`

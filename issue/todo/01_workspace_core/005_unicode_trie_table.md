@@ -27,6 +27,14 @@ ECMA-262 词法分析需要 `ID_Start`/`ID_Continue`/`WhiteSpace`/`LineTerminato
 
 - `./crate/rejs_unicode/src/`
 - `./skill/rust.md`
+- `../git/v8/src/strings/unicode.h`（Unicode 查询总接口：`unibrow::Utf8`、`ConvertCase` 等）
+- `../git/v8/src/strings/unicode.cc`（由 UCD 生成的紧凑查表数据：大小写映射、字母/数字/空白表）
+- `../git/v8/src/strings/unicode-inl.h`（内联快路径：ASCII 直接判定、非 ASCII 查表）
+- `../git/v8/src/strings/char-predicates.cc`（空白/行终结符位图与数学符号/标识符谓词）
+- `../git/v8/src/strings/string-case.cc`（`ConvertCase`：ASCII 快路径与希腊语词尾 Sigma 上下文规则）
+- `../git/v8/src/regexp/regexp-compiler.cc`（大小写等价类展开：`/i` 的 `CharacterRange` 处理）
+- `../git/v8/src/regexp/regexp-parser.cc`（`\p{...}` 属性名解析、`Script_Extensions` 与 `/v` 字符串属性校验）
+- `../git/v8/src/regexp/experimental/experimental-compiler.cc`（`/v` Properties of Strings 在线性引擎中的编译处理）
 - `../git/brimstone/icu/custom_data/`
 - `../git/brimstone/src/js/common/unicode_property.rs`
 - `../git/quickjs/unicode_gen.c`

@@ -8,7 +8,7 @@
 > - **有 JIT 榜第一**：`v8 14.7.0`（arm64 **65,722** / amd64 **60,309**），紧随其后 `jsc`（60,954 / 51,384）、`spidermonkey`（30,664）。
 > - **无 JIT 榜第一（iOS 核心参考）**：`hermes-v1`（arm64 **5,144** / amd64 **4,279**），`v8 jitless`（4,131 / 3,881），`jsc jitless`（3,377 / 3,099），`quickjs`（2,799 / 2,220），`brimstone`（585 / 548）。
 
-`rejs` 吸收 QuickJS 的极简静态表、Hermes 的寄存器字节码、`../git/brimstone` 的 Realm 启动堆快照/`ValidityCell`/`NonZeroU64` 值编码、Firefox SpiderMonkey 的统一 `CacheIR -> Warp` 反馈思想以及 **V8 14.7（Pre-Parser + Ignition + Sparkplug + Maglev + Orinoco + Irregexp）** 的多层优化管线，在纯单线程 Rust 2024 中消除锁/原子/C++ 历史包袱：
+`rejs` 吸收 QuickJS 的极简静态表、Hermes 的寄存器字节码、`../git/brimstone` 的 Realm 启动堆快照/`ValidityCell`/`NonZeroU64` 值编码、Firefox SpiderMonkey 的统一 `CacheIR -> Warp` 反馈思想以及 **V8 14.7（Pre-Parser + Ignition + Sparkplug + Maglev + Orinoco + Irregexp）** 的多层优化管线，在纯单线程 Rust 2024 中消除锁/原子/C++ 历史包袱。V8 源码对照统一取自 `../git/v8` 主干快照 `ff1932435f`（V8 16.1.0 候选；榜单基线 14.7.0 仅用于分数对标），各任务卡的“相对参考路径”已逐条校验存在，查阅约定见 [todo/README.md](todo/README.md) 第五节：
 
 | 架构维度 | 借鉴来源（V8 / Brimstone / SpiderMonkey / Hermes） | `rejs` 核心实现 |
 |---|---|---|
@@ -20,7 +20,7 @@
 | **预序列化启动快照** | V8 Startup Snapshot + Brimstone `brimstone_serialized_heap` | **`rejs_snapshot`（`build.rs` 预烘焙完整默认 Realm）**：运行时 `memcpy` + 线性重定位，**`< 50 µs`** 启动全量 ES2026 Realm（且无需 JIT，iOS 直接享用） |
 | **多层可插拔 JIT** | V8 Sparkplug + Maglev / SpiderMonkey Warp（均严格可选 Cargo 特性） | **Tier 2 (`rejs_jit`, `jit`)**：AArch64/x86_64 基线 JIT（W^X `MAP_JIT`/`memfd` 双映射、CacheIR 原生桩、内联 3 指令 bump 分配与 4 指令写屏障、零栈图安全点不变式）<br>**Tier 3 (`rejs_opt`, `opt-jit`)**：Maglev 级单遍 CFG-SSA 优化 JIT（多态函数内联、全链路 `i32`/`f64` 拆箱、值域/GVN/LICM/边界检查消除 BCE、**逃逸分析/标量替换与 Allocation Sinking**、双轨寄存器分配与精确 GC StackMap、Eager/Lazy Deopt + OSR） |
 | **三+一段式正则引擎** | V8 Irregexp + Brimstone `MatchStartFilter`/`RequiredLiteralFilter` | `memchr`/SIMD 双层预过滤 + 线性 **Lazy DFA**（严格限定非 `/g`/非 `/y` `test()` 与快速拒识）+ 最左优先 **PikeVM**（`ClearCapture`）+ **`[cfg(feature = "jit")]` Irregexp-lite 原生正则 JIT**，全面覆盖 ES2024 `/v` 与 ES2025 修饰符/重名捕获组 |
-| **可选标准 Crate** | Chrome/Firefox/Safari 三浏览器 Baseline | **`rejs_wasm`**（`wasmtime` Cranelift + 可选 `Winch`，Zero-Copy + WasmGC/EH/Memory64/JS String Builtins/JSPI）、**`rejs_temporal`**（`temporal_rs`）、**`rejs_intl`**（`icu` ICU4X 2.2.0 模块化） |
+| **可选标准 Crate** | Chrome/Firefox/Safari 三浏览器 Baseline | **`rejs_wasm`**（`wasmtime` `^51` Cranelift + 可选 `Winch`，Zero-Copy + WasmGC/EH/Memory64/JS String Builtins/JSPI）、**`rejs_temporal`**（`temporal_rs` 0.2.6）、**`rejs_intl`**（`icu` ICU4X 2.4.0 模块化） |
 | **现代原生 C ABI (`rejs_capi`)** | V8 `HandleScope`/`Persistent` + 裁剪 Chromium/Blink 原生原语 | **完全摒弃 QuickJS `qjs-compat` 引用计数包袱**：单一现代 `include/rejs.h`，提供零分配基本值 `RejsVal`、O(1) 栈式 `HandleScope`、32-bit 防 ABA `PersistTable`、7 钩子 DOM 拦截器、双支持宿主 `userdata` + 两阶段弱回调与协同 GC 图追踪 |
 
 ## 二、功能取舍边界（不兼容 Node.js，覆盖三浏览器 Baseline 标准）
@@ -45,13 +45,13 @@ reweb/
 ├── issue/                      # index.md、compat_matrix.nt、todo/README.md、todo/01..15/、done/、reviewed/
 ├── crate/
 │   │   # [L1: 纯原语、过程宏与静态表]
-│   ├── rejs_core/              # NaN-box Value(f64+i32+SmallBigInt)、AtomId+phf、xsum/half/zmij/ryu-js/SIMD
+│   ├── rejs_core/              # NaN-box Value(f64+i32+SmallBigInt)、AtomId+phf、zmij/itoa/SIMD（ryu-js 仅 dev 差分预言机）
 │   ├── rejs_macro/             # [新增] proc-macro: #[derive(GcTrace)], #[js_object], #[js_builtin], match_u32!
 │   ├── rejs_unicode/           # 零运行时依赖编译期两级 Trie Unicode 表（含 /v Emoji 字符串集合与规范化表）
 │   │
 │   │   # [L2: 分代压缩 GC 与 V8 级对象模型]
 │   ├── rejs_gc/                # Nursery + 增量标记-Remark-按页压缩 OldGen + BOT + LargeSpace + ReadOnlySpace + gc-stress
-│   ├── rejs_object/            # 变长内联槽 JsObj + Slack Tracking + ValidityCell + FieldRepr + 7态 ElemKind + JsBigInt/JsProxy/JsPromise/JsRegExp 细胞
+│   ├── rejs_object/            # 变长内联槽 JsObj + Slack Tracking + ValidityCell + FieldRepr + 7态 ElemKind + JsBigInt/JsProxy/JsPromise/JsRegExp 细胞 + half::f16
 │   │
 │   │   # [L3: 懒解析前端、字节码与正则引擎]
 │   ├── rejs_parse/             # SIMD DFA 词法器 + Pre-Parser 懒跳过 + SoA Arena AST + RD/Pratt ES2026 解析器
@@ -66,8 +66,8 @@ reweb/
 │   ├── rejs_jit/               # [feature: jit] W^X 双映射/MAP_JIT + AArch64/x86_64 汇编器 + Tier-2 Sparkplug 基线 JIT + OSR + Irregexp 正则 JIT (`regex_jit/`)
 │   ├── rejs_opt/               # [新增, feature: opt-jit] Tier-3 Maglev 级 SSA 优化 JIT（内联/拆箱/GVN/LICM/BCE/逃逸分析/StackMap/Deopt）
 │   ├── rejs_wasm/              # [feature: wasm] 最小化 wasmtime(Cranelift+Winch+gc+threads) + ResourceLimiter + JSPI
-│   ├── rejs_temporal/          # [feature: temporal] temporal_rs 0.2.4 + Intl 4 组合互操作
-│   ├── rejs_intl/              # [feature: intl] icu (ICU4X 2.2.0) + icu_experimental + icu_provider_blob
+│   ├── rejs_temporal/          # [feature: temporal] temporal_rs 0.2.6 + Intl 4 组合互操作
+│   ├── rejs_intl/              # [feature: intl] icu (ICU4X 2.4.0) + icu_experimental 0.7.0 + icu_provider_blob 2.4.0
 │   │
 │   │   # [L6: 预序列化启动快照、原生 C ABI 与门面]
 │   ├── rejs_snapshot/          # [新增, feature: snapshot] build.rs 预烘焙 Realm 启动堆快照（<50µs 启动，零 JIT）
@@ -85,28 +85,28 @@ reweb/
 | `snapshot` | `rejs_snapshot` | 是 | 编译期预序列化 Realm 启动堆快照（**`< 50 µs` 冷启动，零 JIT，iOS 强烈推荐开启**） |
 | `jit` | `rejs_jit`（含 `regex_jit/`） | 是 | Tier-2 Sparkplug 基线 JIT + 正则 Irregexp-lite 原生 JIT（iOS 关掉即可通过审核） |
 | `opt-jit` | `rejs_opt`（自动开启 `jit`） | 是 | Tier-3 Maglev 级 SSA 优化 JIT（直面 V8 峰值性能，关闭时零编译与内存开销） |
-| `wasm` / `wasm-winch` / `wasm-jspi` | `rejs_wasm` | `wasm` 默认是 | `wasmtime`（Cranelift 默认 / `winch` / `async` 纤程 JSPI），`OnceCell` 惰性初始化 |
-| `temporal` / `temporal-fs-tzdb` | `rejs_temporal` | `temporal` 默认是 | `temporal_rs`（支持内置 TZDB 或外部文件系统 TZDB） |
-| `intl` / `intl-compiled-data` / `intl-external-data` | `rejs_intl` | `full` 开启 | ICU4X 2.2.0 叠加式数据提供器（支持编译期内置与外部 `.postcard` Blob） |
+| `wasm` / `wasm-winch` / `wasm-jspi` | `rejs_wasm` | `wasm` 默认是 | `wasmtime` `^51`（Cranelift 默认 / `winch` / `async` 纤程 JSPI），`OnceCell` 惰性初始化 |
+| `temporal` / `temporal-fs-tzdb` | `rejs_temporal` | `temporal` 默认是 | `temporal_rs` 0.2.6（支持内置 TZDB 或外部文件系统 TZDB） |
+| `intl` / `intl-compiled-data` / `intl-external-data` | `rejs_intl` | `full` 开启 | ICU4X 2.4.0 叠加式数据提供器（支持编译期内置与外部 `.postcard` Blob） |
 
 预设组合：`default = ["snapshot", "jit", "opt-jit", "wasm", "temporal"]`；`full = ["snapshot", "jit", "opt-jit", "wasm", "temporal", "intl"]`。
 **iOS 推荐配置**：`--no-default-features --features snapshot,wasm,temporal`（零动态代码生成，`W^X` 完全剥离，同时保留 `< 50 µs` 启动快照与完整语言/Temporal 能力；若 iOS 不含 Wasm 可仅用 `--no-default-features --features snapshot`）。
 
 ### 严格无环依赖拓扑
 
-1. `rejs_core` -> `thiserror`, `ihash`, `phf` (`macros`), `zmij`, `ryu-js`, `itoa`, `half`, `xsum`, `fearless_simd`, `memchr`, `strum`。
+1. `rejs_core` -> `thiserror`, `ihash`, `phf` (`macros`), `zmij`, `itoa`, `fearless_simd`, `memchr`, `strum`（dev-dependency `ryu-js` 仅作差分预言机；`xsum`/`half` 不在本包，分别由 `rejs_builtin`/`rejs_object` 直接依赖，禁止二次导出）。
 2. `rejs_macro` -> `proc-macro2`, `quote`, `syn`（纯编译期，零运行时依赖）。
 3. `rejs_unicode` -> 零运行时外部依赖。
 4. `rejs_gc` -> `rejs_core`, `rejs_macro`, `ihash`, `strum`, `thiserror`（禁止库内声明 `#[global_allocator]`，`rusty_alloc` 仅限二进制入口 `rejs` 与 `rejs_bench`）。
-5. `rejs_object` -> `rejs_core`, `rejs_macro`, `rejs_unicode`, `rejs_gc`, `ihash`, `memchr`, `fearless_simd`, `thiserror`。
+5. `rejs_object` -> `rejs_core`, `rejs_macro`, `rejs_unicode`, `rejs_gc`, `half`, `ihash`, `memchr`, `fearless_simd`, `thiserror`。
 6. `rejs_parse` -> `rejs_core`, `rejs_macro`, `rejs_unicode`, `ihash`, `phf`, `memchr`, `fearless_simd`, `thiserror`。
 7. `rejs_bc` -> `rejs_core`, `rejs_parse`, `crc32fast`, `ihash`, `thiserror`。
 8. `rejs_regex` -> `rejs_core`, `rejs_macro`, `rejs_unicode`, `memchr`, `fearless_simd`, `ihash`, `thiserror`（暴露零-`dyn` `RegexJitHook` 槽，绝不反向依赖 `rejs_jit`！）。
 9. `rejs_vm` -> `rejs_core`, `rejs_macro`, `rejs_unicode`, `rejs_gc`, `rejs_object`, `rejs_parse`, `rejs_bc`, `rejs_regex`, `ihash`, `thiserror`（通过零 `dyn` 静态函数指针表 `BuiltinHookTable`/`JitHookTable`/`OptHookTable`/`IntlHookTable`/`TemporalHookTable` 与上层解耦）。
-10. `rejs_builtin` -> `rejs_core`, `rejs_macro`, `rejs_unicode`, `rejs_gc`, `rejs_object`, `rejs_regex`, `rejs_vm`, `ihash`, `zmij`, `ryu-js`, `itoa`, `half`, `xsum`, `jiff`（`tz-system`, 无内置 TZDB）, `fastrand`, `memchr`, `fearless_simd`, `thiserror`。
+10. `rejs_builtin` -> `rejs_core`, `rejs_macro`, `rejs_unicode`, `rejs_gc`, `rejs_object`, `rejs_regex`, `rejs_vm`, `ihash`, `zmij`, `itoa`, `half`, `xsum`, `jiff`（`tz-system`, 无内置 TZDB）, `fastrand`, `coarsetime`, `memchr`, `fearless_simd`, `thiserror`。
 11. `rejs_jit` -> `rejs_core`, `rejs_gc`, `rejs_object`, `rejs_bc`, `rejs_regex`, `rejs_vm`, `ihash`, `thiserror`（内含 `regex_jit/` 模块并挂载 `RegexJitHook`）。
 12. `rejs_opt` -> `rejs_core`, `rejs_gc`, `rejs_object`, `rejs_bc`, `rejs_vm`, `rejs_jit`, `ihash`, `thiserror`。
-13. `rejs_wasm` -> `rejs_core`, `rejs_gc`, `rejs_object`, `rejs_vm`, `rejs_builtin`, `wasmtime`（`cranelift,runtime,std,gc,gc-drc,threads` + 可选 `winch`/`async`）, `ihash`, `thiserror`。
+13. `rejs_wasm` -> `rejs_core`, `rejs_gc`, `rejs_object`, `rejs_vm`, `rejs_builtin`, `wasmtime` `^51`（`cranelift,runtime,std,gc,gc-drc,threads` + 可选 `winch`/`async`）, `ihash`, `thiserror`。
 14. `rejs_temporal` -> `rejs_core`, `rejs_gc`, `rejs_object`, `rejs_vm`, `rejs_builtin`, `temporal_rs`, `timezone_provider`, `ihash`, `thiserror`。
 15. `rejs_intl` -> `rejs_core`, `rejs_gc`, `rejs_object`, `rejs_vm`, `rejs_builtin`, `icu`, `icu_experimental`, `icu_provider_blob`, `ihash`, `thiserror`。
 16. `rejs_snapshot` -> build-dep `rejs_core..rejs_builtin`（可选 `rejs_temporal`），runtime 仅输出静态字节切片给 `rejs` / `rejs_capi` 挂载。
@@ -114,7 +114,7 @@ reweb/
 18. `rejs` -> `rejs_core`, `rejs_gc`, `rejs_bc`, `rejs_vm`, `rejs_builtin`, 可选 `rejs_snapshot` / `rejs_jit` / `rejs_opt` / `rejs_wasm` / `rejs_temporal` / `rejs_intl`, `rusty_alloc`, `thiserror`。
 19. `rejs_bench` -> `rejs`（`full`）, `rejs_capi`, 可选 `bench-quickjs` / `bench-quickjs-ng` / `bench-hermes` / `bench-boa` / `bench-v8`, `rusty_alloc`, `ihash`, `sonic-rs`, `thiserror`。
 
-严禁使用 `nom`、`logos`、`pest`、`regex`、`boa_*`、`swc_*`、`oxc_*`、`serde_json`、`cranelift`（用于 JS JIT）、`inkwell`、`unicode-*` 等第三方引擎/解析/JS-JIT 库；WebAssembly、Temporal 与 Intl 仅在独立隔离的 L5 特性包内使用 `wasmtime`、`temporal_rs` 与 `icu`（ICU4X 2.2.0）。
+严禁使用 `nom`、`logos`、`pest`、`regex`、`boa_*`、`swc_*`、`oxc_*`、`serde_json`、`cranelift`（用于 JS JIT）、`inkwell`、`unicode-*` 等第三方引擎/解析/JS-JIT 库；WebAssembly、Temporal 与 Intl 仅在独立隔离的 L5 特性包内使用 `wasmtime`、`temporal_rs` 与 `icu`（ICU4X 2.4.0）。
 
 ## 四、现代原生 C ABI 契约设计（`include/rejs.h`，零 `qjs-compat`）
 
@@ -143,9 +143,10 @@ reweb/
 
 1. 严格遵守 [../AGENTS.md](../AGENTS.md)、[../skill/rust.md](../skill/rust.md)、[../skill/bench.md](../skill/bench.md) 与 [../skill/doc.md](../skill/doc.md)：
    - Rust 2024 版（`resolver = "3"`），依赖一律通过 `cargo add` / `cargo add -D` 添加。
-   - **禁止英文复数命名**：包名、目录名、文件名、函数名、变量名、结构体字段名均禁英文复数，集合用 `_li` 后缀，枚举集合变体用 `XxxList`（Cargo `tests/`、`features`、`rejs` 与外部 crate 名除外）。
+   - **禁止英文复数命名**：包名、目录名、文件名、函数名、变量名、结构体字段名均禁英文复数，集合用 `_li` 后缀，枚举集合变体用 `XxxList`（Cargo `tests/`、`features`、`rejs` 与外部 crate 名除外；ECMA-262 规定的 JS 属性名字符串如 `getOwnPropertyNames`/`keys`/`values`/`entries`/`unscopables` 不受此限，实现它们的 Rust 标识符仍须遵守）。
    - 单文件不超过 **800 行**；热路径禁止 `dyn`；单线程引擎包禁止 `Arc`/`Weak`/`Mutex`/`RwLock`/全部 28 种 `Atomic*`；全局哈希统一 `ihash`；禁止通配二次导出；所有 `unsafe` 块附英文 `// SAFETY:` 说明；代码注释全部用英文。
    - 严禁 `#[allow(...)]` / `#![allow(...)]`；每次合入均须经只读 `clippy --all-features`、`rejs` + `rejs_capi` 特性矩阵检查及 `./test.sh` 全绿通过。
+   - Miri 统一经 `./miri.sh -p <crate>` 运行（仓库 `.cargo/config.toml` 启用了 `build-std`，直接 `cargo miri` 会失败）；`ihash` 硬件层是 `aese` 内联汇编，Miri 用例路径不得经过哈希表。
 
 ## 七、工期与任务索引
 

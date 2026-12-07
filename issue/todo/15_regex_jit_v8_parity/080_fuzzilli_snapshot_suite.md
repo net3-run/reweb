@@ -24,6 +24,16 @@
 - `./skill/doc.md`
 - `./skill/bench.md`
 - `./skill/rust.md`
+- `../git/v8/src/fuzzilli/fuzzilli.cc`（`Fuzzilli` REPRL 循环：初始化/执行/崩溃与打印协议实现）
+- `../git/v8/src/fuzzilli/fuzzilli.h`（REPRL 接口：共享内存文件描述符与结果位）
+- `../git/v8/src/fuzzilli/cov.cc`（覆盖率反馈：插桩回调与位图写入）
+- `../git/v8/src/fuzzilli/cov.h`（覆盖率位图接口）
+- `../git/v8/test/fuzzilli/`（Fuzzilli 模式下的回归测试样例）
+- `../git/v8/test/fuzzer/`（解析/RegExp/JSON 等 Fuzz 目标的入口写法）
+- `../git/v8/tools/clusterfuzz/js_fuzzer/`（JS 变异 Fuzz 框架：多引擎差分预言机）
+- `../git/v8/src/interpreter/interpreter-generator.cc`（解释器/基线/Maglev 三层差分的语义基准）
+- `../git/v8/test/unittests/snapshot/serialize-unittest.cc`（快照序列化一致性测试）
+- `../git/v8/src/maglev/maglev-graph-printer.cc`（IR 文本打印：快照测试的稳定输出基础）
 - `../git/brimstone/tests/snapshot/`
 - `../git/brimstone/tests/fuzz/`
 

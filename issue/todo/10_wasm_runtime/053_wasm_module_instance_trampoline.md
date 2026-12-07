@@ -25,6 +25,19 @@
 - `./crate/rejs_wasm/src/`
 - `./skill/rust.md`
 - `./issue/compat_matrix.nt`
+- `../git/v8/src/wasm/wasm-js.cc`（`WebAssembly.validate`/`Module`/`Instance`：`customSections`/`imports`/`exports` 与编译选项 `builtins`/`importedStringConstants`）
+- `../git/v8/src/wasm/wasm-module.cc`（`WasmModuleObject`：源码引用与自定义段存储）
+- `../git/v8/src/wasm/module-decoder.cc`（模块解码入口：编译时顺带记录自定义段）
+- `../git/v8/src/wasm/module-decoder-impl.h`（逐段解码：自定义段的名称/区间记录与跳过）
+- `../git/v8/src/wasm/well-known-imports.h`（`WellKnownImport`：编译期内建导入的识别与分类）
+- `../git/v8/src/wasm/well-known-imports.cc`（按模块名/字段名匹配 `wasm:js-string` 的策略）
+- `../git/v8/src/builtins/wasm-strings.tq`（`wasm:js-string` 内建的具体实现）
+- `../git/v8/src/builtins/wasm-to-js.tq`（Wasm 调用 JS 导入函数的包装：异常穿透与参数转换）
+- `../git/v8/src/builtins/js-to-wasm.tq`（JS 调用 Wasm 导出函数的包装：实参转换与返回值）
+- `../git/v8/src/wasm/wasm-linkage.h`（Wasm 调用约定：按类型分配 GP/FP 寄存器与栈槽 = 对照 Top-16 TypedFunc）
+- `../git/v8/src/wasm/wasm-export-wrapper-cache.h`（按签名缓存的导出包装）
+- `../git/v8/src/wasm/wasm-import-wrapper-cache.h`（导入包装缓存）
+- `../git/v8/src/wasm/module-instantiate.cc`（导入对象链接与导出对象构造）
 
 ## 四、验收标准与执行命令
 

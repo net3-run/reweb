@@ -24,6 +24,15 @@
 
 - `./crate/rejs_macro/src/`
 - `./skill/rust.md`
+- `../git/v8/src/torque/torque-compiler.cc`（编译期 DSL 编译器主流程：对照过程宏的编译期职责划分）
+- `../git/v8/src/torque/implementation-visitor.h`（从声明生成代码的访问器骨架）
+- `../git/v8/src/torque/instance-type-generator.cc`（由类声明批量生成类型判别代码 = 对照 `#[js_object]` 偏移常量生成）
+- `../git/v8/src/torque/layout-loader.cc`（类布局（字段偏移）的加载与校验）
+- `../git/v8/src/objects/objects-body-descriptors-inl.h`（逐类型的 GC 描述符：遍历指针字段 = 对照 `#[derive(GcTrace)]`）
+- `../git/v8/src/objects/instance-type-checker.h`（批量生成的类型判别器 = 对照 `match_u32!`）
+- `../git/v8/src/objects/object-macros.h`（类声明宏：统一生成样板）
+- `../git/v8/src/objects/object-list-macros.h`（对象清单宏：一处声明多处展开的 DSL）
+- `../git/v8/src/interpreter/bytecodes.h`（`BYTECODE_LIST` 宏 DSL：单清单生成枚举/元数据/访求值）
 - `../git/brimstone/src/brimstone_macros/src/`
 
 ## 四、验收标准与执行命令

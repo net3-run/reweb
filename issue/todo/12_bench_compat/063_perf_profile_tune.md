@@ -30,6 +30,15 @@
 - `./skill/bench.md`
 - `./skill/rust.md`
 - `./issue/index.md`
+- `../git/v8/src/flags/flag-definitions.h`（分层/预算/GC 等全部调优开关及其默认值与蕴含关系）
+- `../git/v8/src/execution/tiering-manager.cc`（分层升级预算的口径）
+- `../git/v8/src/heap/heap-controller.cc`（GC 触发阈值的动态增长模型）
+- `../git/v8/src/heap/memory-reducer.cc`（空闲期 GC 压降策略）
+- `../git/v8/src/profiler/cpu-profiler.cc`（CPU 采样剖析器的实现）
+- `../git/v8/src/profiler/tick-sample.cc`（采样点与寄存器快照）
+- `../git/v8/src/diagnostics/basic-block-profiler.cc`（基本块级计数剖析）
+- `../git/v8/tools/profview/`（`--prof` 日志的处理与可视化）
+- `../git/v8/src/objects/number-string-cache.cc`（热路径缓存化的范例）
 
 ## 四、验收标准与执行命令
 

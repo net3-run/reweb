@@ -25,6 +25,17 @@
 
 - `./rejs/src/`
 - `./skill/rust.md`
+- `../git/v8/src/d8/d8.cc`（CLI：参数解析、`-e`/模块模式、`print`/`read`/`load` 与交互 shell）
+- `../git/v8/src/d8/d8.h`（Shell 类结构：选项与全局状态）
+- `../git/v8/include/libplatform/libplatform.h`（`NewDefaultPlatform`/`InitializePlatform`：宿主门面层职责划分）
+- `../git/v8/src/libplatform/default-platform.cc`（平台实现：任务投递）
+- `../git/v8/include/v8-initialization.h`（`V8::InitializePlatform`/`V8::Initialize`/`Dispose` 生命周期）
+- `../git/v8/src/flags/flags.cc`（`FlagList::SetFlagsFromString`/`EnforceFlagImplications`：命令行开关与蕴含关系）
+- `../git/v8/src/flags/flag-definitions.h`（`--jitless`/`--no-opt` 等运行时分层开关）
+- `../git/v8/src/snapshot/mksnapshot.cc`（`mksnapshot`：离线生成启动/上下文快照的工具 = 对照 `rejsc`）
+- `../git/v8/src/snapshot/snapshot.cc`（内嵌默认快照的装载与版本校验）
+- `../git/v8/include/v8-snapshot.h`（`SnapshotCreator` 与外部启动数据接口）
+- `../git/v8/src/init/v8.cc`（`v8::V8::Initialize` 的实现与全局一次性初始化）
 - `../git/brimstone/src/main.rs`
 - `../git/quickjs/qjs.c`
 

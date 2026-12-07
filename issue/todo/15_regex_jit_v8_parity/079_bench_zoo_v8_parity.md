@@ -27,6 +27,12 @@
 
 - `./bench/rejs_bench/`
 - `./skill/bench.md`
+- `../git/v8/test/js-perf-test/`（V8 内置 JS 性能用例：负载与计时驱动脚本的组织方式）
+- `../git/v8/test/benchmarks/cpp/benchmark-main.cc`（基准驱动：预热/迭代/统计输出）
+- `../git/v8/tools/testrunner/`（多引擎/多变体批量运行与结果汇总框架）
+- `../git/v8/tools/profview/`（`--prof` 采样日志的火焰图式可视化）
+- `../git/v8/src/base/platform/time.cc`（高精度计时：负载内自测计时器的实现参照）
+- `../git/v8/src/flags/flag-definitions.h`（跑分所需的全部运行时开关清单）
 - `../git/brimstone/tests/perf/`
 
 ## 四、验收标准与执行命令

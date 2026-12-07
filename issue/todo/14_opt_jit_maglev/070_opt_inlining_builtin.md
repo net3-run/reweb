@@ -26,7 +26,16 @@
 
 - `./crate/rejs_opt/src/`
 - `./skill/rust.md`
-- `../git/firefox/js/src/jit/{Inlining,MCallOptimize}`
+- `../git/v8/src/maglev/maglev-inlining.cc`（内联决策与预算）
+- `../git/v8/src/maglev/maglev-inlining.h`（内联器接口）
+- `../git/v8/src/maglev/maglev-graph-builder.cc`（`TryBuildInlineCall`/`BuildCallKnownJSFunction`：单态/多态内联与内联帧状态）
+- `../git/v8/src/maglev/maglev-interpreter-frame-state.h`（内联帧状态链）
+- `../git/v8/src/maglev/maglev-ir.h`（`CheckValue`/`CallKnownJSFunction` 等内建降级节点）
+- `../git/v8/src/compiler/js-call-reducer.cc`（TurboFan 的内建降级：`Math.*`/`Array.prototype.push`/`String.prototype.charCodeAt`/`Object.is`）
+- `../git/v8/src/compiler/js-inlining.cc`（TurboFan 内联与帧状态链）
+- `../git/v8/src/compiler/js-inlining-heuristic.cc`（内联启发式与预算）
+- `../git/v8/src/execution/protectors.cc`（Protector 依赖：内建降级前的守卫来源）
+- `../git/firefox/js/src/jit/{TrialInlining.cpp,InlinableNatives.cpp}`（Warp 内联：`TrialInlining::retrieveNextSingleton` 的单例目标选择与 `InlinableNatives` 内建折叠表；旧文档常见的 `Inlining.*`/`MCallOptimize.cpp` 在当前主干已不存在）
 
 ## 四、验收标准与执行命令
 

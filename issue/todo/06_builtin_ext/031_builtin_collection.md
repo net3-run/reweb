@@ -22,6 +22,22 @@
 
 - `./crate/rejs_builtin/src/`
 - `./skill/rust.md`
+- `../git/v8/src/builtins/collections.tq`（`Map`/`Set` 构造器与原型方法：插入顺序遍历、`forEach` 重入语义）
+- `../git/v8/src/builtins/map-groupby.tq`（`Map.groupBy` 与 `getOrInsert`/`getOrInsertComputed`）
+- `../git/v8/src/builtins/set-union.tq`（`union` 与 Set-like 适配框架）
+- `../git/v8/src/builtins/set-intersection.tq`（`intersection`）
+- `../git/v8/src/builtins/set-difference.tq`（`difference`）
+- `../git/v8/src/builtins/set-symmetric-difference.tq`（`symmetricDifference`）
+- `../git/v8/src/builtins/set-is-subset-of.tq`（`isSubsetOf`）
+- `../git/v8/src/builtins/set-is-superset-of.tq`（`isSupersetOf`）
+- `../git/v8/src/builtins/set-is-disjoint-from.tq`（`isDisjointFrom`）
+- `../git/v8/src/objects/ordered-hash-table.cc`（`OrderedHashMap`/`OrderedHashSet`：链式寻址、重哈希与收缩）
+- `../git/v8/src/objects/js-collection.h`（`JSMap`/`JSSet` 布局）
+- `../git/v8/src/builtins/builtins-collections-gen.cc`（集合查表 CSA 快路径）
+- `../git/v8/src/builtins/builtins-weak-refs.cc`（`WeakMap`/`WeakSet`/`WeakRef`/`FinalizationRegistry` 的 C++ 内建）
+- `../git/v8/src/builtins/weak-ref.tq`（`WeakRef.prototype.deref`/`FinalizationRegistry` 原型方法）
+- `../git/v8/src/objects/js-weak-refs.cc`（弱集合内部槽与可作弱键类型的判定）
+- `../git/v8/src/objects/hash-table.h`（`EphemeronHashTable` 定义）
 - `../git/brimstone/src/js/runtime/intrinsics/{map_prototype.rs,set_prototype.rs,weak_map_prototype.rs,weak_ref_object.rs}`
 - `../git/hermes/lib/VM/JSMapImpl.cpp`
 

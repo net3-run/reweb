@@ -24,6 +24,21 @@
 
 - `./crate/rejs_builtin/src/`
 - `./skill/rust.md`
+- `../git/v8/src/builtins/regexp.tq`（`RegExp` 构造器、`Symbol.species` 与原型框架）
+- `../git/v8/src/builtins/regexp-test.tq`（`test`：未改写 `exec` 时走 `RegExpPrototypeTestFast`，否则委托 `exec`）
+- `../git/v8/src/builtins/regexp-exec.tq`（`exec`：结果数组与 `lastIndex` 推进）
+- `../git/v8/src/builtins/regexp-match.tq`（`[Symbol.match]` 协议入口）
+- `../git/v8/src/builtins/regexp-match-all.tq`（`[Symbol.matchAll]`）
+- `../git/v8/src/builtins/regexp-replace.tq`（`[Symbol.replace]`）
+- `../git/v8/src/builtins/regexp-search.tq`（`[Symbol.search]`）
+- `../git/v8/src/builtins/regexp-split.tq`（`[Symbol.split]`）
+- `../git/v8/src/builtins/builtins-regexp.cc`（`RegExpEscape`：`RegExp.escape` 的逐字符转义规则）
+- `../git/v8/src/builtins/builtins-regexp-gen.cc`（免结果数组分配的匹配体）
+- `../git/v8/src/builtins/regexp-source.tq`（`source`/`flags` 访问器与 `toString`）
+- `../git/v8/src/objects/js-regexp.cc`（`JSRegExp`：编译与原生码缓存）
+- `../git/v8/src/objects/regexp-match-info.cc`（捕获偏移 -> 结果数组与 `indices`）
+- `../git/v8/src/regexp/regexp-utils.cc`（`AdvanceStringIndex` 与未改写 RegExp 判定）
+- `../git/v8/src/execution/protectors.cc`（`RegExpSpeciesProtector`：对照 `FastProtoGuard`）
 - `../git/brimstone/src/js/runtime/regexp/fast_proto_guard.rs`
 - `../git/brimstone/src/js/runtime/intrinsics/regexp_prototype.rs`
 

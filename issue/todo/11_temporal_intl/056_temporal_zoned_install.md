@@ -25,6 +25,12 @@
 - `./crate/rejs_temporal/tests/`
 - `./skill/rust.md`
 - `./issue/compat_matrix.nt`
+- `../git/v8/src/objects/js-temporal-objects.cc`（`JSTemporalZonedDateTime`：时区/日历槽与转移查询）
+- `../git/v8/src/objects/js-temporal-zoneinfo64.cc`（`getTimeZoneTransition` 所需的转移点查询）
+- `../git/v8/src/objects/js-temporal-helpers.cc`（候选纪元纳秒消歧等纯函数算法）
+- `../git/v8/src/builtins/builtins-temporal.cc`（`ZonedDateTime` 构造器与方法、`toLocaleString` 入口）
+- `../git/v8/src/builtins/builtins-date.cc`（`Date` C++ 内建）
+- `../git/v8/src/init/bootstrapper.cc`（`Temporal.ZonedDateTime` 与 `Date.prototype.toTemporalInstant` 的挂载）
 - `../git/quickjs/temporal/`
 
 ## 四、验收标准与执行命令

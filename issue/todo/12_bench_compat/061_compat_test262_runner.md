@@ -25,6 +25,11 @@
 - `./bench/rejs_bench/`
 - `./compat.nt`
 - `./issue/compat_matrix.nt`
+- `../git/v8/test/test262/`（test262 套件的接入配置：`testcfg.py`、特性到标志映射与状态清单）
+- `../git/v8/test/mjsunit/testcfg.py`（测试套件配置样例：文件发现/标志/失败清单格式）
+- `../git/v8/tools/testrunner/`（测试运行器：结果序列化、变体与期望文件匹配）
+- `../git/v8/test/mjsunit/mjsunit.js`（断言库：差分预言机可复用的输出约定）
+- `../git/v8/test/message/`（错误消息期望测试：按异常类型组织的用例）
 - `../git/brimstone/tests/test262/`
 - `../git/quickjs/run-test262.c`
 

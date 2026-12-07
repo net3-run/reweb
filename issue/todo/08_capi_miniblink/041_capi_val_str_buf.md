@@ -28,6 +28,18 @@ Blink 与 Tauri 等宿主在 DOM 属性交换、文本节点构造与 WebGL/Canv
 - `./crate/rejs_capi/src/`
 - `./crate/rejs_capi/include/rejs.h`
 - `./skill/rust.md`
+- `../git/v8/include/v8-value.h`（`Value` 的 `Is*` 谓词族与数值转换：对照 `rejs_val_kind` 与 `rejs_val_to_*`）
+- `../git/v8/src/api/api.cc`（`Value::ToInt32`/`NumberValue`/`SameValue`/`StrictEquals` 及字符串构造的实现）
+- `../git/v8/include/v8-primitive.h`（`String`/`Number`/`BigInt` 基元 API 声明）
+- `../git/v8/include/v8-external.h`（外部字符串资源基类：带析构回调的外部串）
+- `../git/v8/src/objects/string.cc`（`String::WriteUtf8`/`Utf8Value`：零拷贝视图与转码的边界）
+- `../git/v8/src/objects/symbol-table.cc`（`Symbol.for`/`keyFor` 的注册表实现）
+- `../git/v8/include/v8-array-buffer.h`（`ArrayBuffer` API：`Detach`/`Data`/`ByteLength`/自定义分配器）
+- `../git/v8/include/v8-typed-array.h`（`TypedArray`/`DataView` API：缓冲区/偏移/长度/分离判定/内容拷贝）
+- `../git/v8/src/objects/js-array-buffer.cc`（分离缓冲后各视图的失效判定与数据指针）
+- `../git/v8/include/v8-container.h`（`v8::Array`/`v8::Map`/`v8::Set` 的创建与读写接口）
+- `../git/v8/src/objects/bigint.cc`（`BigInt::FromInt64`/`FromUint64`/`ToWordsArray`）
+- `../git/v8/include/v8-maybe.h`（`Maybe`/`MaybeLocal`/`Nothing`：错误通道 = 对照 `RejsStatus` + 出参）
 - `../git/miniblink132/quickjs/MiniV8Api.h`
 
 ## 四、验收标准与执行命令

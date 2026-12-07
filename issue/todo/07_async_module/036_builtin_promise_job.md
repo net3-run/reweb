@@ -24,6 +24,29 @@
 - `./crate/rejs_vm/src/`
 - `./crate/rejs_builtin/src/`
 - `./skill/rust.md`
+- `../git/v8/src/execution/microtask-queue.cc`（`MicrotaskQueue`：环形缓冲 `ring_buffer_`、`capacity_` 伸缩与 `RunMicrotasks`）
+- `../git/v8/src/execution/microtask-queue.h`（微任务队列接口与作用域深度策略）
+- `../git/v8/src/objects/microtask.h`（`Microtask` 与各微任务种类）
+- `../git/v8/src/objects/promise.h`（`PromiseReaction`/`PromiseFulfillReactionJobTask`/`PromiseRejectReactionJobTask`/`PromiseResolveThenableJobTask`）
+- `../git/v8/src/objects/js-promise.h`（`JSPromise`：状态位、`reactions_or_result`、`has_handler`）
+- `../git/v8/src/objects/js-promise.tq`（Promise 对象字段声明）
+- `../git/v8/src/builtins/promise-abstract-operations.tq`（`PerformPromiseThen`/`PromiseResolve`/`FulfillPromise`/`RejectPromise`）
+- `../git/v8/src/builtins/promise-reaction-job.tq`（Promise 反应作业的执行包装）
+- `../git/v8/src/builtins/promise-jobs.tq`（`NewPromiseResolveThenableJob` 等作业构造）
+- `../git/v8/src/builtins/promise-constructor.tq`（`Promise` 构造器与执行器异常处理）
+- `../git/v8/src/builtins/promise-then.tq`（`then`/`catch`/`finally`）
+- `../git/v8/src/builtins/promise-all.tq`（`Promise.all`/`allSettled`）
+- `../git/v8/src/builtins/promise-any.tq`（`Promise.any`）
+- `../git/v8/src/builtins/promise-race.tq`（`Promise.race`）
+- `../git/v8/src/builtins/promise-withresolvers.tq`（`Promise.withResolvers`）
+- `../git/v8/src/builtins/promise-try.tq`（`Promise.try`）
+- `../git/v8/src/runtime/runtime-promise.cc`（未处理拒绝追踪的运行时入口）
+- `../git/v8/src/objects/js-disposable-stack.h`（`JSDisposableStackBase`：栈数组、长度、错误状态）
+- `../git/v8/src/objects/js-disposable-stack.cc`（`DisposeResources`/`NextDisposeAsyncIteration`：LIFO 释放与 `SuppressedError` 合并）
+- `../git/v8/src/builtins/builtins-disposable-stack.cc`（`DisposableStack` 构造器与方法）
+- `../git/v8/src/builtins/builtins-async-disposable-stack.cc`（`AsyncDisposableStack`）
+- `../git/v8/src/heap/finalization-registry-cleanup-task.cc`（FinalizationRegistry 清理任务入队）
+- `../git/v8/include/v8-microtask-queue.h`（宿主接口：`MicrotasksScope`/`PerformMicrotaskCheckpoint`）
 - `../git/brimstone/src/js/runtime/{promise_object.rs,tasks.rs}`
 
 ## 四、验收标准与执行命令

@@ -19,11 +19,25 @@
 3. **`Symbol`（`symbol.rs`）**：
    - `Symbol(desc)`、`Symbol.for(key)` / `Symbol.keyFor(sym)`（`Vm` 全局符号表 `ihash::HashMap`）。
    - 挂载全部 Well-Known Symbol：`iterator`、`asyncIterator`、`toStringTag`、`toPrimitive`、`hasInstance`、`isConcatSpreadable`、`species`、`unscopables`、`match`/`matchAll`/`replace`/`search`/`split`、以及 ES2026 **`dispose`** 与 **`asyncDispose`**。
+   - **命名豁免**：`getOwnPropertyNames`/`getOwnPropertyDescriptors`/`getOwnPropertySymbols`/`defineProperties`/`keys`/`values`/`entries`/`fromEntries` 与 Well-Known Symbol `unscopables`/`isConcatSpreadable` 是 ECMA-262 规定的 JS 属性名字符串，不受 `rust.md` 复数命名禁令约束（禁令只管 Rust 标识符）；注册表以字符串字面量登记，Rust 侧处理函数与局部变量仍须单数或 `_li` 后缀。
 
 ## 三、相对参考路径
 
 - `./crate/rejs_builtin/src/`
 - `./skill/rust.md`
+- `../git/v8/src/builtins/object.tq`（`Object` 静态方法：`assign`/`create`/`defineProperty`/`freeze`/`keys`/`values`/`entries`/`hasOwn`/`is` 等）
+- `../git/v8/src/builtins/builtins-object-gen.cc`（`ObjectAssign` 等 CSA 快路径）
+- `../git/v8/src/builtins/object-groupby.tq`（`Object.groupBy` 规范算法）
+- `../git/v8/src/builtins/object-fromentries.tq`（`Object.fromEntries`）
+- `../git/v8/src/builtins/builtins-object.cc`（C++ 内建：`ObjectDefineProperties`/`ObjectSeal` 等）
+- `../git/v8/src/builtins/function.tq`（`Function.prototype.call/apply/bind/toString/[Symbol.hasInstance]`）
+- `../git/v8/src/builtins/builtins-function.cc`（`BUILTIN(FunctionPrototypeBind)`：绑定参数扁平化与 `length`/`name`）
+- `../git/v8/src/objects/js-function.h`（`JSFunction`/`JSBoundFunction` 布局）
+- `../git/v8/src/builtins/symbol.tq`（`Symbol` 构造器与 `Symbol.for`/`keyFor`）
+- `../git/v8/src/builtins/builtins-symbol.cc`（Symbol 的 C++ 内建）
+- `../git/v8/src/roots/roots.h`（`WELL_KNOWN_SYMBOL_ROOT_LIST`：Well-Known Symbol 清单）
+- `../git/v8/src/init/bootstrapper.cc`（内建函数挂载与属性特性）
+- `../git/v8/src/builtins/builtins-definitions.h`（内建描述表：名称/参数个数/实现类型）
 - `../git/brimstone/src/js/runtime/intrinsics/`
 - `../git/hermes/lib/VM/JSObject.cpp`
 

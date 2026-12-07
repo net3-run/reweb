@@ -23,6 +23,13 @@
 
 - `./crate/rejs_builtin/src/`
 - `./skill/rust.md`
+- `../git/v8/src/json/json-parser.h`（流式 JSON 解析器类结构）
+- `../git/v8/src/json/json-parser.cc`（单遍扫描直接构造 JS 对象/数组/字符串，含 `reviver` 的 `context.source`）
+- `../git/v8/src/json/json-common-inl.h`（JSON 扫描共享谓词：空白/数字/字符串跳过）
+- `../git/v8/src/json/json-stringifier.cc`（`JsonStringifier`：分隔符/缩进/循环检测与 `rawJSON` 原样直出）
+- `../git/v8/src/json/json-stringifier.h`（序列化器状态栈）
+- `../git/v8/src/builtins/builtins-json.cc`（`JsonParse`/`JsonRawJson`/`JsonIsRawJson`/`JsonStringify` 内建）
+- `../git/v8/src/objects/js-raw-json.h`（`JSRawJson` 内部槽）
 - `../git/brimstone/src/js/runtime/intrinsics/json_object.rs`
 - `../git/hermes/lib/VM/JSLib/JSON.cpp`
 

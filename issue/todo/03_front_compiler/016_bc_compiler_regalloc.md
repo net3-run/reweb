@@ -24,6 +24,17 @@
 
 - `./crate/rejs_bc/src/`
 - `./skill/rust.md`
+- `../git/v8/src/interpreter/bytecode-generator.cc`（语句/表达式降维总成：`VisitTryFinallyStatement` 完成态、`BuildSuspendPoint`、`for (let)` 每迭代环境、`using` 释放块）
+- `../git/v8/src/interpreter/bytecode-generator.h`（`BytecodeGenerator` 类结构与控制流构建器成员）
+- `../git/v8/src/interpreter/control-flow-builders.h`（`BlockBuilder`/`LoopBuilder`/`TryCatchBuilder`/`TryFinallyBuilder`：break/continue/return 穿透）
+- `../git/v8/src/interpreter/control-flow-builders.cc`（`TryFinallyBuilder` 完成态分派）
+- `../git/v8/src/interpreter/bytecode-register-allocator.h`（`BytecodeRegisterAllocator`：寄存器窗口的顺序分配与释放）
+- `../git/v8/src/interpreter/bytecode-register-optimizer.cc`（`BytecodeRegisterOptimizer`：消除多余 `Mov`、寄存器复用）
+- `../git/v8/src/interpreter/bytecode-register-optimizer.h`（寄存器优化器接口）
+- `../git/v8/src/interpreter/bytecode-array-builder.h`（`BytecodeArrayBuilder`：指令发射、操作数规模选择与跳转回填）
+- `../git/v8/src/interpreter/bytecode-decoder.cc`（指令解码：对照反汇编器 `disasm.rs`）
+- `../git/v8/src/interpreter/bytecode-array-iterator.cc`（顺序遍历指令与操作数读取）
+- `../git/v8/src/interpreter/bytecode-source-info.h`（字节码偏移到源码位置的映射表）
 - `../git/brimstone/src/js/runtime/bytecode/{generator.rs,register_allocator.rs}`
 - `../git/hermes/lib/BCGen/RegAlloc.cpp`
 

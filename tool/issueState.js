@@ -31,6 +31,7 @@ export const ISSUE_DIR = join(ROOT, 'issue'),
   ERR_GATE_FAIL = 5,
   ERR_MERGE_CONFLICT = 6,
   ERR_ISSUE_CLAIMED = 7,
+  ERR_ISSUE_REF_BAD = 8,
   issueIdFromSlug = (slug) => slug.split(/[_-]/)[0] || slug,
   bilingualCommitMsg = (
     en_type,

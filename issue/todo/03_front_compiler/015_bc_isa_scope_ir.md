@@ -25,6 +25,19 @@
 
 - `./crate/rejs_bc/src/`
 - `./skill/rust.md`
+- `../git/v8/src/interpreter/bytecodes.h`（`BYTECODE_LIST` 宏 DSL：操作数类型/规模与 `kWide`/`kExtraWide` 前缀）
+- `../git/v8/src/interpreter/bytecodes.cc`（`Bytecodes::Size`/`IsBytecodeWithScalableOperands`：指令长度与宽化规则）
+- `../git/v8/src/interpreter/bytecode-operands.h`（操作数类型枚举：`Reg`/`RegList`/`Idx`/`UImm`/`Imm`/`RuntimeId`）
+- `../git/v8/src/interpreter/bytecode-register.h`（`Register`：负索引固定寄存器（闭包/上下文/字节码数组/参数））
+- `../git/v8/src/interpreter/handler-table-builder.h`（`HandlerTableBuilder`：try/catch/finally 区间）
+- `../git/v8/src/codegen/handler-table.h`（`HandlerTable::LookupHandlerIndexForRange`：按区间二分查找处理器）
+- `../git/v8/src/codegen/handler-table.cc`（区间表编码与查找实现）
+- `../git/v8/src/objects/feedback-vector.h`（`FeedbackSlotKind`/`FeedbackMetadata`：对照 `FeedbackLayout` 静态槽位规划）
+- `../git/v8/src/objects/bytecode-array.h`（`BytecodeArray`：常量池、处理器表、帧大小、参数个数、源码位置表）
+- `../git/v8/src/ast/scopes.cc`（`Scope::AllocateVariables`：`VariableLocation` 解析）
+- `../git/v8/src/ast/scopes.h`（`Scope` 的 eval/with 调用标记：对照自底向上逃逸传播）
+- `../git/v8/src/objects/scope-info.h`（`ScopeInfo`：上下文槽位数与扩展标记等静态作用域信息）
+- `../git/v8/src/objects/contexts.h`（`Context` 槽位：previous/extension 与脚本上下文常量槽）
 - `../git/brimstone/src/js/runtime/bytecode/{instruction.rs,width.rs}`
 - `../git/brimstone/src/js/parser/analyze.rs`
 - `../git/hermes/include/hermes/BCGen/HBC/BytecodeList.def`

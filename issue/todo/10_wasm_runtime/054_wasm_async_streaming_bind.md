@@ -25,6 +25,17 @@
 - `./crate/rejs_wasm/tests/`
 - `./skill/rust.md`
 - `./issue/compat_matrix.nt`
+- `../git/v8/src/wasm/streaming-decoder.cc`（流式解码：分块接收/增量解码/编译的流水线）
+- `../git/v8/src/wasm/wasm-js.cc`（`WebAssembly.compile`/`instantiate`/`compileStreaming`/`instantiateStreaming`/`Suspending`/`promising`）
+- `../git/v8/src/wasm/wasm-engine.cc`（异步编译作业的调度与结果决议）
+- `../git/v8/src/wasm/stacks.cc`（栈切换：JSPI 的主栈/次栈保存恢复）
+- `../git/v8/src/wasm/stacks.h`（栈切换相关类型与接口）
+- `../git/v8/src/builtins/builtins-wasm-gen.cc`（JSPI 挂起/恢复/拒绝的内建生成）
+- `../git/v8/src/runtime/runtime-wasm.cc`（JSPI 相关运行时入口）
+- `../git/v8/include/v8-wasm.h`（`WasmStreaming`：宿主流式加载回调接口 = 对照 `WasmStreamHook`）
+- `../git/v8/src/api/api.cc`（`Isolate::SetWasmStreamingCallback`：可选能力回调注册）
+- `../git/v8/test/wasm-js/`（WebAssembly JS API 一致性用例库）
+- `../git/v8/test/wasm-spec-tests/`（规格测试二进制与驱动脚本）
 
 ## 四、验收标准与执行命令
 

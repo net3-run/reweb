@@ -27,6 +27,20 @@
 - `./crate/rejs_intl/tests/`
 - `./skill/rust.md`
 - `./issue/compat_matrix.nt`
+- `../git/v8/src/objects/js-date-time-format.cc`（`JSDateTimeFormat`：时区选项与 Temporal 对象格式化入口）
+- `../git/v8/src/objects/js-date-time-format.h`（`JSDateTimeFormat` 内部槽）
+- `../git/v8/src/objects/js-segmenter.cc`（`JSSegmenter`：粒度选项与 `resolvedOptions`/`segment`）
+- `../git/v8/src/objects/js-segments.cc`（分段结果与 `containing`）
+- `../git/v8/src/objects/js-segment-iterator.cc`（分段迭代器）
+- `../git/v8/src/objects/js-duration-format.cc`（`JSDurationFormat`）
+- `../git/v8/src/objects/js-list-format.cc`（`JSListFormat`）
+- `../git/v8/src/objects/js-relative-time-format.cc`（`JSRelativeTimeFormat`）
+- `../git/v8/src/objects/js-display-names.cc`（`JSDisplayNames`）
+- `../git/v8/src/builtins/builtins-intl.cc`（`toLocale*` 系列方法的 Intl 实现）
+- `../git/v8/src/builtins/builtins-temporal.cc`（Temporal 对象的 `toLocaleString`）
+- `../git/v8/src/init/bootstrapper.cc`（Intl 构造器与 `toLocale*` 方法的安装）
+- `../git/v8/src/init/icu_util.cc`（ICU 数据来源与版本校验）
+- `../git/v8/test/intl/`（Intl 行为测试用例库）
 - `../git/quickjs/intl/`
 
 ## 四、验收标准与执行命令

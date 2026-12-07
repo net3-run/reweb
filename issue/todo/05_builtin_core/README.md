@@ -12,7 +12,7 @@
 - [023_builtin_object_func_sym.md](023_builtin_object_func_sym.md) 实现 `Object`、`Function`、`Symbol`（含 `Object.groupBy` 与 `Symbol.dispose`/`asyncDispose`）（包：`rejs_builtin`；前置 `020`, `022`）
 - [024_builtin_array_timsort.md](024_builtin_array_timsort.md) 实现 `Array` 全套方法、`ElemKind` 快路径与 UTF-16 字典序稳定 TimSort（包：`rejs_builtin`；前置 `011`, `020`）
 - [025_builtin_string_simd.md](025_builtin_string_simd.md) 实现 `String` 全套方法（含 `toLocale*`/`trimLeft|Right`/`isWellFormed`）与 SIMD 快路径（包：`rejs_builtin`；前置 `009`, `020`）
-- [026_builtin_number_math_bool.md](026_builtin_number_math_bool.md) 实现 `Number`（2..36 进制）、`Math`（`xsum`/`f16round`/`fastrand`）、`Boolean`、`Error` 与 URI（包：`rejs_builtin`；前置 `004`, `021`）
+- [026_builtin_number_math_bool.md](026_builtin_number_math_bool.md) 实现 `Number`（2..36 进制）、`Math`（`xsum`/`f16round`/`fastrand`）、`Boolean`、`Error` 与 URI（包：`rejs_builtin`；前置 `004`, `020`, `021`）
 - [027_builtin_json_simd.md](027_builtin_json_simd.md) 实现直构流式 SIMD `JSON`（含 ES2025 `rawJSON`/`isRawJSON`/`context.source`）（包：`rejs_builtin`；前置 `010`, `024`, `025`）
 - [028_builtin_realm_init.md](028_builtin_realm_init.md) 实现 Realm 原型快速引导、`BuiltinHookTable` 与零-`dyn` `ConsoleSink`（包：`rejs_builtin`；前置 `023`..`027`）
 
