@@ -8,6 +8,8 @@ description = "Core primitives for rejs: NaN-box values, interned atoms, source 
 keywords = ["javascript", "engine", "interpreter", "nan-box"]
 
 [dependencies]
+ihash = "0.2.5"
+phf = { version = "0.14.0", features = ["macros"] }
 thiserror = "2.0.21"
 
 [lints]
