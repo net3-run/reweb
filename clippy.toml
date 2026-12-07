@@ -8,6 +8,7 @@ disallowed-types = [
   { path = "std::sync::Arc", reason = "single-threaded engine: use Rc or arena allocation" },
   { path = "alloc::sync::Arc", reason = "single-threaded engine: use Rc or arena allocation" },
   { path = "std::sync::Weak", reason = "single-threaded engine: use Rc or arena allocation" },
+  { path = "alloc::sync::Weak", reason = "single-threaded engine: use Rc or arena allocation" },
   { path = "std::sync::Mutex", reason = "single-threaded engine: use RefCell or arena state" },
   { path = "std::sync::RwLock", reason = "single-threaded engine: use RefCell or arena state" },
   { path = "std::sync::atomic::AtomicBool", reason = "single-threaded engine: use Cell instead" },

@@ -7,6 +7,11 @@ repository.workspace = true
 description = "ECMA-402 Intl API implementation for rejs"
 keywords = ["internationalization", "javascript", "icu4x", "locale"]
 
+[features]
+# Placeholder switches wired to ICU4X by card 057.
+intl-compiled-data = []
+intl-external-data = []
+
 [dependencies]
 thiserror = "2.0.21"
 

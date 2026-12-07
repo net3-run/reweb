@@ -4,6 +4,7 @@ cargo-features = ["panic-immediate-abort"]
 resolver = "3"
 members = [
   "crate/rejs_core",
+  "crate/rejs_macro",
   "crate/rejs_unicode",
   "crate/rejs_gc",
   "crate/rejs_object",
@@ -13,9 +14,11 @@ members = [
   "crate/rejs_vm",
   "crate/rejs_builtin",
   "crate/rejs_jit",
+  "crate/rejs_opt",
   "crate/rejs_wasm",
   "crate/rejs_temporal",
   "crate/rejs_intl",
+  "crate/rejs_snapshot",
   "crate/rejs_capi",
   "rejs",
   "bench/rejs_bench",
@@ -30,6 +33,7 @@ repository = ""
 [workspace.lints.rust]
 unsafe_op_in_unsafe_fn = "deny"
 unused_unsafe = "deny"
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rejs_tail_call)'] }
 
 [workspace.lints.clippy]
 disallowed_types = "deny"

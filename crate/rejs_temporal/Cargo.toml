@@ -7,6 +7,10 @@ repository.workspace = true
 description = "TC39 Temporal API implementation for rejs"
 keywords = ["temporal", "javascript", "date-time", "calendar"]
 
+[features]
+# Placeholder switch wired to temporal_rs by card 056.
+temporal-fs-tzdb = []
+
 [dependencies]
 thiserror = "2.0.21"
 

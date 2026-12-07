@@ -7,6 +7,11 @@ repository.workspace = true
 description = "WebAssembly runtime integration and JavaScript API for rejs"
 keywords = ["webassembly", "wasmtime", "javascript", "runtime"]
 
+[features]
+# Placeholder switches wired to wasmtime by card 051.
+wasm-winch = []
+wasm-jspi = []
+
 [dependencies]
 thiserror = "2.0.21"
 
