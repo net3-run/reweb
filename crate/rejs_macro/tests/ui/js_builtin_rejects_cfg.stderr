@@ -1,0 +1,5 @@
+error: cfg attributes are not supported on builtin hooks; gate the whole js_builtin module
+ --> tests/ui/js_builtin_rejects_cfg.rs:5:3
+  |
+5 |   #[cfg(feature = "extra")]
+  |   ^^^^^^^^^^^^^^^^^^^^^^^^^

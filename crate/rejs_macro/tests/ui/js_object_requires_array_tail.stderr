@@ -1,0 +1,5 @@
+error: the inline slot field must be an array such as [Value; N]
+ --> tests/ui/js_object_requires_array_tail.rs:7:9
+  |
+7 |   tail: u64,
+  |         ^^^
