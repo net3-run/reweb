@@ -9,7 +9,7 @@
 
 ## 任务清单
 
-- [../../done/13_macro_snapshot/065_macro_gc_object_builtin.md](../../done/13_macro_snapshot/065_macro_gc_object_builtin.md) 实现 `rejs_macro` 零-`dyn` GC/对象/内建过程宏与 `match_u32!`（包：`rejs_macro`；前置 `001r1`）
+- [../../reviewed/13_macro_snapshot/065_macro_gc_object_builtin.md](../../reviewed/13_macro_snapshot/065_macro_gc_object_builtin.md) 实现 `rejs_macro` 零-`dyn` GC/对象/内建过程宏与 `match_u32!`（包：`rejs_macro`；前置 `001r1`）（**已归档**）
 - [065r1_macro_test_cleanup.md](065r1_macro_test_cleanup.md) 清理 `rejs_macro` 测试中的废话断言并补齐编译期拒绝用例（审查拆卡；包：`rejs_macro`；前置 `065`）
 - [066_parse_preparse_lazy.md](066_parse_preparse_lazy.md) 实现 V8 风格 Pre-Parser 懒跳过与首次调用按需编译（包：`rejs_parse`, `rejs_bc`, `rejs_vm`；前置 `014`, `016`, `018`）
 - [067_vm_feedback_cacheir.md](067_vm_feedback_cacheir.md) 实现统一 `FeedbackVector`、线性 `CacheIR` 与 `TieringBudget`（包：`rejs_vm`；前置 `020`）
