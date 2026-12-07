@@ -1,0 +1,137 @@
+import { afterEach, beforeEach, expect, test } from 'bun:test'
+import { existsSync } from 'node:fs'
+import { lstat, mkdtemp, mkdir, rm } from 'node:fs/promises'
+import { join } from 'node:path'
+import read from '@1-/read'
+import write from '@3-/write'
+import { argParse, issueDevRun } from './issueDev.js'
+import { issuePromptBuild } from './issuePrompt.js'
+import { issueReview } from './issueReview.js'
+import { issueFind, issueList, issueMove } from './issueState.js'
+import { branchName, wtCommit, wtCreate, wtDir, wtMerge } from './issueWt.js'
+import cmdRun from './lib/cmdRun.js'
+
+const tmp_li = [],
+  gitExec = async (dir, arg_li) => {
+    const [code, out] = await cmdRun(['git', ...arg_li], dir)
+    if (code !== 0) throw new Error('git failed: ' + out)
+    return out
+  },
+  setupTempRepo = async () => {
+    const base = await mkdtemp('/tmp/reweb-tool-test-'),
+      repo = join(base, 'repo'),
+      wt_base = join(base, 'wt')
+    tmp_li.push(base)
+    await mkdir(join(repo, 'issue/todo/01_phase'), { recursive: true })
+    await mkdir(join(repo, 'issue/ing'), { recursive: true })
+    await mkdir(join(repo, 'issue/done'), { recursive: true })
+    await mkdir(join(repo, 'issue/reviewed'), { recursive: true })
+    await mkdir(join(repo, 'sh'), { recursive: true })
+    await mkdir(join(repo, 'skill'), { recursive: true })
+    write(join(repo, '.gitignore'), '/sh\n/skill/\ntarget/\n')
+    write(join(repo, 'AGENTS.md'), 'test agents\n')
+    write(join(repo, 'clippy.toml'), 'disallowed-types = []\n')
+    write(join(repo, 'skill/rust.md'), 'rust rules\n')
+    write(join(repo, 'skill/doc.md'), 'doc rules\n')
+    write(join(repo, 'skill/js.md'), 'js rules\n')
+    write(join(repo, 'issue/index.md'), '# index\n')
+    write(join(repo, 'issue/todo/01_phase/README.md'), '# phase\n')
+    write(
+      join(repo, 'issue/todo/01_phase/001_init_test.md'),
+      '# 001 Init Test\n\n目标包: `rejs_core`\n目标文件: `src/lib.rs`\n前置依赖: 无\n'
+    )
+    write(
+      join(repo, 'issue/todo/01_phase/002_next_test.md'),
+      '# 002 Next Test\n\n目标包: `rejs_core`\n目标文件: `src/val.rs`\n前置依赖: `001`\n'
+    )
+    await gitExec(repo, ['init', '-b', 'main'])
+    await gitExec(repo, ['config', 'user.email', 'test@reweb.local'])
+    await gitExec(repo, ['config', 'user.name', 'Reweb Test'])
+    await gitExec(repo, ['add', '-A'])
+    await gitExec(repo, ['commit', '-m', 'init'])
+    return { base, repo, wt_base }
+  }
+
+beforeEach(() => {})
+
+afterEach(async () => {
+  while (tmp_li.length > 0) {
+    const dir = tmp_li.pop()
+    await rm(dir, { recursive: true, force: true })
+  }
+})
+
+test('phase-aware issueList, issueFind, and issueMove preserve phase dir', async () => {
+  const { repo } = await setupTempRepo(),
+    todo_dir = join(repo, 'issue/todo'),
+    ing_dir = join(repo, 'issue/ing'),
+    li = await issueList(todo_dir)
+  expect(li).toEqual(['01_phase/001_init_test.md', '01_phase/002_next_test.md'])
+  const [slug, abs_path, rel_path] = await issueFind('001', todo_dir)
+  expect(slug).toBe('001_init_test')
+  expect(rel_path).toBe('01_phase/001_init_test.md')
+  const moved = await issueMove(abs_path, todo_dir, ing_dir)
+  expect(moved).toBe(join(ing_dir, '01_phase/001_init_test.md'))
+  expect(existsSync(moved)).toBe(true)
+})
+
+test('wtCreate symlinks sh/skill/target and wtMerge merges without committing symlinks', async () => {
+  const { repo, wt_base } = await setupTempRepo(),
+    slug = '001_init_test',
+    res = await wtCreate(slug, repo, wt_base)
+  expect(res.wt_dir).toBe(wtDir(slug, wt_base))
+  expect((await lstat(join(res.wt_dir, 'sh'))).isSymbolicLink()).toBe(true)
+  expect((await lstat(join(res.wt_dir, 'skill'))).isSymbolicLink()).toBe(true)
+  write(join(res.wt_dir, 'hello.txt'), 'world\n')
+  const committed = await wtCommit(slug, 'feat: add hello', repo, wt_base)
+  expect(committed).toBe(true)
+  const m_res = await wtMerge(
+    slug,
+    'feat: add hello',
+    'merge: 001',
+    repo,
+    wt_base
+  )
+  expect(m_res.ok).toBe(true)
+  expect(m_res.merged).toBe(true)
+  expect(await read(join(repo, 'hello.txt'))).toBe('world\n')
+  const ls_out = await gitExec(repo, ['ls-files'])
+  expect(ls_out.includes('sh')).toBe(false)
+  expect(ls_out.includes('skill')).toBe(false)
+})
+
+test('issueDev dry-run, prompt build, and issueReview archive flow', async () => {
+  const { repo, wt_base } = await setupTempRepo(),
+    todo_dir = join(repo, 'issue/todo'),
+    ing_dir = join(repo, 'issue/ing'),
+    done_dir = join(repo, 'issue/done'),
+    reviewed_dir = join(repo, 'issue/reviewed'),
+    cfg = argParse(['--dry-run', '001', '002']),
+    dry = await issueDevRun(cfg, todo_dir, done_dir, repo, wt_base, ing_dir)
+  expect(dry.ok).toBe(true)
+  expect(dry.dry_run).toBe(true)
+  expect(dry.wt_plan_li[0][2]).toBe(branchName('001_init_test'))
+  const prompt = await issuePromptBuild(
+    join(todo_dir, '01_phase/001_init_test.md'),
+    wtDir('001_init_test', wt_base)
+  )
+  expect(prompt.includes('001 Init Test')).toBe(true)
+  expect(prompt.includes('bypassPermissions')).toBe(false)
+
+  const moved_done = await issueMove(
+      join(todo_dir, '01_phase/001_init_test.md'),
+      todo_dir,
+      done_dir
+    ),
+    rev_li = await issueReview(
+      ['001'],
+      done_dir,
+      reviewed_dir,
+      repo,
+      wt_base,
+      true
+    )
+  expect(existsSync(moved_done)).toBe(false)
+  expect(rev_li.length).toBe(1)
+  expect(existsSync(join(reviewed_dir, '01_phase/001_init_test.md'))).toBe(true)
+})

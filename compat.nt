@@ -1,0 +1,140 @@
+browser_li:
+  - chrome
+  - firefox
+  - safari
+
+out: issue/compat_matrix.nt
+
+source:
+  caniuse: https://raw.githubusercontent.com/Fyrd/caniuse/main/data.json
+  mdn_bcd: https://unpkg.com/@mdn/browser-compat-data/data.json
+  web_features: https://unpkg.com/web-features/data.json
+
+caniuse_category_li:
+  - JS
+  - JS API
+
+caniuse_include_id_li:
+  - wasm
+  - wasm-bigint
+  - wasm-bulk-memory
+  - wasm-extended-const
+  - wasm-fixed-width-simd
+  - wasm-multi-memory
+  - wasm-multivalue
+  - wasm-mutable-globals
+  - wasm-nontrapping-float-to-int
+  - wasm-reference-types
+  - wasm-relaxed-simd
+  - wasm-sign-extension
+  - wasm-tail-calls
+  - wasm-threads
+  - es5
+  - es6
+  - es6-class
+  - es6-generators
+  - es6-module
+  - es6-module-dynamic-import
+  - es6-number
+  - es6-string-includes
+  - async-functions
+  - bigint
+  - internationalize
+  - intl-pluralrules
+  - json
+  - let
+  - const
+  - arrow-functions
+  - rest-parameters
+  - template-literals
+  - promises
+  - proxy
+  - sharedarraybuffer
+  - typedarrays
+
+caniuse_ignore_id_li:
+  - dom
+  - fetch
+  - webgl
+  - canvas
+  - webrtc
+  - audio
+  - video
+  - storage
+  - indexeddb
+  - serviceworkers
+  - websocket
+  - webgpu
+  - webusb
+  - geolocation
+  - clipboard
+  - notifications
+  - payment-request
+  - custom-elements
+  - shadowdom
+  - mutationobserver
+  - intersectionobserver
+  - resizeobserver
+  - history
+  - url
+  - streams
+  - textencoder
+  - crypto
+  - workers
+  - broadcastchannel
+
+feature_route:
+  wasm:
+    - webassembly
+    - wasm
+  temporal:
+    - javascript.builtins.Temporal
+    - javascript.builtins.Date.toTemporalInstant
+    - temporal
+  intl:
+    - javascript.builtins.Intl
+    - internationalize
+    - intl-
+  core:
+    - javascript.builtins
+    - javascript.classes
+    - javascript.functions
+    - javascript.grammar
+    - javascript.operators
+    - javascript.regular_expressions
+    - javascript.statements
+
+exclude_prefix_li:
+  - javascript.builtins.String.anchor
+  - javascript.builtins.String.blink
+  - javascript.builtins.String.bold
+  - javascript.builtins.String.fixed
+  - javascript.builtins.String.fontcolor
+  - javascript.builtins.String.fontsize
+  - javascript.builtins.String.italics
+  - javascript.builtins.String.link
+  - javascript.builtins.String.small
+  - javascript.builtins.String.strike
+  - javascript.builtins.String.sub
+  - javascript.builtins.String.sup
+  - javascript.builtins.Object.__defineGetter__
+  - javascript.builtins.Object.__defineSetter__
+  - javascript.builtins.Object.__lookupGetter__
+  - javascript.builtins.Object.__lookupSetter__
+  - javascript.builtins.escape
+  - javascript.builtins.unescape
+  - javascript.builtins.Date.getYear
+  - javascript.builtins.Date.setYear
+  - javascript.builtins.Date.toGMTString
+  - javascript.builtins.RegExp.compile
+  - javascript.builtins.RegExp.input
+  - javascript.builtins.RegExp.lastMatch
+  - javascript.builtins.RegExp.lastParen
+  - javascript.builtins.RegExp.leftContext
+  - javascript.builtins.RegExp.rightContext
+  - javascript.builtins.RegExp.n
+
+modern_floor:
+  chrome: 115
+  firefox: 115
+  safari: 17

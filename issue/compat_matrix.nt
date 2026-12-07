@@ -1,0 +1,4180 @@
+generated_at: 2026-12-07T03:24:50.463Z
+latest_browser:
+  chrome: 160
+  firefox: 161
+  safari: 27.3
+summary:
+  caniuse_full_count: 113
+  caniuse_partial_count: 3
+  bcd_total_supported: 1644
+  bcd_route_count:
+    core: 931
+    wasm: 321
+    temporal: 240
+    intl: 151
+    excluded: 1
+    unmapped: 0
+  bcd_modern_count: 432
+  baseline_js_wasm_count: 122
+caniuse_full_li:
+  -
+    id: abortcontroller
+    title: AbortController & AbortSignal
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: array-find
+    title: Array.prototype.find
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: array-find-index
+    title: Array.prototype.findIndex
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: array-flat
+    title: flat & flatMap array methods
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: array-includes
+    title: Array.prototype.includes
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: arrow-functions
+    title: Arrow functions
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: async-functions
+    title: Async functions
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: atob-btoa
+    title: Base64 encoding and decoding
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: auxclick
+    title: Auxclick
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: beacon
+    title: Beacon API
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: beforeafterprint
+    title: Printing Events
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: bigint
+    title: BigInt
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: blobbuilder
+    title: Blob constructing
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: channel-messaging
+    title: Channel messaging
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: console-basic
+    title: Basic console logging functions
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: console-time
+    title: console.time and console.timeEnd
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: const
+    title: const
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: constraint-validation
+    title: Constraint Validation API
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: cookie-store-api
+    title: Cookie Store API
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: cors
+    title: Cross-Origin Resource Sharing
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: createimagebitmap
+    title: createImageBitmap
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: css-supports-api
+    title: CSS.supports() API
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: customevent
+    title: CustomEvent
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: date-tolocaledatestring
+    title: Date.prototype.toLocaleDateString
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: deviceorientation
+    title: DeviceOrientation & DeviceMotion events
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: document-currentscript
+    title: document.currentScript
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: document-evaluate-xpath
+    title: document.evaluate & XPath
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: document-execcommand
+    title: Document.execCommand()
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: element-scroll-methods
+    title: Scroll methods on elements (scroll, scrollTo, scrollBy)
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: eme
+    title: Encrypted Media Extensions
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: es5
+    title: ECMAScript 5
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: es6
+    title: ECMAScript 2015 (ES6)
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: es6-class
+    title: ES6 classes
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: es6-generators
+    title: ES6 Generators
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: es6-module
+    title: JavaScript modules via script tag
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: es6-module-dynamic-import
+    title: JavaScript modules: dynamic import()
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: es6-number
+    title: ES6 Number
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: es6-string-includes
+    title: String.prototype.includes
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: eventsource
+    title: Server-sent events
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: fileapi
+    title: File API
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: filereader
+    title: FileReader API
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: filereadersync
+    title: FileReaderSync
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: font-loading
+    title: CSS Font Loading
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: fullscreen
+    title: Fullscreen API
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: gamepad
+    title: Gamepad API
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: getboundingclientrect
+    title: Element.getBoundingClientRect()
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: getcomputedstyle
+    title: getComputedStyle
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: hardwareconcurrency
+    title: navigator.hardwareConcurrency
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: hashchange
+    title: Hashchange event
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: high-resolution-time
+    title: High Resolution Time API
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: import-maps
+    title: Import maps
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: input-file-directory
+    title: Directory selection from file input
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: input-selection
+    title: Selection controls for input & textarea
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: insertadjacenthtml
+    title: Element.insertAdjacentHTML()
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: internationalization
+    title: Internationalization API
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: intl-pluralrules
+    title: Intl.PluralRules API
+    route: intl
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: js-regexp-lookbehind
+    title: Lookbehind in JS regular expressions
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: json
+    title: JSON parsing
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: let
+    title: let
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: localecompare
+    title: localeCompare()
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: matchesselector
+    title: matches() DOM method
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: matchmedia
+    title: matchMedia
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: maxlength
+    title: maxlength attribute for input and textarea elements
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: mediarecorder
+    title: MediaRecorder API
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: mediasource
+    title: Media Source Extensions
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: nav-timing
+    title: Navigation Timing API
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: object-entries
+    title: Object.entries
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: object-values
+    title: Object.values method
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: online-status
+    title: Online/offline status
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: pad-start-end
+    title: String.prototype.padStart(), String.prototype.padEnd()
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: page-transition-events
+    title: PageTransitionEvent
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: pagevisibility
+    title: Page Visibility
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: passkeys
+    title: Passkeys
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: permissions-api
+    title: Permissions API
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: picture-in-picture
+    title: Picture-in-Picture
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: pointer
+    title: Pointer events
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: pointerlock
+    title: Pointer Lock API
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: promise-finally
+    title: Promise.prototype.finally
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: promises
+    title: Promises
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: proxy
+    title: Proxy object
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: push-api
+    title: Push API
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: requestanimationframe
+    title: requestAnimationFrame
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: resource-timing
+    title: Resource Timing (basic support)
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: rest-parameters
+    title: Rest parameters
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: rtcpeerconnection
+    title: WebRTC Peer-to-peer connections
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: screen-orientation
+    title: Screen Orientation
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: scrollintoview
+    title: scrollIntoView
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: selection-api
+    title: Selection API
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: server-timing
+    title: Server Timing
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: sharedarraybuffer
+    title: Shared Array Buffer
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: speech-synthesis
+    title: Speech Synthesis API
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: stream
+    title: getUserMedia/Stream API
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: template-literals
+    title: ES6 Template Literals (Template Strings)
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: temporal
+    title: Temporal
+    route: temporal
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: trusted-types
+    title: Trusted Types for DOM manipulation
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: typedarrays
+    title: Typed Arrays
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: unhandledrejection
+    title: unhandledrejection/rejectionhandled events
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: use-strict
+    title: ECMAScript 5 Strict Mode
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: user-timing
+    title: User Timing API
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: view-transitions
+    title: View Transitions API (single-document)
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: wake-lock
+    title: Screen Wake Lock API
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: wasm
+    title: WebAssembly
+    route: wasm
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: wasm-bigint
+    title: WebAssembly BigInt to i64 conversion in JS API
+    route: wasm
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: wasm-bulk-memory
+    title: WebAssembly Bulk Memory Operations
+    route: wasm
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: wasm-mutable-globals
+    title: WebAssembly Import/Export of Mutable Globals
+    route: wasm
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: wasm-reference-types
+    title: WebAssembly Reference Types
+    route: wasm
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: wasm-threads
+    title: WebAssembly Threads and Atomics
+    route: wasm
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: web-animation
+    title: Web Animations API
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: webcodecs
+    title: WebCodecs API
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: webtransport
+    title: WebTransport
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: x-doc-messaging
+    title: Cross-document messaging
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: xhr2
+    title: XMLHttpRequest advanced features
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+  -
+    id: xml-serializer
+    title: DOM Parsing and Serialization
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:y
+      safari: 27.3:y
+caniuse_partial_li:
+  -
+    id: cross-document-view-transitions
+    title: View Transitions (cross-document)
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:a
+      safari: 27.3:y
+  -
+    id: feature-policy
+    title: Feature Policy
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:a
+      safari: 27.3:a
+  -
+    id: mediacapture-fromelement
+    title: Media Capture from DOM Elements API
+    route: unmapped
+    support:
+      chrome: 160:y
+      firefox: 161:a
+      safari: 27.3:a
+recent_baseline_li:
+  -
+    id: array-by-copy
+    name: Array by copy
+    baseline: high
+    baseline_date: 2023-07-04
+    route: core
+  -
+    id: array-fromasync
+    name: Array.fromAsync()
+    baseline: high
+    baseline_date: 2024-01-25
+    route: core
+  -
+    id: array-group
+    name: Array grouping
+    baseline: high
+    baseline_date: 2024-03-05
+    route: core
+  -
+    id: atomics-pause
+    name: Atomics.pause()
+    baseline: low
+    baseline_date: 2025-04-01
+    route: core
+  -
+    id: atomics-wait-async
+    name: Atomics.waitAsync()
+    baseline: low
+    baseline_date: 2025-11-11
+    route: core
+  -
+    id: float16array
+    name: Float16Array
+    baseline: low
+    baseline_date: 2025-04-04
+    route: core
+  -
+    id: getorinsert
+    name: Map getOrInsert()
+    baseline: low
+    baseline_date: 2026-02-14
+    route: core
+  -
+    id: intl-duration-format
+    name: Intl.DurationFormat
+    baseline: low
+    baseline_date: 2025-03-04
+    route: intl
+  -
+    id: intl-locale-info
+    name: Intl.Locale info
+    baseline: low
+    baseline_date: 2026-07-21
+    route: intl
+  -
+    id: intl-segmenter
+    name: Intl.Segmenter
+    baseline: high
+    baseline_date: 2024-04-16
+    route: intl
+  -
+    id: iterator-concat
+    name: Iterator.concat()
+    baseline: low
+    baseline_date: 2026-03-24
+    route: core
+  -
+    id: iterator-methods
+    name: Iterator methods
+    baseline: low
+    baseline_date: 2025-03-31
+    route: core
+  -
+    id: js-modules-service-workers
+    name: JavaScript modules in service workers
+    baseline: low
+    baseline_date: 2026-01-13
+    route: core
+  -
+    id: js-modules-workers
+    name: JavaScript modules in workers
+    baseline: high
+    baseline_date: 2023-06-06
+    route: core
+  -
+    id: json-modules
+    name: JSON import attributes
+    baseline: low
+    baseline_date: 2025-04-29
+    route: core
+  -
+    id: json-raw
+    name: JSON source text access
+    baseline: low
+    baseline_date: 2025-03-31
+    route: core
+  -
+    id: math-sum-precise
+    name: Math.sumPrecise()
+    baseline: low
+    baseline_date: 2026-04-10
+    route: core
+  -
+    id: promise-try
+    name: Promise.try()
+    baseline: low
+    baseline_date: 2025-01-07
+    route: core
+  -
+    id: promise-withresolvers
+    name: Promise.withResolvers()
+    baseline: high
+    baseline_date: 2024-03-05
+    route: core
+  -
+    id: regexp-escape
+    name: RegExp.escape()
+    baseline: low
+    baseline_date: 2025-05-01
+    route: core
+  -
+    id: resizable-buffers
+    name: Resizable buffers
+    baseline: low
+    baseline_date: 2024-07-09
+    route: core
+  -
+    id: set-methods
+    name: Set methods
+    baseline: low
+    baseline_date: 2024-06-11
+    route: core
+  -
+    id: string-wellformed
+    name: String isWellFormed() and toWellFormed()
+    baseline: high
+    baseline_date: 2023-10-24
+    route: core
+  -
+    id: top-level-await
+    name: Top-level await
+    baseline: low
+    baseline_date: 2026-09-14
+    route: core
+  -
+    id: transferable-arraybuffer
+    name: Transferable ArrayBuffer
+    baseline: high
+    baseline_date: 2024-03-05
+    route: core
+  -
+    id: uint8array-base64-hex
+    name: Uint8Array base64 and hex conversion
+    baseline: low
+    baseline_date: 2025-09-05
+    route: core
+  -
+    id: wasm-branch-hinting
+    name: Branch hinting (WebAssembly)
+    baseline: low
+    baseline_date: 2026-02-24
+    route: wasm
+  -
+    id: wasm-exnref-exceptions
+    name: Exception references with exnref (WebAssembly)
+    baseline: low
+    baseline_date: 2025-05-29
+    route: wasm
+  -
+    id: wasm-extended-constant-expressions
+    name: Extended constant expressions (WebAssembly)
+    baseline: high
+    baseline_date: 2024-03-05
+    route: wasm
+  -
+    id: wasm-garbage-collection
+    name: Garbage collection (WebAssembly)
+    baseline: low
+    baseline_date: 2024-12-11
+    route: wasm
+  -
+    id: wasm-jspi
+    name: JavaScript promise integration (WebAssembly)
+    baseline: low
+    baseline_date: 2026-09-14
+    route: wasm
+  -
+    id: wasm-simd
+    name: Fixed-width SIMD (WebAssembly)
+    baseline: high
+    baseline_date: 2023-03-27
+    route: wasm
+  -
+    id: wasm-tail-call-optimization
+    name: Tail call optimization (WebAssembly)
+    baseline: low
+    baseline_date: 2024-12-11
+    route: wasm
+  -
+    id: wasm-typed-fun-refs
+    name: Typed function references (WebAssembly)
+    baseline: low
+    baseline_date: 2024-09-16
+    route: wasm
+modern_bcd_li:
+  -
+    path: javascript.builtins.AggregateError.serializable_object
+    route: core
+    ver:
+      chrome: 98
+      firefox: 103
+      safari: 17
+  -
+    path: javascript.builtins.Array.fromAsync
+    route: core
+    ver:
+      chrome: 121
+      firefox: 115
+      safari: 16.4
+  -
+    path: javascript.builtins.Array.toReversed
+    route: core
+    ver:
+      chrome: 110
+      firefox: 115
+      safari: 16
+  -
+    path: javascript.builtins.Array.toSorted
+    route: core
+    ver:
+      chrome: 110
+      firefox: 115
+      safari: 16
+  -
+    path: javascript.builtins.Array.toSpliced
+    route: core
+    ver:
+      chrome: 110
+      firefox: 115
+      safari: 16
+  -
+    path: javascript.builtins.Array.with
+    route: core
+    ver:
+      chrome: 110
+      firefox: 115
+      safari: 16
+  -
+    path: javascript.builtins.ArrayBuffer.ArrayBuffer.maxByteLength_option
+    route: core
+    ver:
+      chrome: 111
+      firefox: 128
+      safari: 16.4
+  -
+    path: javascript.builtins.ArrayBuffer.detached
+    route: core
+    ver:
+      chrome: 114
+      firefox: 122
+      safari: 17.4
+  -
+    path: javascript.builtins.ArrayBuffer.maxByteLength
+    route: core
+    ver:
+      chrome: 111
+      firefox: 128
+      safari: 16.4
+  -
+    path: javascript.builtins.ArrayBuffer.resizable
+    route: core
+    ver:
+      chrome: 111
+      firefox: 128
+      safari: 16.4
+  -
+    path: javascript.builtins.ArrayBuffer.resize
+    route: core
+    ver:
+      chrome: 111
+      firefox: 128
+      safari: 16.4
+  -
+    path: javascript.builtins.ArrayBuffer.transfer
+    route: core
+    ver:
+      chrome: 114
+      firefox: 122
+      safari: 17.4
+  -
+    path: javascript.builtins.ArrayBuffer.transferToFixedLength
+    route: core
+    ver:
+      chrome: 114
+      firefox: 122
+      safari: 17.4
+  -
+    path: javascript.builtins.AsyncDisposableStack
+    route: core
+    ver:
+      chrome: 134
+      firefox: 141
+      safari: 27.3
+  -
+    path: javascript.builtins.AsyncDisposableStack.@@asyncDispose
+    route: core
+    ver:
+      chrome: 134
+      firefox: 141
+      safari: 27.3
+  -
+    path: javascript.builtins.AsyncDisposableStack.AsyncDisposableStack
+    route: core
+    ver:
+      chrome: 134
+      firefox: 141
+      safari: 27.3
+  -
+    path: javascript.builtins.AsyncDisposableStack.adopt
+    route: core
+    ver:
+      chrome: 134
+      firefox: 141
+      safari: 27.3
+  -
+    path: javascript.builtins.AsyncDisposableStack.defer
+    route: core
+    ver:
+      chrome: 134
+      firefox: 141
+      safari: 27.3
+  -
+    path: javascript.builtins.AsyncDisposableStack.disposeAsync
+    route: core
+    ver:
+      chrome: 134
+      firefox: 141
+      safari: 27.3
+  -
+    path: javascript.builtins.AsyncDisposableStack.disposed
+    route: core
+    ver:
+      chrome: 134
+      firefox: 141
+      safari: 27.3
+  -
+    path: javascript.builtins.AsyncDisposableStack.move
+    route: core
+    ver:
+      chrome: 134
+      firefox: 141
+      safari: 27.3
+  -
+    path: javascript.builtins.AsyncDisposableStack.use
+    route: core
+    ver:
+      chrome: 134
+      firefox: 141
+      safari: 27.3
+  -
+    path: javascript.builtins.AsyncIterator.@@asyncDispose
+    route: core
+    ver:
+      chrome: 134
+      firefox: 141
+      safari: 27.3
+  -
+    path: javascript.builtins.Atomics.pause
+    route: core
+    ver:
+      chrome: 133
+      firefox: 137
+      safari: 18.4
+  -
+    path: javascript.builtins.Atomics.waitAsync
+    route: core
+    ver:
+      chrome: 90
+      firefox: 145
+      safari: 16.4
+  -
+    path: javascript.builtins.DataView.getFloat16
+    route: core
+    ver:
+      chrome: 135
+      firefox: 129
+      safari: 18.2
+  -
+    path: javascript.builtins.DataView.setFloat16
+    route: core
+    ver:
+      chrome: 135
+      firefox: 129
+      safari: 18.2
+  -
+    path: javascript.builtins.Date.toTemporalInstant
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.DisposableStack
+    route: core
+    ver:
+      chrome: 134
+      firefox: 141
+      safari: 27.3
+  -
+    path: javascript.builtins.DisposableStack.@@dispose
+    route: core
+    ver:
+      chrome: 134
+      firefox: 141
+      safari: 27.3
+  -
+    path: javascript.builtins.DisposableStack.DisposableStack
+    route: core
+    ver:
+      chrome: 134
+      firefox: 141
+      safari: 27.3
+  -
+    path: javascript.builtins.DisposableStack.adopt
+    route: core
+    ver:
+      chrome: 134
+      firefox: 141
+      safari: 27.3
+  -
+    path: javascript.builtins.DisposableStack.defer
+    route: core
+    ver:
+      chrome: 134
+      firefox: 141
+      safari: 27.3
+  -
+    path: javascript.builtins.DisposableStack.dispose
+    route: core
+    ver:
+      chrome: 134
+      firefox: 141
+      safari: 27.3
+  -
+    path: javascript.builtins.DisposableStack.disposed
+    route: core
+    ver:
+      chrome: 134
+      firefox: 141
+      safari: 27.3
+  -
+    path: javascript.builtins.DisposableStack.move
+    route: core
+    ver:
+      chrome: 134
+      firefox: 141
+      safari: 27.3
+  -
+    path: javascript.builtins.DisposableStack.use
+    route: core
+    ver:
+      chrome: 134
+      firefox: 141
+      safari: 27.3
+  -
+    path: javascript.builtins.Error.captureStackTrace
+    route: core
+    ver:
+      chrome: 3
+      firefox: 138
+      safari: 17.2
+  -
+    path: javascript.builtins.Error.isError
+    route: core
+    ver:
+      chrome: 134
+      firefox: 138
+      safari: preview
+  -
+    path: javascript.builtins.FinalizationRegistry.register.symbol_as_target
+    route: core
+    ver:
+      chrome: 109
+      firefox: 146
+      safari: 16.4
+  -
+    path: javascript.builtins.FinalizationRegistry.unregister.symbol_as_target
+    route: core
+    ver:
+      chrome: 109
+      firefox: 146
+      safari: 16.4
+  -
+    path: javascript.builtins.Float16Array
+    route: core
+    ver:
+      chrome: 135
+      firefox: 129
+      safari: 18.2
+  -
+    path: javascript.builtins.Float16Array.Float16Array
+    route: core
+    ver:
+      chrome: 135
+      firefox: 129
+      safari: 18.2
+  -
+    path: javascript.builtins.Function.toString.toString_revision
+    route: core
+    ver:
+      chrome: 66
+      firefox: 54
+      safari: 17
+  -
+    path: javascript.builtins.Intl.DateTimeFormat.DateTimeFormat.options_parameter.options_timeZone_parameter.utc_offset
+    route: intl
+    ver:
+      chrome: 120
+      firefox: 121
+      safari: 17.4
+  -
+    path: javascript.builtins.Intl.DurationFormat
+    route: intl
+    ver:
+      chrome: 129
+      firefox: 136
+      safari: 16.4
+  -
+    path: javascript.builtins.Intl.DurationFormat.DurationFormat
+    route: intl
+    ver:
+      chrome: 129
+      firefox: 136
+      safari: 16.4
+  -
+    path: javascript.builtins.Intl.DurationFormat.format
+    route: intl
+    ver:
+      chrome: 129
+      firefox: 136
+      safari: 16.4
+  -
+    path: javascript.builtins.Intl.DurationFormat.formatToParts
+    route: intl
+    ver:
+      chrome: 129
+      firefox: 136
+      safari: 16.4
+  -
+    path: javascript.builtins.Intl.DurationFormat.resolvedOptions
+    route: intl
+    ver:
+      chrome: 129
+      firefox: 136
+      safari: 16.4
+  -
+    path: javascript.builtins.Intl.DurationFormat.supportedLocalesOf
+    route: intl
+    ver:
+      chrome: 129
+      firefox: 136
+      safari: 16.4
+  -
+    path: javascript.builtins.Intl.Locale.firstDayOfWeek
+    route: intl
+    ver:
+      chrome: 128
+      firefox: 153
+      safari: 18.2
+  -
+    path: javascript.builtins.Intl.Locale.getCalendars
+    route: intl
+    ver:
+      chrome: 130
+      firefox: 153
+      safari: 17
+  -
+    path: javascript.builtins.Intl.Locale.getCollations
+    route: intl
+    ver:
+      chrome: 130
+      firefox: 153
+      safari: 17
+  -
+    path: javascript.builtins.Intl.Locale.getHourCycles
+    route: intl
+    ver:
+      chrome: 130
+      firefox: 153
+      safari: 17
+  -
+    path: javascript.builtins.Intl.Locale.getNumberingSystems
+    route: intl
+    ver:
+      chrome: 130
+      firefox: 153
+      safari: 17
+  -
+    path: javascript.builtins.Intl.Locale.getTextInfo
+    route: intl
+    ver:
+      chrome: 130
+      firefox: 153
+      safari: 17
+  -
+    path: javascript.builtins.Intl.Locale.getTimeZones
+    route: intl
+    ver:
+      chrome: 130
+      firefox: 153
+      safari: 17
+  -
+    path: javascript.builtins.Intl.Locale.getWeekInfo
+    route: intl
+    ver:
+      chrome: 130
+      firefox: 153
+      safari: 17
+  -
+    path: javascript.builtins.Intl.Locale.variants
+    route: intl
+    ver:
+      chrome: 149
+      firefox: 141
+      safari: 26
+  -
+    path: javascript.builtins.Intl.NumberFormat.NumberFormat.options_parameter.options_roundingIncrement_parameter
+    route: intl
+    ver:
+      chrome: 106
+      firefox: 116
+      safari: 15.4
+  -
+    path: javascript.builtins.Intl.NumberFormat.NumberFormat.options_parameter.options_roundingMode_parameter
+    route: intl
+    ver:
+      chrome: 106
+      firefox: 116
+      safari: 15.4
+  -
+    path: javascript.builtins.Intl.NumberFormat.NumberFormat.options_parameter.options_roundingPriority_parameter
+    route: intl
+    ver:
+      chrome: 106
+      firefox: 116
+      safari: 15.4
+  -
+    path: javascript.builtins.Intl.NumberFormat.NumberFormat.options_parameter.options_signDisplay_parameter.negative
+    route: intl
+    ver:
+      chrome: 106
+      firefox: 116
+      safari: 15.4
+  -
+    path: javascript.builtins.Intl.NumberFormat.NumberFormat.options_parameter.options_trailingZeroDisplay_parameter
+    route: intl
+    ver:
+      chrome: 106
+      firefox: 116
+      safari: 15.4
+  -
+    path: javascript.builtins.Intl.NumberFormat.NumberFormat.options_parameter.options_useGrouping_parameter.string_values
+    route: intl
+    ver:
+      chrome: 106
+      firefox: 116
+      safari: 16.4
+  -
+    path: javascript.builtins.Intl.NumberFormat.format.number_parameter-string_decimal
+    route: intl
+    ver:
+      chrome: 106
+      firefox: 116
+      safari: 15.4
+  -
+    path: javascript.builtins.Intl.NumberFormat.formatRange
+    route: intl
+    ver:
+      chrome: 106
+      firefox: 116
+      safari: 15.4
+  -
+    path: javascript.builtins.Intl.NumberFormat.formatRangeToParts
+    route: intl
+    ver:
+      chrome: 106
+      firefox: 116
+      safari: 15.4
+  -
+    path: javascript.builtins.Intl.PluralRules.PluralRules.options_parameter
+    route: intl
+    ver:
+      chrome: 106
+      firefox: 116
+      safari: 15.4
+  -
+    path: javascript.builtins.Intl.PluralRules.PluralRules.options_parameter.options_compactDisplay_parameter
+    route: intl
+    ver:
+      chrome: 143
+      firefox: 149
+      safari: 27
+  -
+    path: javascript.builtins.Intl.PluralRules.PluralRules.options_parameter.options_notation_parameter
+    route: intl
+    ver:
+      chrome: 143
+      firefox: 149
+      safari: 26
+  -
+    path: javascript.builtins.Intl.PluralRules.PluralRules.options_parameter.options_roundingMode_parameter
+    route: intl
+    ver:
+      chrome: 117
+      firefox: 116
+      safari: 17.2
+  -
+    path: javascript.builtins.Intl.PluralRules.PluralRules.options_parameter.options_roundingPriority_parameter
+    route: intl
+    ver:
+      chrome: 106
+      firefox: 116
+      safari: 15.4
+  -
+    path: javascript.builtins.Intl.PluralRules.PluralRules.options_parameter.options_trailingZeroDisplay_parameter
+    route: intl
+    ver:
+      chrome: 106
+      firefox: 116
+      safari: 15.4
+  -
+    path: javascript.builtins.Intl.PluralRules.selectRange
+    route: intl
+    ver:
+      chrome: 106
+      firefox: 116
+      safari: 15.4
+  -
+    path: javascript.builtins.Intl.Segmenter
+    route: intl
+    ver:
+      chrome: 87
+      firefox: 125
+      safari: 14.1
+  -
+    path: javascript.builtins.Intl.Segmenter.Segmenter
+    route: intl
+    ver:
+      chrome: 87
+      firefox: 125
+      safari: 14.1
+  -
+    path: javascript.builtins.Intl.Segmenter.resolvedOptions
+    route: intl
+    ver:
+      chrome: 87
+      firefox: 125
+      safari: 14.1
+  -
+    path: javascript.builtins.Intl.Segmenter.segment
+    route: intl
+    ver:
+      chrome: 87
+      firefox: 125
+      safari: 14.1
+  -
+    path: javascript.builtins.Intl.Segmenter.supportedLocalesOf
+    route: intl
+    ver:
+      chrome: 87
+      firefox: 125
+      safari: 14.1
+  -
+    path: javascript.builtins.Intl.Segments
+    route: intl
+    ver:
+      chrome: 87
+      firefox: 125
+      safari: 14.1
+  -
+    path: javascript.builtins.Intl.Segments.@@iterator
+    route: intl
+    ver:
+      chrome: 87
+      firefox: 125
+      safari: 14.1
+  -
+    path: javascript.builtins.Intl.Segments.containing
+    route: intl
+    ver:
+      chrome: 87
+      firefox: 125
+      safari: 14.1
+  -
+    path: javascript.builtins.Iterator.@@dispose
+    route: core
+    ver:
+      chrome: 134
+      firefox: 141
+      safari: 27.3
+  -
+    path: javascript.builtins.Iterator.Iterator
+    route: core
+    ver:
+      chrome: 122
+      firefox: 131
+      safari: 18.4
+  -
+    path: javascript.builtins.Iterator.concat
+    route: core
+    ver:
+      chrome: 146
+      firefox: 147
+      safari: 26.4
+  -
+    path: javascript.builtins.Iterator.drop
+    route: core
+    ver:
+      chrome: 122
+      firefox: 131
+      safari: 18.4
+  -
+    path: javascript.builtins.Iterator.every
+    route: core
+    ver:
+      chrome: 122
+      firefox: 131
+      safari: 18.4
+  -
+    path: javascript.builtins.Iterator.filter
+    route: core
+    ver:
+      chrome: 122
+      firefox: 131
+      safari: 18.4
+  -
+    path: javascript.builtins.Iterator.find
+    route: core
+    ver:
+      chrome: 122
+      firefox: 131
+      safari: 18.4
+  -
+    path: javascript.builtins.Iterator.flatMap
+    route: core
+    ver:
+      chrome: 122
+      firefox: 131
+      safari: 18.4
+  -
+    path: javascript.builtins.Iterator.forEach
+    route: core
+    ver:
+      chrome: 122
+      firefox: 131
+      safari: 18.4
+  -
+    path: javascript.builtins.Iterator.from
+    route: core
+    ver:
+      chrome: 122
+      firefox: 131
+      safari: 18.4
+  -
+    path: javascript.builtins.Iterator.includes
+    route: core
+    ver:
+      chrome: 154
+      firefox: 154
+      safari: 27.3
+  -
+    path: javascript.builtins.Iterator.join
+    route: core
+    ver:
+      chrome: 153
+      firefox: 154
+      safari: 27.3
+  -
+    path: javascript.builtins.Iterator.map
+    route: core
+    ver:
+      chrome: 122
+      firefox: 131
+      safari: 18.4
+  -
+    path: javascript.builtins.Iterator.reduce
+    route: core
+    ver:
+      chrome: 122
+      firefox: 131
+      safari: 18.4
+  -
+    path: javascript.builtins.Iterator.some
+    route: core
+    ver:
+      chrome: 122
+      firefox: 131
+      safari: 18.4
+  -
+    path: javascript.builtins.Iterator.take
+    route: core
+    ver:
+      chrome: 122
+      firefox: 131
+      safari: 18.4
+  -
+    path: javascript.builtins.Iterator.toArray
+    route: core
+    ver:
+      chrome: 122
+      firefox: 131
+      safari: 18.4
+  -
+    path: javascript.builtins.Iterator.zip
+    route: core
+    ver:
+      chrome: 153
+      firefox: 148
+      safari: 27.3
+  -
+    path: javascript.builtins.Iterator.zipKeyed
+    route: core
+    ver:
+      chrome: 153
+      firefox: 148
+      safari: 27.3
+  -
+    path: javascript.builtins.JSON.isRawJSON
+    route: core
+    ver:
+      chrome: 114
+      firefox: 135
+      safari: 18.4
+  -
+    path: javascript.builtins.JSON.parse.reviver_parameter_context_argument
+    route: core
+    ver:
+      chrome: 114
+      firefox: 135
+      safari: 18.4
+  -
+    path: javascript.builtins.JSON.rawJSON
+    route: core
+    ver:
+      chrome: 114
+      firefox: 135
+      safari: 18.4
+  -
+    path: javascript.builtins.Map.getOrInsert
+    route: core
+    ver:
+      chrome: 145
+      firefox: 144
+      safari: 26.2
+  -
+    path: javascript.builtins.Map.getOrInsertComputed
+    route: core
+    ver:
+      chrome: 145
+      firefox: 144
+      safari: 26.2
+  -
+    path: javascript.builtins.Map.groupBy
+    route: core
+    ver:
+      chrome: 117
+      firefox: 119
+      safari: 17.4
+  -
+    path: javascript.builtins.Math.f16round
+    route: core
+    ver:
+      chrome: 135
+      firefox: 129
+      safari: 18.2
+  -
+    path: javascript.builtins.Math.sumPrecise
+    route: core
+    ver:
+      chrome: 147
+      firefox: 137
+      safari: 26.2
+  -
+    path: javascript.builtins.Object.groupBy
+    route: core
+    ver:
+      chrome: 117
+      firefox: 119
+      safari: 17.4
+  -
+    path: javascript.builtins.Promise.try
+    route: core
+    ver:
+      chrome: 128
+      firefox: 134
+      safari: 18.2
+  -
+    path: javascript.builtins.Promise.withResolvers
+    route: core
+    ver:
+      chrome: 119
+      firefox: 121
+      safari: 17.4
+  -
+    path: javascript.builtins.RegExp.escape
+    route: core
+    ver:
+      chrome: 136
+      firefox: 134
+      safari: 18.2
+  -
+    path: javascript.builtins.RegExp.unicodeSets
+    route: core
+    ver:
+      chrome: 112
+      firefox: 116
+      safari: 17
+  -
+    path: javascript.builtins.Set.difference
+    route: core
+    ver:
+      chrome: 122
+      firefox: 127
+      safari: 17
+  -
+    path: javascript.builtins.Set.intersection
+    route: core
+    ver:
+      chrome: 122
+      firefox: 127
+      safari: 17
+  -
+    path: javascript.builtins.Set.isDisjointFrom
+    route: core
+    ver:
+      chrome: 122
+      firefox: 127
+      safari: 17
+  -
+    path: javascript.builtins.Set.isSubsetOf
+    route: core
+    ver:
+      chrome: 122
+      firefox: 127
+      safari: 17
+  -
+    path: javascript.builtins.Set.isSupersetOf
+    route: core
+    ver:
+      chrome: 122
+      firefox: 127
+      safari: 17
+  -
+    path: javascript.builtins.Set.symmetricDifference
+    route: core
+    ver:
+      chrome: 122
+      firefox: 127
+      safari: 17
+  -
+    path: javascript.builtins.Set.union
+    route: core
+    ver:
+      chrome: 122
+      firefox: 127
+      safari: 17
+  -
+    path: javascript.builtins.SharedArrayBuffer.SharedArrayBuffer.maxByteLength_option
+    route: core
+    ver:
+      chrome: 111
+      firefox: 128
+      safari: 16.4
+  -
+    path: javascript.builtins.SharedArrayBuffer.grow
+    route: core
+    ver:
+      chrome: 111
+      firefox: 128
+      safari: 16.4
+  -
+    path: javascript.builtins.SharedArrayBuffer.growable
+    route: core
+    ver:
+      chrome: 111
+      firefox: 128
+      safari: 16.4
+  -
+    path: javascript.builtins.SharedArrayBuffer.maxByteLength
+    route: core
+    ver:
+      chrome: 111
+      firefox: 128
+      safari: 16.4
+  -
+    path: javascript.builtins.String.isWellFormed
+    route: core
+    ver:
+      chrome: 111
+      firefox: 119
+      safari: 16.4
+  -
+    path: javascript.builtins.String.toWellFormed
+    route: core
+    ver:
+      chrome: 111
+      firefox: 119
+      safari: 16.4
+  -
+    path: javascript.builtins.SuppressedError
+    route: core
+    ver:
+      chrome: 134
+      firefox: 141
+      safari: 27.3
+  -
+    path: javascript.builtins.SuppressedError.SuppressedError
+    route: core
+    ver:
+      chrome: 134
+      firefox: 141
+      safari: 27.3
+  -
+    path: javascript.builtins.SuppressedError.error
+    route: core
+    ver:
+      chrome: 134
+      firefox: 141
+      safari: 27.3
+  -
+    path: javascript.builtins.SuppressedError.suppressed
+    route: core
+    ver:
+      chrome: 134
+      firefox: 141
+      safari: 27.3
+  -
+    path: javascript.builtins.Symbol.asyncDispose
+    route: core
+    ver:
+      chrome: 127
+      firefox: 141
+      safari: 27.3
+  -
+    path: javascript.builtins.Symbol.dispose
+    route: core
+    ver:
+      chrome: 125
+      firefox: 141
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Duration
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Duration.Duration
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Duration.abs
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Duration.add
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Duration.blank
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Duration.compare
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Duration.days
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Duration.from
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Duration.hours
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Duration.microseconds
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Duration.milliseconds
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Duration.minutes
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Duration.months
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Duration.nanoseconds
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Duration.negated
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Duration.round
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Duration.seconds
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Duration.sign
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Duration.subtract
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Duration.toJSON
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Duration.toLocaleString
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Duration.toString
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Duration.total
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Duration.valueOf
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Duration.weeks
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Duration.with
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Duration.years
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Instant
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Instant.Instant
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Instant.add
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Instant.compare
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Instant.epochMilliseconds
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Instant.epochNanoseconds
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Instant.equals
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Instant.from
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Instant.fromEpochMilliseconds
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Instant.fromEpochNanoseconds
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Instant.round
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Instant.since
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Instant.subtract
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Instant.toJSON
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Instant.toLocaleString
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Instant.toString
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Instant.toZonedDateTimeISO
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Instant.until
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Instant.valueOf
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Now
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Now.instant
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Now.plainDateISO
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Now.plainDateTimeISO
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Now.plainTimeISO
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Now.timeZoneId
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.Now.zonedDateTimeISO
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDate
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDate.PlainDate
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDate.add
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDate.calendarId
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDate.compare
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDate.day
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDate.dayOfWeek
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDate.dayOfYear
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDate.daysInMonth
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDate.daysInWeek
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDate.daysInYear
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDate.equals
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDate.era
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDate.eraYear
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDate.from
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDate.inLeapYear
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDate.month
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDate.monthCode
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDate.monthsInYear
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDate.since
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDate.subtract
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDate.toJSON
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDate.toLocaleString
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDate.toPlainDateTime
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDate.toPlainMonthDay
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDate.toPlainYearMonth
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDate.toString
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDate.toZonedDateTime
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDate.until
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDate.valueOf
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDate.weekOfYear
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDate.with
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDate.year
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDate.yearOfWeek
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.PlainDateTime
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.add
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.calendarId
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.compare
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.day
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.dayOfWeek
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.dayOfYear
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.daysInMonth
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.daysInWeek
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.daysInYear
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.equals
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.era
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.eraYear
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.from
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.hour
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.inLeapYear
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.microsecond
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.millisecond
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.minute
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.month
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.monthCode
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.monthsInYear
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.nanosecond
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.round
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.second
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.since
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.subtract
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.toJSON
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.toLocaleString
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.toPlainDate
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.toPlainTime
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.toString
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.toZonedDateTime
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.until
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.valueOf
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.weekOfYear
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.with
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.withPlainTime
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.year
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainDateTime.yearOfWeek
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainMonthDay
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainMonthDay.PlainMonthDay
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainMonthDay.calendarId
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainMonthDay.day
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainMonthDay.equals
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainMonthDay.from
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainMonthDay.monthCode
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainMonthDay.toJSON
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainMonthDay.toLocaleString
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainMonthDay.toPlainDate
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainMonthDay.toString
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainMonthDay.valueOf
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainMonthDay.with
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainTime
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainTime.PlainTime
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainTime.add
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainTime.compare
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainTime.equals
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainTime.from
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainTime.hour
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainTime.microsecond
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainTime.millisecond
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainTime.minute
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainTime.nanosecond
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainTime.round
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainTime.second
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainTime.since
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainTime.subtract
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainTime.toJSON
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainTime.toLocaleString
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainTime.toString
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainTime.until
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainTime.valueOf
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainTime.with
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainYearMonth
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainYearMonth.PlainYearMonth
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainYearMonth.add
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainYearMonth.calendarId
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainYearMonth.compare
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainYearMonth.daysInMonth
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainYearMonth.daysInYear
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainYearMonth.equals
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainYearMonth.era
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainYearMonth.eraYear
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainYearMonth.from
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainYearMonth.inLeapYear
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainYearMonth.month
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainYearMonth.monthCode
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainYearMonth.monthsInYear
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainYearMonth.since
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainYearMonth.subtract
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainYearMonth.toJSON
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainYearMonth.toLocaleString
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainYearMonth.toPlainDate
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainYearMonth.toString
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainYearMonth.until
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainYearMonth.valueOf
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainYearMonth.with
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.PlainYearMonth.year
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.ZonedDateTime
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.add
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.calendarId
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.compare
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.day
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.dayOfWeek
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.dayOfYear
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.daysInMonth
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.daysInWeek
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.daysInYear
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.epochMilliseconds
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.epochNanoseconds
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.equals
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.era
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.eraYear
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.from
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.getTimeZoneTransition
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.hour
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.hoursInDay
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.inLeapYear
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.microsecond
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.millisecond
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.minute
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.month
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.monthCode
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.monthsInYear
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.nanosecond
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.offset
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.offsetNanoseconds
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.round
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.second
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.since
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.startOfDay
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.subtract
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.timeZoneId
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.toInstant
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.toJSON
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.toLocaleString
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.toPlainDate
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.toPlainDateTime
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.toPlainTime
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.toString
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.until
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.valueOf
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.weekOfYear
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.with
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.withPlainTime
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.withTimeZone
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.year
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.Temporal.ZonedDateTime.yearOfWeek
+    route: temporal
+    ver:
+      chrome: 144
+      firefox: 139
+      safari: 27.3
+  -
+    path: javascript.builtins.TypedArray.toReversed
+    route: core
+    ver:
+      chrome: 110
+      firefox: 115
+      safari: 16
+  -
+    path: javascript.builtins.TypedArray.toSorted
+    route: core
+    ver:
+      chrome: 110
+      firefox: 115
+      safari: 16
+  -
+    path: javascript.builtins.TypedArray.with
+    route: core
+    ver:
+      chrome: 110
+      firefox: 115
+      safari: 16
+  -
+    path: javascript.builtins.Uint8Array.fromBase64
+    route: core
+    ver:
+      chrome: 140
+      firefox: 133
+      safari: 18.2
+  -
+    path: javascript.builtins.Uint8Array.fromHex
+    route: core
+    ver:
+      chrome: 140
+      firefox: 133
+      safari: 18.2
+  -
+    path: javascript.builtins.Uint8Array.setFromBase64
+    route: core
+    ver:
+      chrome: 140
+      firefox: 133
+      safari: 18.2
+  -
+    path: javascript.builtins.Uint8Array.setFromHex
+    route: core
+    ver:
+      chrome: 140
+      firefox: 133
+      safari: 18.2
+  -
+    path: javascript.builtins.Uint8Array.toBase64
+    route: core
+    ver:
+      chrome: 140
+      firefox: 133
+      safari: 18.2
+  -
+    path: javascript.builtins.Uint8Array.toHex
+    route: core
+    ver:
+      chrome: 140
+      firefox: 133
+      safari: 18.2
+  -
+    path: javascript.builtins.WeakMap.getOrInsert
+    route: core
+    ver:
+      chrome: 145
+      firefox: 144
+      safari: 26.2
+  -
+    path: javascript.builtins.WeakMap.getOrInsertComputed
+    route: core
+    ver:
+      chrome: 145
+      firefox: 144
+      safari: 26.2
+  -
+    path: javascript.builtins.WeakMap.symbol_as_keys
+    route: core
+    ver:
+      chrome: 109
+      firefox: 146
+      safari: 16.4
+  -
+    path: javascript.builtins.WeakRef.WeakRef.symbol_as_target
+    route: core
+    ver:
+      chrome: 109
+      firefox: 146
+      safari: 16.4
+  -
+    path: javascript.builtins.WeakSet.symbol_as_keys
+    route: core
+    ver:
+      chrome: 109
+      firefox: 146
+      safari: 16.4
+  -
+    path: javascript.grammar.trailing_commas.trailing_commas_in_dynamic_import
+    route: core
+    ver:
+      chrome: 91
+      firefox: 138
+      safari: 15
+  -
+    path: javascript.operators.await.top_level
+    route: core
+    ver:
+      chrome: 89
+      firefox: 89
+      safari: 27
+  -
+    path: javascript.operators.import.http_errors_not_cached
+    route: core
+    ver:
+      chrome: 156
+      firefox: 155
+      safari: preview
+  -
+    path: javascript.operators.import.options_parameter
+    route: core
+    ver:
+      chrome: 91
+      firefox: 138
+      safari: 15
+  -
+    path: javascript.regular_expressions.modifier
+    route: core
+    ver:
+      chrome: 125
+      firefox: 132
+      safari: 26
+  -
+    path: javascript.regular_expressions.named_capturing_group.duplicate_named_capturing_groups
+    route: core
+    ver:
+      chrome: 125
+      firefox: 129
+      safari: 17
+  -
+    path: javascript.statements.await_using
+    route: core
+    ver:
+      chrome: 134
+      firefox: 141
+      safari: 27.3
+  -
+    path: javascript.statements.import.http_errors_not_cached
+    route: core
+    ver:
+      chrome: 156
+      firefox: 155
+      safari: preview
+  -
+    path: javascript.statements.import.import_attributes
+    route: core
+    ver:
+      chrome: 123
+      firefox: 138
+      safari: 17.2
+  -
+    path: javascript.statements.import.import_attributes.type_json
+    route: core
+    ver:
+      chrome: 123
+      firefox: 138
+      safari: 17.2
+  -
+    path: javascript.statements.import.import_attributes.type_text
+    route: core
+    ver:
+      chrome: 155
+      firefox: 153
+      safari: 27.3
+  -
+    path: javascript.statements.import.service_worker_support
+    route: core
+    ver:
+      chrome: 91
+      firefox: 147
+      safari: 15
+  -
+    path: javascript.statements.using
+    route: core
+    ver:
+      chrome: 134
+      firefox: 141
+      safari: 27.3
+  -
+    path: webassembly.api.Exception.stack
+    route: wasm
+    ver:
+      chrome: 95
+      firefox: 100
+      safari: 27.3
+  -
+    path: webassembly.api.JSTag_static
+    route: wasm
+    ver:
+      chrome: 115
+      firefox: 131
+      safari: 18.4
+  -
+    path: webassembly.api.Memory.toFixedLengthBuffer
+    route: wasm
+    ver:
+      chrome: 144
+      firefox: 145
+      safari: 26.2
+  -
+    path: webassembly.api.Memory.toResizableBuffer
+    route: wasm
+    ver:
+      chrome: 144
+      firefox: 145
+      safari: 26.2
+  -
+    path: webassembly.api.SuspendError
+    route: wasm
+    ver:
+      chrome: 137
+      firefox: 153
+      safari: 27
+  -
+    path: webassembly.api.SuspendError.SuspendError
+    route: wasm
+    ver:
+      chrome: 137
+      firefox: 153
+      safari: 27
+  -
+    path: webassembly.api.Suspending
+    route: wasm
+    ver:
+      chrome: 137
+      firefox: 153
+      safari: 27
+  -
+    path: webassembly.api.Suspending.Suspending
+    route: wasm
+    ver:
+      chrome: 137
+      firefox: 153
+      safari: 27
+  -
+    path: webassembly.api.promising_static
+    route: wasm
+    ver:
+      chrome: 137
+      firefox: 153
+      safari: 27
+  -
+    path: webassembly.branch-hinting
+    route: wasm
+    ver:
+      chrome: 137
+      firefox: 148
+      safari: 16
+  -
+    path: webassembly.exceptionsFinal
+    route: wasm
+    ver:
+      chrome: 137
+      firefox: 131
+      safari: 18.4
+  -
+    path: webassembly.extended-constant-expressions
+    route: wasm
+    ver:
+      chrome: 114
+      firefox: 112
+      safari: 17.4
+  -
+    path: webassembly.garbage-collection
+    route: wasm
+    ver:
+      chrome: 119
+      firefox: 120
+      safari: 18.2
+  -
+    path: webassembly.instructions.ref_as_non_null
+    route: wasm
+    ver:
+      chrome: 119
+      firefox: 120
+      safari: 18
+  -
+    path: webassembly.instructions.ref_cast
+    route: wasm
+    ver:
+      chrome: 119
+      firefox: 120
+      safari: 18.2
+  -
+    path: webassembly.instructions.ref_eq
+    route: wasm
+    ver:
+      chrome: 119
+      firefox: 120
+      safari: 18.2
+  -
+    path: webassembly.instructions.ref_test
+    route: wasm
+    ver:
+      chrome: 119
+      firefox: 120
+      safari: 18.2
+  -
+    path: webassembly.instructions.throw_ref
+    route: wasm
+    ver:
+      chrome: 137
+      firefox: 131
+      safari: 18.4
+  -
+    path: webassembly.instructions.try_table
+    route: wasm
+    ver:
+      chrome: 137
+      firefox: 131
+      safari: 18.4
+  -
+    path: webassembly.instructions.try_table.catch
+    route: wasm
+    ver:
+      chrome: 137
+      firefox: 131
+      safari: 18.4
+  -
+    path: webassembly.instructions.try_table.catch_all
+    route: wasm
+    ver:
+      chrome: 137
+      firefox: 131
+      safari: 18.4
+  -
+    path: webassembly.instructions.try_table.catch_all_ref
+    route: wasm
+    ver:
+      chrome: 137
+      firefox: 131
+      safari: 18.4
+  -
+    path: webassembly.instructions.try_table.catch_ref
+    route: wasm
+    ver:
+      chrome: 137
+      firefox: 131
+      safari: 18.4
+  -
+    path: webassembly.jsStringBuiltins
+    route: wasm
+    ver:
+      chrome: 130
+      firefox: 134
+      safari: 26.2
+  -
+    path: webassembly.jspi
+    route: wasm
+    ver:
+      chrome: 137
+      firefox: 153
+      safari: 27
+  -
+    path: webassembly.memory64
+    route: wasm
+    ver:
+      chrome: 133
+      firefox: 134
+      safari: 27.3
+  -
+    path: webassembly.multiMemory
+    route: wasm
+    ver:
+      chrome: 120
+      firefox: 125
+      safari: 27.3
+  -
+    path: webassembly.relaxed-SIMD
+    route: wasm
+    ver:
+      chrome: 114
+      firefox: 146
+      safari: 27.3
+  -
+    path: webassembly.tail-calls
+    route: wasm
+    ver:
+      chrome: 112
+      firefox: 121
+      safari: 18.2
+  -
+    path: webassembly.typedFunctionReferences
+    route: wasm
+    ver:
+      chrome: 119
+      firefox: 120
+      safari: 18
+  -
+    path: webassembly.types.exnref
+    route: wasm
+    ver:
+      chrome: 137
+      firefox: 131
+      safari: 18.4
+unmapped_bcd_li:
+  []
