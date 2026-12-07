@@ -1,7 +1,7 @@
 # 010 实现变长内联槽 JsObj、ValidityCell Shape、拦截器与特殊细胞
 
 目标包: `rejs_object`
-目标文件: `crate/rejs_object/src/{shape.rs,obj.rs,prop.rs,interceptor.rs,bigint.rs,special.rs}`
+目标文件: `crate/rejs_object/src/{shape.rs,obj.rs,prop.rs,interceptor.rs,bigint.rs,special.rs,value_op.rs}`
 前置依赖: `003`, `007`, `008`, `009`
 
 ## 一、背景与动机
@@ -30,6 +30,11 @@
    - 对接纯原生 `rejs_capi` 宿主（Blink DOM `DomNode`/`NodeList`/`Storage`/`Window` 等）：`indexed_get`、`indexed_set`、`name_get`、`name_set`、`name_query`、`name_delete`、`name_own_keys` 与每对象内部字段槽/宿主 `HostOpaque`；提供原生浅克隆 `clone_obj_shallow`。
 4. **共享语言底层细胞与 `JsBigInt` 核心（`bigint.rs`, `special.rs`）**：
    - 在 `bigint.rs` 实现 `JsBigInt` GC 节点与完整多精度大整数算术（加减乘除模、位运算、位移、比较与 `SmallBigInt` 自动规范化归约）；在 `special.rs` 定义 `JsProxy`（`target`/`handler`）、`JsPromise`（状态/结果/反应链表指针）与 `JsRegExp`（编译码引用/`lastIndex`）数据结构，供上层 `rejs_vm` 与 `rejs_builtin` 无环共享。
+5. **完整语义的值抽象操作（`value_op.rs`）**：
+   - `rejs_core::Value::{same_value, same_value_zero, strict_eq_primitive, to_boolean}`（`002`）看不到堆内容：`Str`/`HeapBigInt` 只按指针比较，`Str` 恒为真。本单在 `rejs_object` 补齐 ECMA-262 的完整语义，`rejs_vm`/`rejs_builtin`/`rejs_jit` 一律调用本文件的版本，不得再用 core 版本比较堆值：
+     - `strict_equals(a, b)`（IsStrictlyEqual）：类型不同为 `false`；数值委托 `strict_eq_primitive`；`Str` 走 `009` `JsStr::eq`（内容比较，跨编码一致）；`BigInt` 按数值比较，`SmallBigInt` 与 `HeapBigInt` 混合比较时结果一致；`Symbol` 按 `AtomId`；`Obj`/`Cell` 按指针。
+     - `same_value(a, b)`（`Object.is`）与 `same_value_zero(a, b)`（`Map`/`Set`/`includes` 的键语义）：在 `strict_equals` 之上处理 `+0`/`-0` 与 `NaN`，`BigInt` 同样按数值。
+     - `to_boolean(v)`：`Str` 长度为 0 为假；`BigInt` 数值为 0 为假（含 `SmallBigInt(0)`）；`Symbol`/`Cell` 恒真；`Obj` 恒真，但带 `is_html_dda` 标志的对象为假（对应 `document.all`，即 V8 的 `IsUndetectable`）；其余委托 core 版本。
 
 ## 三、相对参考路径
 
@@ -37,6 +42,9 @@
 - `./skill/rust.md`
 - `../git/v8/src/objects/js-objects.h`（`JSObject` 头部布局：map/properties/elements 与内联属性槽）
 - `../git/v8/src/objects/js-objects.cc`（`JSObject::AddProperty`/`MigrateToMap`/`DefineOwnPropertyIgnoreAttributes`）
+- `../git/v8/src/objects/objects.cc`（`Object::BooleanValue` 按实例类型分派真值、`Object::StrictEquals`/`SameValue`/`SameValueZero`：对照 `value_op.rs`）
+- `../git/v8/src/objects/string.cc`（`String::Equals`/`SlowEquals`：先比长度与哈希，再逐码元比较）
+- `../git/v8/src/objects/bigint.h`（`BigInt::ToBoolean`：按是否为零判定真值）
 - `../git/v8/src/objects/map.h`（隐藏类 `Map`：描述符、`instance_size`、slack tracking 计数 `kSlackTrackingCounterStart = 7`、`prototype_validity_cell`）
 - `../git/v8/src/objects/map.cc`（`InobjectSlackTrackingStep`、`GetOrCreatePrototypeChainValidityCell`、`Map::SetPrototype`）
 - `../git/v8/src/objects/map-inl.h`（`Map` 内联访问：实例大小随 slack 收缩的调整）
@@ -69,4 +77,5 @@
 
 1. 编译期校验 `const { assert!(size_of::<JsObj>() == 32) }` 且 4 槽普通对象总布局精确 64 字节。
 2. 单元测试覆盖：同构转移收敛、Slack Tracking 7 次实例化收缩、`FieldRepr` 跟踪、`ValidityCell` 多级原型失效（不误伤无关原型）、`AccessorPair` 读写、`DictPropMap` 插入序与 `#private`、`preventExtensions` 迁移独立 `ShapeId`、7 钩子 `ExoticInterceptor` 读写删枚举、以及 `JsBigInt` 大数边界测试。
-3. 运行 `./sh/clippy.sh` 与 `./test.sh` 全绿通过。
+3. 单元测试覆盖 `value_op.rs`：两个内容相同但不同 cell 的字符串 `strict_equals` 为真，跨编码（Latin1 与 UTF-16）同内容字符串相等；`BigInt` 按数值比较，经堆路径算出的 `2^60 - 2^60 + 5` 归一为 `SmallBigInt(5)` 后与 `SmallBigInt(5)` 相等、与 `2^60` 不等；`same_value(+0, -0)` 为假而 `same_value_zero` 为真，`NaN` 在两种语义下都为真；`to_boolean` 对空串、`"0"`、`0n`、`HTMLDDA` 对象与普通对象的取值。
+4. 运行 `./sh/clippy.sh` 与 `./test.sh` 全绿通过。

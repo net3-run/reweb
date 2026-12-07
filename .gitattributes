@@ -1,0 +1,4 @@
+# Generated Unicode tables are raw little-endian binary blobs. Keep git from
+# guessing a text encoding for them (gc_page.bin starts with 8 KB without NUL
+# bytes and would otherwise show up as a 13k-line text diff).
+crate/rejs_unicode/ucd/*.bin binary
