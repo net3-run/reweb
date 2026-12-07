@@ -8,7 +8,16 @@ description = "Single-threaded generational garbage collector for the rejs engin
 keywords = ["javascript", "engine", "garbage-collector", "single-threaded"]
 
 [dependencies]
+libc = "0.2.191"
+rejs_core = { version = "0.1.0", path = "../rejs_core" }
+strum = { version = "0.28.0", features = ["derive"] }
 thiserror = "2.0.21"
 
 [lints]
 workspace = true
+
+[dev-dependencies]
+rejs_macro = { path = "../rejs_macro" }
+
+[target."cfg(windows)".dependencies]
+windows-sys = { version = "0.101.0", features = ["Win32_System_Memory", "Win32_Foundation"] }
