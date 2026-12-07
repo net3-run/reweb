@@ -1,6 +1,13 @@
 import { existsSync } from 'node:fs'
 import { mkdir, readdir, rename } from 'node:fs/promises'
-import { basename, isAbsolute, join, relative, resolve } from 'node:path'
+import {
+  basename,
+  dirname,
+  isAbsolute,
+  join,
+  relative,
+  resolve
+} from 'node:path'
 import read from '@1-/read'
 import write from '@3-/write'
 import { ROOT } from './lib/repo.js'
@@ -8,6 +15,8 @@ import { ROOT } from './lib/repo.js'
 const SKIP_FILE_SET = new Set(['README.md', '00_index.md']),
   MD_EXT = '.md',
   FIX_RE = /(?:^|[_-])(?:r\d+|fix)(?:[_-]|$)|修复|修订/i,
+  ISSUE_STATE_LI = ['todo', 'ing', 'done', 'reviewed'],
+  ARCHIVED_MARK = '（**已归档**）',
   slugFromName = (name) =>
     name.endsWith(MD_EXT) ? name.slice(0, -MD_EXT.length) : name,
   fieldRead = (line_li, prefix) => {
@@ -144,6 +153,51 @@ export const ISSUE_DIR = join(ROOT, 'issue'),
     }
     throw [ERR_ISSUE_MISSING, query, dir_li.join(',')]
   },
+  // Phase READMEs link cards by file name, also across phases ("downstream"
+  // lists). Keep every such link pointing at the state directory the card
+  // currently lives in.
+  readmeLinkRetarget = async (slug, rel, old_root, new_root) => {
+    const todo_dir = join(old_root, '..', 'todo'),
+      entry_li = await readdir(todo_dir, { withFileTypes: true }).catch(
+        () => []
+      ),
+      readme_li = [join(todo_dir, 'README.md')].concat(
+        entry_li
+          .filter((entry) => entry.isDirectory())
+          .map((entry) => join(todo_dir, entry.name, 'README.md'))
+      ),
+      dest_path = join(new_root, rel),
+      is_archived = basename(new_root) === 'reviewed'
+    let is_hit = false
+    for (let idx = 0; idx < readme_li.length; ++idx) {
+      const readme_path = readme_li[idx]
+      if (!existsSync(readme_path)) continue
+      const text = await read(readme_path),
+        link_re = new RegExp(
+          '\\[([^\\]]*)\\]\\([^)]*?' + slug + '\\.md\\)',
+          'g'
+        ),
+        target = relative(dirname(readme_path), dest_path)
+      let readme_hit = false
+      const line_li = text.split('\n').map((line) => {
+        let line_hit = false
+        const out = line.replace(link_re, (whole, label) => {
+          line_hit = true
+          const shown = label.endsWith(MD_EXT) ? target : label
+          return '[' + shown + '](' + target + ')'
+        })
+        if (!line_hit) return line
+        readme_hit = true
+        return is_archived && !out.includes(ARCHIVED_MARK)
+          ? out + ARCHIVED_MARK
+          : out
+      })
+      if (!readme_hit) continue
+      is_hit = true
+      write(readme_path, line_li.join('\n'))
+    }
+    return is_hit
+  },
   issueMove = async (src_path, from_root, to_root) => {
     const rel = relative(from_root, src_path),
       dest_rel = rel.startsWith('..') ? basename(src_path) : rel,
@@ -153,6 +207,18 @@ export const ISSUE_DIR = join(ROOT, 'issue'),
     }
     await mkdir(join(dest_path, '..'), { recursive: true })
     await rename(src_path, dest_path)
+    if (
+      dest_rel === rel &&
+      ISSUE_STATE_LI.includes(basename(from_root)) &&
+      ISSUE_STATE_LI.includes(basename(to_root))
+    ) {
+      await readmeLinkRetarget(
+        slugFromName(basename(src_path)),
+        rel,
+        from_root,
+        to_root
+      )
+    }
     return dest_path
   },
   issueMetaParse = (md_text) => {

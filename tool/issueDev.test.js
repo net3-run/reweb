@@ -195,3 +195,44 @@ test('issueDev dry-run rejects a card whose reference path does not exist', asyn
   expect(existsSync(card_path)).toBe(true)
   expect(existsSync(join(repo, 'issue/ing/01_phase'))).toBe(false)
 })
+
+test('issueMove keeps phase README links pointing at the live card', async () => {
+  const { repo } = await setupTempRepo(),
+    todo_dir = join(repo, 'issue/todo'),
+    ing_dir = join(repo, 'issue/ing'),
+    done_dir = join(repo, 'issue/done'),
+    reviewed_dir = join(repo, 'issue/reviewed'),
+    readme_li = [
+      join(todo_dir, '01_phase/README.md'),
+      join(todo_dir, '02_phase/README.md')
+    ],
+    lineOf = async (path, idx) => (await read(path)).split('\n')[idx]
+  await mkdir(join(todo_dir, '02_phase'), { recursive: true })
+  write(
+    readme_li[0],
+    '# phase\n\n- [001_init_test.md](001_init_test.md) init (pkg)\n- [002_next_test.md](002_next_test.md) next\n'
+  )
+  write(
+    readme_li[1],
+    '# phase\n\n- [001](../01_phase/001_init_test.md) upstream\n'
+  )
+  let card_path = await issueMove(
+    join(todo_dir, '01_phase/001_init_test.md'),
+    todo_dir,
+    ing_dir
+  )
+  expect(await lineOf(readme_li[0], 2)).toBe(
+    '- [../../ing/01_phase/001_init_test.md](../../ing/01_phase/001_init_test.md) init (pkg)'
+  )
+  card_path = await issueMove(card_path, ing_dir, done_dir)
+  card_path = await issueMove(card_path, done_dir, reviewed_dir)
+  expect(await lineOf(readme_li[0], 2)).toBe(
+    '- [../../reviewed/01_phase/001_init_test.md](../../reviewed/01_phase/001_init_test.md) init (pkg)（**已归档**）'
+  )
+  expect(await lineOf(readme_li[1], 2)).toBe(
+    '- [001](../../reviewed/01_phase/001_init_test.md) upstream（**已归档**）'
+  )
+  expect(await lineOf(readme_li[0], 3)).toBe(
+    '- [002_next_test.md](002_next_test.md) next'
+  )
+})

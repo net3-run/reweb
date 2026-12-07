@@ -44,6 +44,8 @@ flowchart TD
 | `issue/done/<phase>/` | 已合并到 `main` 且通过自动化门禁，等待主控代理审查 | `./tool/issueDev.js` 全绿移入并自动提交 | 主控代理深度 Code Review |
 | `issue/reviewed/<phase>/` | 代码审查通过并清理完 worktree/临时分支的终态归档 | `./tool/issueReview.js <done_id...>` | 计入已完成前置，解锁后续波次 |
 
+卡片在四态目录之间流转时，`issueMove` 会同步改写各工期 README 里指向该卡的链接（含其他工期的“下游解锁”链接），归档时追加“已归档”标记，无需手工维护；`./tool/issueRefCheck.js` 可随时复核这些链接。
+
 ---
 
 ## 三、并发隔离与异常恢复契约
