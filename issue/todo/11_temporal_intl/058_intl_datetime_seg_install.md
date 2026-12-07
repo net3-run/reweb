@@ -1,36 +1,35 @@
-# 058 实现 Intl.DateTimeFormat、Segmenter、DurationFormat 与特性挂载
+# 058 实现 Intl.DateTimeFormat/Segmenter/DurationFormat 与 Temporal 4 组合互操作
 
-目标包: `rejs_intl`, `rejs`, `rejs_capi`
+目标包: `rejs_intl`
 目标文件: `crate/rejs_intl/src/{datetime_fmt.rs,list_rel_disp.rs,segmenter.rs,duration_fmt.rs,install.rs}`, `crate/rejs_intl/tests/intl_api.rs`
 前置依赖: `057`
 
 ## 一、背景与动机
 
-补全三大主流浏览器 Baseline 均已覆盖的全部其余 `Intl` 构造器（包含 2024–2025 年最新达标 Baseline 的 `Intl.Segmenter` 与 `Intl.DurationFormat`），并通过统一 `install_intl(&mut Vm, realm)` 在启用 `intl`（或 `full`/`browser`）特性时注入完整 ECMA-402 能力。
+补齐三大浏览器均已支持的 `Intl` 其余构造器（含 ES2024/2025 `Segmenter`、`DurationFormat` 与 `DateTimeFormat` UTC 偏移量字符串时区如 `"+05:30"`），并以零-`dyn` `IntlHookTable` 实现全部 4 种特性组合（`!T!I`、`T!I`、`!TI`、`TI`）下 `String.prototype.toLocaleLowerCase/UpperCase`/`BigInt.prototype.toLocaleString`/`Temporal.*.prototype.toLocaleString` 与 `DateTimeFormat.format(temporal)` 的完整互操作（本单不修改 `rejs_capi`/`rejs`，彻底清除 `browser` 幽灵特性描述）。
 
 ## 二、核心设计与规范要求
 
 1. **`Intl.DateTimeFormat`（`datetime_fmt.rs`）**：
-   - 支持 `dateStyle`/`timeStyle`、分字段选项（`year`..`fractionalSecondDigits`）、`timeZone`、`hourCycle`/`hour12`、`format`/`formatToParts`/`formatRange`/`formatRangeToParts`（同时支持 `Date` 时间戳与 `Temporal` Plain/Instant 对象格式化钩子）。
-2. **`Intl.RelativeTimeFormat` / `ListFormat` / `DisplayNames`（`list_rel_disp.rs`）**：
-   - `RelativeTimeFormat`：`format`/`formatToParts`（`auto`/`always` 数值格式）。
-   - `ListFormat`：`conjunction`/`disjunction`/`unit`（`long`/`short`/`narrow`）及 `formatToParts`。
-   - `DisplayNames`：`language`/`region`/`script`/`currency`/`calendar`/`dateTimeField` 本地化名称。
-3. **ES2024/2025 Baseline 新增：`Intl.Segmenter` 与 `Intl.DurationFormat`（`segmenter.rs`, `duration_fmt.rs`）**：
-   - `Segmenter`：接入 `icu::segmenter`（支持 `grapheme`/`word`/`sentence` 三种粒度，`segment(str)` 返回可迭代 `Segments` 与 `containing(index)`，正确处理复杂 Emoji 序列与中日文分词）。
-   - `DurationFormat`：支持 `years..nanoseconds` 各单位 `long`/`short`/`narrow`/`numeric`/`2-digit`、`format`/`formatToParts`。
-4. **特性注册与集成测试（`install.rs`, `tests/intl_api.rs`）**：
-   - 提供 `pub fn install_intl(vm: &mut Vm, realm: RealmId)`，同时自动升级 `Date.prototype.toLocale*String`、`Number.prototype.toLocaleString` 与 `String.prototype.localeCompare` 委托至 `Intl` 实现；在 `rejs` 与 `rejs_capi` 中受 `#[cfg(feature = "intl")]` 门控。
+   - `dateStyle`/`timeStyle`/细粒度选项/`hourCycle`/`hour12`、**`timeZone` 支持固定 UTC 偏移量字符串（如 `"+05:30"`/`"-08:00"`）**、`supportedLocalesOf`/`resolvedOptions`/`format`/`formatToParts`/`formatRange`/`formatRangeToParts`。
+   - **Temporal 对象格式化与规范校验**：经 `TemporalHookTable` 识别并提取 `TemporalRepr` —— 允许格式化 `Instant`/`PlainDate`/`PlainTime`/`PlainDateTime`/`PlainYearMonth`/`PlainMonthDay`，而按规范向 `DateTimeFormat.prototype.format` 传入 **`Temporal.ZonedDateTime` 必须严格抛出 `TypeError`**！
+2. **`RelativeTimeFormat` / `ListFormat` / `DisplayNames`（`list_rel_disp.rs`）**：
+   - 全量补充静态 **`supportedLocalesOf`** 与实例 `resolvedOptions()`。
+3. **`Segmenter` 与 `DurationFormat`（`segmenter.rs`, `duration_fmt.rs`）**：
+   - `Segmenter`（`grapheme`/`word`/`sentence`、`Segments`、`containing`、`supportedLocalesOf`）；`DurationFormat`（`years..nanoseconds` + 兼容 `Temporal.Duration` 对象输入、`supportedLocalesOf`）。
+4. **无环注册与 4 组合双向联动（`install.rs`, `tests/intl_api.rs`）**：
+   - 导出 `pub fn install_intl(vm: &mut Vm, realm: RealmId)`：挂载全部 `Intl` 构造器，向 `vm.intl_hook` 注册钩子自动升级 **`Date.prototype.toLocale*String`、`Number.prototype.toLocaleString`、`BigInt.prototype.toLocaleString`、`String.prototype.{localeCompare,toLocaleLowerCase,toLocaleUpperCase}` 以及全部 8 类 `Temporal.*.prototype.toLocaleString`**（无论先 `install_intl` 还是先 `install_temporal` 均自动互通）。
+   - `tests/intl_api.rs` 验证 UTC 偏移时区、CJK 分词与复杂 Emoji 分字素、`DurationFormat(Temporal.Duration)`、`DateTimeFormat.format(ZonedDateTime)` 抛 `TypeError` 与全方法 `supportedLocalesOf`。
 
 ## 三、相对参考路径
 
 - `./crate/rejs_intl/src/`
-- `./rejs/src/`
-- `./crate/rejs_capi/src/`
+- `./crate/rejs_intl/tests/`
 - `./skill/rust.md`
+- `./issue/compat_matrix.nt`
 - `../git/quickjs/intl/`
 
 ## 四、验收标准与执行命令
 
-1. 运行 `cargo test -p rejs_intl`、`cargo check -p rejs --features full` 与 `cargo check -p rejs --no-default-features`（确认关闭 `intl` 无 ICU4X 依赖）。
-2. `./sh/clippy.sh` 与 `./test.sh` 全绿通过。
+1. 验证本单未触碰 `rejs_capi` 或 `rejs`，且 4 组特征矩阵编译构建均无报错无警告。
+2. 运行 `cargo test -p rejs_intl --all-features`、`./sh/clippy.sh` 与 `./test.sh` 全绿通过。

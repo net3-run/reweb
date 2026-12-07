@@ -1,4 +1,4 @@
-# 027 实现手写 SIMD 单遍 JSON.parse 与高速 JSON.stringify
+# 027 实现直构流式 SIMD JSON 与 ES2025 JSON.rawJSON / context.source
 
 目标包: `rejs_builtin`
 目标文件: `crate/rejs_builtin/src/{json_parse.rs,json_stringify.rs}`
@@ -6,28 +6,27 @@
 
 ## 一、背景与动机
 
-严禁在 `rejs_builtin` 中引入 `serde_json` 解析 JS 对象（`serde_json` 会构造中间 Rust `Value` 再二次拷贝转为 JS 堆对象，且难以精准复现 ECMA-262 的 `__proto__` 特殊属性、`reviver` 上下文与 `JSON.stringify` 的 `toJSON`/代理/循环引用检查）。本单手写单遍状态机配合 `fearless_simd`/`memchr` 直接在 GC 新生代构造 `JsObj`/`JsArray`/`JsStr`，并用局部属性键 Shape 转移缓存消除同类 JSON 对象数组（如 `[{id, name}, ...]`）的重复哈希查找。
+无论 `serde_json` 还是 `../git/brimstone` 的中间 `JSONValue` AST 都会造成“解析 -> 中间树分配 -> 二次拷贝构建 JS 对象”的双重损耗。本单采用手写 SIMD 状态机**单遍扫描并直接依托 `Shape` 转移树在新生代原地构造成 `JsObj`/`JsArray`/`JsStr`**（严禁构建中间 JSON AST！），同时完整覆盖三浏览器已实现的 **ES2025 JSON Source Text Access（`JSON.rawJSON`、`JSON.isRawJSON` 与 `reviver` `context.source`）**。
 
 ## 二、核心设计与规范要求
 
-1. **手写 SIMD 单遍 `JSON.parse`（`json_parse.rs`）**：
-   - 字符串扫描用 `memchr2(b'"', b'\\')` / `fearless_simd` 一次定位闭合引号与反斜杠；无转义字符串直接按 Latin1/UTF-16 零中间缓冲写入新生代 `JsStr`（并对高频键名直接驻留为 `AtomId`）。
-   - 解析对象数组时自动命中 `Shape` 转移边缓存（第 2 个同类对象直接沿转移树步进填槽，免去全部键哈希计算）。
-   - **安全语义**：`JSON.parse('{"__proto__": {"x": 1}}')` 必须定义为普通自有数据属性 `__proto__` 而非修改原型链（防止原型污染漏洞）；数字走 `rejs_core::num` 精确解析；支持可选 `reviver` 慢路径后序遍历（仅当 `reviver` 是函数时才启用）。
-   - 对深嵌套括号设定 `MAX_JSON_DEPTH`（如 512）防爆栈。
-2. **直接写出型 `JSON.stringify`（`json_stringify.rs`）**：
-   - 用单一可复用字节缓冲 `StringBuilder`（Latin1 优先，遇到非 Latin1 升级 UTF-16），`i32`/`f64` 直接调用 `itoa`/`zmij` 格式化写入。
-   - 字符串转义扫描用 SIMD 一次检测需转义字节（`< 0x20`、`"`、`\`、孤立代理项需输出 `\uXXXX`）；无特殊字符整段 `memcpy`。
-   - 完整支持 `toJSON(key)`、`replacer`（函数或属性白名单数组）、`space` 缩进、循环引用抛 `TypeError`、`BigInt` 抛 `TypeError`、`Proxy` 枚举与跳过 `undefined`/`function`/`symbol` 属性。
+1. **直构流式 SIMD `JSON.parse`（`json_parse.rs`）**：
+   - 字符串扫尾使用 `fearless_simd`/`memchr2(b'"', b'\\')`；无转义纯 ASCII 串零中间缓冲直入 `JsStr` 并顺带驻留为对象属性 `AtomId`；同构对象数组命中 `Shape` 转移缓存，免除键哈希重算。
+   - **安全规则**：`{"__proto__": ...}` 必须按普通自有数据属性定义，绝不触发原型链修改；最大嵌套深度限制防爆栈；解析中若存在 `reviver`，遵循 `HandleScope` 根保护重入调用。
+   - **ES2025 `reviver(key, value, context)`**：向 `reviver` 传入第 3 参数 `context`——当且仅当该节点为原始值（数字/字符串/布尔/`null`）且未被祖先篡改替换时 `context` 带有不可篡改 `{ source: <原始 JSON 切片> }`，对象/数组或人工造值时 `context = {}` 空白对象！
+2. **高速写出型 `JSON.stringify` 与 ES2025 `rawJSON`（`json_stringify.rs`）**：
+   - 单一可复用缓冲 `StringBuilder` + `itoa`/`zmij` + SIMD 扫描可直拷 ASCII 切片。
+   - **ES2025 `JSON.rawJSON(text)` & `JSON.isRawJSON(val)`**：校验 `text` 为合法单个 JSON 原始值（拒绝对象/数组/前导尾随空白/空串 -> 抛 `SyntaxError`），生成带内部 `%RawJSON%` 标记与 `null`-proto 的冻结 `{ rawJSON: text }` 对象；`JSON.stringify` 遇到 `rawJSON` 时跳过引号与转义**原样直出 `rawJSON` 切片**。
+   - 完整支持 `toJSON`、`replacer`（函数/属性白名单）、`space` 缩进、循环引用抛 `TypeError`、`BigInt` 抛 `TypeError`、`Proxy` 与跳过 `undefined`/`function`/`symbol`。
 
 ## 三、相对参考路径
 
 - `./crate/rejs_builtin/src/`
 - `./skill/rust.md`
-- `../git/quickjs/quickjs.c`
+- `../git/brimstone/src/js/runtime/intrinsics/json_object.rs`
 - `../git/hermes/lib/VM/JSLib/JSON.cpp`
 
 ## 四、验收标准与执行命令
 
-1. 单元测试覆盖：10 MB 大 JSON 数组解析与序列化（包含深嵌套边界、`__proto__` 数据属性验证、`toJSON`、孤立代理项转义 `"\uD800"` -> `"\\ud800"`、循环对象报错、`reviver` 修改返回值）。
+1. 单元测试覆盖：10 MB 大 JSON 数组单遍直构与序列化（零中间 AST 分配）、`__proto__` 数据属性、`JSON.rawJSON("12345678901234567890")` 保留大整型精度与非法输入抛 `SyntaxError`、`JSON.isRawJSON`、`reviver` 第 3 参数 `context.source`（原始值 vs 对象区分）、孤立代理项与循环引用报错。
 2. 运行 `./sh/clippy.sh` 与 `./test.sh` 全绿通过。

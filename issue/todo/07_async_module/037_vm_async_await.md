@@ -1,31 +1,36 @@
-# 037 实现 async/await、异步生成器与 using/await using 作用域展开
+# 037 实现 async/await、异步生成器、Array.fromAsync 与 using/await using
 
-目标包: `rejs_bc`, `rejs_vm`
-目标文件: `crate/rejs_bc/src/async_lower.rs`, `crate/rejs_vm/src/async_fn.rs`
+目标包: `rejs_bc`, `rejs_vm`, `rejs_builtin`
+目标文件: `crate/rejs_bc/src/async_lower.rs`, `crate/rejs_vm/src/async_fn.rs`, `crate/rejs_builtin/src/array_async.rs`
 前置依赖: `035`, `036`
 
 ## 一、背景与动机
 
-`async`/`await`、异步生成器 `async function*`、`for await..of` 以及 ES2026 `using` / `await using` 本质上共享同一个“状态机挂起 + 微任务恢复 + 异常安全析构”内核。本单在字节码编译层统一降维生成挂起点与隐藏 `try-finally` 清理处理器，然后在 VM 中用紧凑调度驱动执行。
+`async`/`await`、异步生成器 `async function*`、`for await..of`、`Array.fromAsync` 以及 ES2026 `using`/`await using` 共同依托 `rejs_vm` 的挂起帧与 `promise_core`。本单对接 `015` 预留的 `Dispose*` 指令，补全 `AsyncIterator.prototype[Symbol.asyncDispose]` 与从 `024` 迁入的 `Array.fromAsync`。
 
 ## 二、核心设计与规范要求
 
 1. **编译器降维（`async_lower.rs`）**：
-   - `async function` 编译为带初始 `AsyncPromise` 的特殊可暂停字节码块，`await expr` 降维为 `Await(val_reg)` 挂起点指令，遇到非 `Promise` 值先用 `PromiseResolve` 包装并在 `JobQueue` 恢复。
-   - `using x = expr` / `await using x = expr` 降维为在所属块作用域入口初始化局部 `DisposableStack`（或轻量槽位记录），并在块的正常出口与异常表 `finally` 处理器中插入 LIFO 释放指令（`await using` 插入隐式 `Await`），保证 `return` / `break` / `throw` 均触发确定性清理且异常串联为 `SuppressedError`。
+   - `async function` 编译为返回 `JsPromise` 的可暂停代码，`await` 发射 `Await` 指令走 `rejs_vm::promise_core`。
+   - **`using` / `await using` 规范精确降维**（使用 `015` 预留指令号）：
+     - `using x = null/undefined` 为合法无操作；
+     - **`await using x = null/undefined` 离开块时按规范必须仍执行一次 `await undefined`（让出 1 个微任务 tick）！**
+     - 块正常退出、`return`/`break`/异常抛错均逆序释放已绑定资源，释放抛 `E2` 叠加体异常 `E1` 链式构造 **`SuppressedError(E2, E1)`**。
 2. **异步生成器与 `for await..of`（`async_fn.rs`）**：
-   - `JsAsyncGenerator` 内部维护有序 `request_queue: VecDeque<AsyncGenRequest>`，序列化多个并发 `.next()` / `.return()` / `.throw()` 请求并逐个唤醒内部状态机。
-   - `for await..of` 协议：优先取 `[Symbol.asyncIterator]`，缺省回退同步 `[Symbol.iterator]` + `AsyncFromSyncIterator` 适配器逐项 `await`，异常中断自动 `await iter.return()`。
+   - 序列化请求队列 `request_queue`；**实现 `AsyncIterator.prototype[Symbol.asyncDispose]()`**（调用 `.return()` 并返回 Promise，支撑 `await using ait = asyncGen()`！）。
+   - `for await..of` 支持 `AsyncIterator` 与 `AsyncFromSyncIterator` 适配器及中断 `await iter.return()`。
+3. **`Array.fromAsync(asyncItems, mapfn, thisArg)`（`array_async.rs`）**：
+   - 按规范异步迭代源（含异常中止时触发同步/异步 `IteratorClose`）、映射与 `HandleScope` 根保护构建结果数组并兑现 `Promise`。
 
 ## 三、相对参考路径
 
 - `./crate/rejs_bc/src/`
 - `./crate/rejs_vm/src/`
+- `./crate/rejs_builtin/src/`
 - `./skill/rust.md`
-- `../git/quickjs/quickjs.c`
-- `../git/hermes/lib/BCGen/Lowering.cpp`
+- `../git/brimstone/src/js/runtime/async_generator_object.rs`
 
 ## 四、验收标准与执行命令
 
-1. 单元测试覆盖：连续 `await` 拒绝传播与 `try-catch` 捕获、`async function*` 与 `for await..of` 并发 `.next()` 队列、`using` 在函数 `return`/`throw` 与块级 `break` 中按逆序触发 `[Symbol.dispose]`、`await using` 异步释放顺序与 `SuppressedError` 验证。
+1. 单元测试覆盖：`await using x = null` 精确产生 1 个微任务 tick、`await using ait = asyncGen()` 中途 `return` 自动关闭、`using` 多层 `SuppressedError` 嵌套顺序、以及 `Array.fromAsync` 同步/异步可迭代与异常关闭。
 2. 运行 `./sh/clippy.sh` 与 `./test.sh` 全绿通过。

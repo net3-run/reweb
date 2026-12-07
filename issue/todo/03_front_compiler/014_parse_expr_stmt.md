@@ -6,35 +6,31 @@
 
 ## 一、背景与动机
 
-JavaScript 语法存在诸多上下文敏感难题：自动分号插入（ASI）、括号内箭头函数参数列表 vs 括号表达式（CoverParenthesizedExpressionAndArrowParameterList）、数组/对象字面量 vs 解构赋值左值（Cover Grammar）、`async` 与 `await`/`yield` 上下文关键字、以及严格的 Early Error 检查。本单将解析器按职责拆分为 6 个内聚模块文件（单文件 <= 800 行），完整实现 ES2023+ 主体语法。
+JavaScript 解析面临上下文关键字、ASI、Cover Grammar 与深度嵌套防爆栈等诸多精确规范约束。本单将 ES2026 解析器按职责拆分为 6 个 <= 800 行高内聚模块，确保 Cover Grammar、ES2026 显式资源管理、`Import Attributes`、私有成员检查与 Early Errors 全部精准无误，并适配各平台线程栈上限。
 
 ## 二、核心设计与规范要求
 
-1. **Pratt 运算符优先级解析器（`expr.rs`）**：
-   - 精确实现 18 级优先级与右结合（`**`、`=`、`?:`），区分严格指数左值禁止一元运算符（`-2 ** 2` 抛 `SyntaxError`）。
-   - 正确解析可选链 `a?.b?.[c]?.(x)` 及短路传播语义（同时禁止带标签模板跟在可选链后 ``a?.b`x` ``）。
-   - 解析括号表达式后前瞻 `=>` 触发 Cover Grammar 重解释为 `ArrowFunc`（严格校验剩余参数后置、重复形参、非法解构等 Early Error）。
-2. **解构与模式匹配（`pattern.rs`）**：
-   - `parse_assignment_target` 将已解析的 `ObjectLit`/`ArrayLit` 无回溯或 O(N) 线性重映射为 `Pat`（用于 `([a, b = 1] = x)`、`for ({k} of list)`）。
-3. **语句、作用域、ASI 与显式资源管理（`stmt.rs`）**：
-   - 精准实现 ECMA-262 三条 ASI 规则（换行遇受限产生式 `return`/`throw`/`break`/`continue`/`++`/`--`/`yield`、块结束 `}` 或 EOF、非法 token 前换行）。
-   - 支持 ES2026 显式资源管理语法：`using x = expr` 与 `await using x = expr`（含 `for (using x of list)` / `for await (await using x of list)`），块顶层位置校验（非块顶层抛 `SyntaxError`）与 ASI 边界（`using` 后禁止换行接标识）。
-   - 严格区分函数声明/块级函数/`let`/`const`/`class`、`for..in`/`for..of`/`for await..of` 头部消歧、`switch`/`try-catch-finally`（含 ES2019 无绑定 `catch {}`）。
-   - 解析 `"use strict"` 指令序言并检查 `with`/八进制/保留字/`eval`/`arguments` 绑定等早期错误。
-4. **类与私有成员（`class.rs`）**：
-   - 支持 `class extends`、方法、getter/setter、计算属性名、公共实例/静态字段、`#private` 字段/方法/getter/setter（收集类作用域私有符号表校验未声明私有访问）、`static { ... }` 静态初始化块、以及 `#x in obj` 品牌检查。
-5. **ES Module 与 Import Attributes（`module.rs`）**：
-   - 支持全部 `import` / `export` 变体（默认、命名、命名空间 `* as ns`、重导出 `export * from`、`export { a as default }`）、ES2025 **Import Attributes**（`import data from "./x.json" with { type: "json" }` 与 `import("./x.json", { with: { type: "json" } })`）以及模块顶层 `await` 标记。
-6. 维护递归深度上限 `MAX_PARSE_DEPTH`（如 512），恶意深嵌套源码返回结构化 `SyntaxError` 而绝不栈溢出。
+1. **Pratt 解析器与 Cover Grammar（`expr.rs`, `pattern.rs`）**：
+   - 18 级运算符优先级、右结合与指数左值禁用一元（`-2 ** 2` 抛 `SyntaxError`）、可选链禁跟标签模板。
+   - `parse_assignment_target` 线性将 `ObjectLit`/`ArrayLit` 转为 `Pat`；精确追踪 `CoverInitializedName`（`({ a = 1 })` 未转化为赋值/箭头参数则必报 `SyntaxError`）；禁止 `([a]) = [1]`、`async [no LT] (...) =>` 与 `=>` 前 `[no LT]` 违反规则。
+2. **语句、ASI 与精确 ES2026 `using`/`await using`（`stmt.rs`）**：
+   - 精准实现 ECMA-262 三条 ASI 规则与 `for (async of ...)` 禁制。
+   - **`using` / `await using` 精确规则**：合法作用域为 **`Block`、`Module` 顶层、`FunctionBody`、`ClassStaticBlock` 与 `switch` `CaseClause`**（禁止于 `Script` 顶层、单语句分支 `if (c) using x = y`、`for-in` 与 `export using`）；仅限 `BindingIdentifier`（禁解构）且普通声明必带初始化器（`for (using x of y)` 除外）；上下文关键字语义（`for (using of y)`、`using = 1`、`using\nx = 1` 合法作普通标识符）；`await [no LT] using [no LT] BindingIdentifier`。
+3. **类与私有成员（`class.rs`）**：
+   - 完整支持 `#private` 字段/方法/访问器、`static {}`（内禁 `await`/`yield`）、`#x in obj` 品牌检查；Early Errors 拦截 `#constructor`、未声明 `#x`、`(#x) in obj` 与 `delete obj.#x`。
+4. **ES Module 与 Import Attributes（`module.rs`）**：
+   - 支持 `import ... from "..." [no LT] with { type: "json" | "text" }`、**重导出 `export ... from "..." [no LT] with { ... }`**（`with` 前严格 `[no LT]`）、动态 `import(x, { with: ... })`（重复属性键抛 `SyntaxError`）与 `Module` 顶层 `await` 标记（严格区别参数默认值内禁 `await`/`yield`）。
+5. **递归安全与 Annex B 边界**：
+   - 考虑 Debug 构建栈帧体积（2–4 KiB）与 Windows 默认 1 MiB 栈限制，锁定 **`MAX_PARSE_DEPTH = 256`** 并为冷报错路径标 **`#[inline(never)]`**；同步对齐 `issue/index.md` 的 Annex B 取舍清单。
 
 ## 三、相对参考路径
 
 - `./crate/rejs_parse/src/`
 - `./skill/rust.md`
-- `../git/quickjs/quickjs.c`
+- `../git/brimstone/src/js/parser/parser.rs`
 - `../git/hermes/lib/Parser/JSParserImpl.cpp`
 
 ## 四、验收标准与执行命令
 
-1. 单元测试覆盖：ASI 全分支、箭头函数 Cover Grammar 与嵌套默认解构、`class` `#private` 静态块、ESM 全导出组合、深度 10000 层嵌套括号安全报错不崩栈、Early Errors（如重复 `let`、非法 `break`/`continue`、`await` 在同步函数内）。
+1. 单元测试覆盖：`using`/`await using` 全合法/非法位置与 `using of y`、`export ... with { ... }`、CoverInitializedName 残留报错、`async function f(x = await 1)` / `delete obj.#x` / `(#x) in obj` Early Error、10000 层嵌套安全返错。
 2. 运行 `./sh/clippy.sh` 与 `./test.sh` 全绿通过。

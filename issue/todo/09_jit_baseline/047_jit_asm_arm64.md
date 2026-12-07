@@ -6,18 +6,18 @@
 
 ## 一、背景与动机
 
-Apple Silicon（macOS ARM64）与移动端/Linux ARM64 是 `rejs` 的核心目标平台。手写紧凑的 32-bit 定长 AArch64 指令编码器仅需数百行强类型 Rust 代码，编译开销趋近于零，并能为 NaN-boxing 位掩码检测、`i32` 溢出跳转（`adds`/`b.vs`）和双精度浮点生成最精简的机器指令。
+Apple Silicon（macOS ARM64）与 ARM64 服务器是 `rejs` 在 `zoo.js.org` 冲刺第一的主力架构。手写强类型 32-bit 定长 AArch64 编码器不仅支撑 Tier-2 Sparkplug 基线 JIT，后续也被 `rejs_opt`（`075`）与 `regex_jit`（`077`）直接复用。本单显式封堵 `SP`/`XZR` 编码碰撞、`tbz` ±32 KiB 跳距溢出与 Linux ARM64 I-Cache 等所有硬件坑点。
 
 ## 二、核心设计与规范要求
 
-1. 定义强类型寄存器枚举 `ArmReg(u8)`（`X0..X30`/`SP`/`XZR`）与浮点寄存器 `ArmFReg(u8)`（`D0..D31`）、条件码 `Cond`（`Eq`/`Ne`/`Lt`/`Le`/`Gt`/`Ge`/`Vs`/`Vc`/`Hi`/`Ls`）及标签 `LabelId(u32)`。
-2. 实现基线 JIT 所需全部精简编码指令（严格查 ARMv8-A 手册位域，编译期 `const` 辅助掩码校验寄存器范围）：
-   - 数据移动与宽立即数构造：`mov_reg`、`movz`/`movk`（16-bit 分段加载 64-bit NaN-box 标签常量或绝对慢路径地址）、`adr`。
-   - 整数与位运算（32/64-bit）：`add`/`adds`/`sub`/`subs`/`mul`/`sdiv`/`and`/`ands`/`orr`/`eor`/`lsl`/`lsr`/`asr`/`ubfx`/`bfi`/`sxtw`/`cmp`/`tst`。
-   - 内存访存：`ldr`/`str`（带立即数偏移 `regs[idx * 8]`）、`ldp`/`stp`（栈帧保存与恢复，严格保证 16 字节栈对齐）、`ldrb`/`strb`。
-   - IEEE-754 双精度浮点：`fmov_to_f64`/`fmov_from_f64`、`scvtf`、`fcvtzs`、`fadd`/`fsub`/`fmul`/`fdiv`/`fcmp`。
-   - 控制流与回填：`b`、`b_cond`、`cbz`/`cbnz`、`tbz`/`tbnz`（单条指令检测 64-bit 标签特定 bit！）、`blr`、`ret`；维护 `Label` 前向引用表并在 `bind_label` 时精确回填 14/19/26-bit PC 相对偏移。
-3. 编写逐指令二进制编码与反汇编/权威机器码字对齐测试，防止任何一条编码位偏移错误。
+1. **强类型分离 `SP` 与 `XZR`**：
+   - `ArmReg` 编码必须用独立构造/类型区分通用寄存器、**栈指针 `SP`** 与 **零寄存器 `XZR`**（两者机器码同为 31 但语义随指令截然不同，编译器静态防混用！），配合 `ArmFReg(u8)`（`D0..D31`）与包含无序 `NaN` 浮点条件码的 `Cond`。
+2. **完整指令编码与长偏移保护**：
+   - 数据与 64-bit 常量：**`movz` / `movk`** 4 条以内构造任意 64 位慢路径绝对地址或 NaN-box 常量（禁止对跨块绝对慢路径地址使用仅有 ±1 MiB 范围的 `adr`！）。
+   - 算术/逻辑/位操作：`add`/`adds`/`sub`/`subs`/`mul`/`sdiv`/`and`/`ands`/`orr`/`eor`/`lsl`/`lsr`/`asr`/`ubfx`/`bfi`/`sxtw`/`cmp`/`tst`。
+   - 内存访存：`ldr`/`str`（access **`reg_base[idx * 8]`**，当 `idx >= 4096` 超出比例无符号立即数上限时自动降级 `movz + reg-offset ldr`！）、`ldp`/`stp`（强校验 16B 栈对齐）、`ldrb`/`strb`/`strb [base, idx]`（供卡片表写屏障使用！）。
+   - 双精度 `f64`：`fmov`/`scvtf`/`fcvtzs`/`fadd`/`fsub`/`fmul`/`fdiv`/`fcmp`（正确区分 `NaN` 无序条件）。
+   - 控制流与安全跳转回填：针对 **`tbz`/`tbnz` 仅 ±32 KiB 跳距限制**，冷慢路径远跳统一使用 `tst + b.ne`（±1 MiB）或自动生成中继跳转桩（Veneer），`b`/`b_cond`/`cbz`/`cbnz`/`blr`/`ret` 维护前向回填表。
 
 ## 三、相对参考路径
 
@@ -27,5 +27,5 @@ Apple Silicon（macOS ARM64）与移动端/Linux ARM64 是 `rejs` 的核心目�
 
 ## 四、验收标准与执行命令
 
-1. 单元测试逐条比对常用指令的 32-bit `u32` 机器码与标准 AArch64 汇编器十六进制编码一致；在 Apple Silicon 本机生成一段含循环累加、`tbz` 分支与函数调用的小机器码直接调用验证结果。
+1. 单元测试逐条比对生成 32-bit `u32` 机器码与官方 ARMv8 汇编解码一致，重点涵盖：`SP` vs `XZR` 区别、`reg_idx >= 4096` 溢出口径、`> 32 KiB` 大偏移冷跳转回填、`movz/movk` 64-bit 地址调用、以及本机生成循环累加+浮点 `fcmp NaN` 调用验证。
 2. `./sh/clippy.sh` 与 `./test.sh` 全绿通过。

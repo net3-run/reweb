@@ -1,33 +1,36 @@
 # 055 基于 temporal_rs 实现 Temporal.Now、Instant、Duration 与 Plain 类型
 
 目标包: `rejs_temporal`
-目标文件: `crate/rejs_temporal/{Cargo.toml,clippy.toml}`, `crate/rejs_temporal/src/{lib.rs,error.rs,now.rs,instant.rs,duration.rs,plain.rs}`
+目标文件: `crate/rejs_temporal/Cargo.toml`, `crate/rejs_temporal/src/{lib.rs,error.rs,now.rs,instant.rs,duration.rs,plain.rs}`
 前置依赖: `033`, `039`
 
 ## 一、背景与动机
 
-TC39 Temporal 已进入 Stage 4 并在三大浏览器推进落地，是解决 `Date` 可变性、夏令时与历法缺陷的现代标准。V8（Chromium）与 Boa 均已采用纯 Rust 的 `temporal_rs`（基于 ICU4X 日历与零拷贝 IANA TZDB）。`rejs` 作为原生 Rust 引擎，直接接入 `temporal_rs` 甚至可跳过 V8 的 Diplomat C++/Rust FFI 胶水开销，并以 `../git/quickjs/temporal/` 对照 JS API 绑定与错误细节。
+V8（Chrome）与 Boa 均已选用纯 Rust 的 `temporal_rs` 实现 TC39 Temporal，但注意两个关键工程细节：① 根 `clippy.toml` 仅约束本 crate 源码而不扫第三方包内部，**单线程绑定 `rejs_temporal` 严禁新建豁免锁/原子的 `clippy.toml`**；② Nursery GC 不执行 `Drop`，所有堆分配的 Temporal 对象内部不得持有泄漏的堆外 `String`/`Vec`（`!needs_drop::<T>()` 静态保证），并且必须补齐 `epochMilliseconds`/`sign`/`blank`/`withPlainTime`/`withCalendar`/`era*`/`weekOfYear`/`valueOf()` 抛 `TypeError`/`toLocaleString()`（无 `intl` 时回退 `toString()`）。
 
 ## 二、核心设计与规范要求
 
-1. **包依赖与单线程隔离（`Cargo.toml`, `clippy.toml`）**：
-   - 使用 `cargo add -p rejs_temporal temporal_rs` 添加依赖；`clippy.toml` 豁免底层库内部同步项，严格保留 6 条 `std` HashMap/Set 禁用项。
-   - 定义轻量化宿主体 `TemporalHostProvider` 适配 `Vm` 系统时钟与局部时区。
+1. **纯净无锁依赖与宿主时钟/TZDB 提供者（`Cargo.toml`, `now.rs`）**：
+   - 使用 **`cargo add -p rejs_temporal temporal_rs --no-default-features --features compiled_data,sys`** 与 `timezone_provider`；预留可选特性 **`temporal-fs-tzdb`**（借助 `timezone_provider::FsTzdbProvider` 加载外部 TZDB）。
+   - 严禁创建 `crate/rejs_temporal/clippy.toml`（与 `001r1` 对齐）；`TemporalHostProvider` 通过可注入纯函数指针钩子提供毫秒/纳秒时钟与时区覆盖。
+   - **GC `needs_drop == false` 铁律**：所有 Temporal 堆细胞内时区/日历标识统一存 **`AtomId`** 或纯值枚举（`!needs_drop::<JsTemporalCell>()`），防止 Nursery Bump 复位泄漏堆外字符串！
 2. **`Temporal.Now` 与 `Instant`（`now.rs`, `instant.rs`）**：
-   - `Temporal.Now.{instant,timeZoneId,zonedDateTimeISO,plainDateISO,plainTimeISO,plainDateTimeISO}`。
-   - `Temporal.Instant`（纳秒级精确 `i128` 封装，`from`/`fromEpochMilliseconds`/`fromEpochNanoseconds`/`compare`、`add`/`subtract`/`until`/`since`/`round`/`equals`/`toZonedDateTimeISO`/`toJSON`/`toString`）。
+   - `Now.{instant,timeZoneId,zonedDateTimeISO,plainDateISO,plainTimeISO,plainDateTimeISO}`。
+   - `Instant`：属性 **`epochMilliseconds`**、**`epochNanoseconds`**；方法 `from`/`fromEpochMilliseconds`/`fromEpochNanoseconds`/`compare`、`add`/`subtract`/`until`/`since`/`round`/`equals`/`toZonedDateTimeISO`/`toJSON`/`toString`/**`toLocaleString`**/**`valueOf()`（严格抛 `TypeError`！）**。
 3. **`Temporal.Duration`（`duration.rs`）**：
-   - 完整支持 10 个时间单位（`years..nanoseconds`）、`from`/`compare`、`with`/`negated`/`abs`/`add`/`subtract`/`round`/`total`/`toJSON`/`toString`，精确处理平衡（balancing）与相对基准 `relativeTo` 校验。
-4. **全套 `Plain*` 不可变时间类型（`plain.rs`）**：
-   - `Temporal.PlainDate`、`Temporal.PlainTime`、`Temporal.PlainDateTime`、`Temporal.PlainYearMonth`、`Temporal.PlainMonthDay`：统一通过紧凑的 GC 托管枚举或 `HostOpaque` payload 封装内部不可变 Rust 值，共享属性访问器（`calendarId`, `year`, `month`, `day`, `hour`...）与方法（`from`, `compare`, `with`, `add`, `subtract`, `until`, `since`, `round`, `equals`, `toPlain*`, `toZonedDateTime`, `toString`）。
+   - 10 单位字段、**`sign`**、**`blank`**、`from`/`compare`、`with`/`negated`/`abs`/`add`/`subtract`/`round`/`total`/`toJSON`/`toString`/**`toLocaleString`**/**`valueOf()`（抛 `TypeError`）**。
+4. **全套 `Plain*` 不可变类型（`plain.rs`）**：
+   - `PlainDate`、`PlainTime`、`PlainDateTime`、`PlainYearMonth`、`PlainMonthDay`：补齐全部 getter（含 **`era`**、**`eraYear`**、**`weekOfYear`**、**`yearOfWeek`**、`daysInWeek`/`daysInMonth`/`daysInYear`/`monthsInYear`/`inLeapYear`）、**`withPlainTime`**（`PlainDate`/`PlainDateTime`）、**`withCalendar`**、`toJSON`、`valueOf()` 抛 `TypeError`，以及 **`toLocaleString()`**（经 `IntlHookTable` 委托格式化，当 `!intl` 特性未启用时按规范回退 `toString()`）。
 
 ## 三、相对参考路径
 
 - `./crate/rejs_temporal/src/`
 - `./skill/rust.md`
+- `./issue/compat_matrix.nt`
 - `../git/quickjs/temporal/`
 
 ## 四、验收标准与执行命令
 
-1. 单元测试校验：`Instant` 纳秒运算与溢界 `RangeError`、`Duration.round({ largestUnit: 'days', relativeTo })`、`PlainDate` ISO 与非公历（如 `chinese` / `islamic-civil`）增减、`PlainDateTime` RFC 9557 字符串解析与格式化。
-2. `./sh/clippy.sh` 与 `./test.sh` 全绿通过。
+1. 验证 `crate/rejs_temporal/clippy.toml` 不存在且编译期断言 `!needs_drop::<JsTemporalCell>()` 通过。
+2. 单元测试覆盖：`Instant.epochMilliseconds`/`epochNanoseconds`、`Duration.{sign,blank}`、全部 8 类 `.valueOf()` 抛 `TypeError`、无 `intl` 时 `.toLocaleString() === .toString()`、`era`/`weekOfYear`/`withPlainTime`/`withCalendar` 与非公历增减。
+3. `./sh/clippy.sh` 与 `./test.sh` 全绿通过。

@@ -1,4 +1,4 @@
-# 030 实现 RegExp、RegExp.escape 与每 Realm 编译缓存
+# 030 实现 RegExp、FastProtoGuard、RegExp.escape 与每 Realm 缓存
 
 目标包: `rejs_builtin`
 目标文件: `crate/rejs_builtin/src/regexp.rs`
@@ -6,27 +6,28 @@
 
 ## 一、背景与动机
 
-将 `rejs_regex` 绑定到 ECMAScript `RegExp` 内建构造器、`RegExp.prototype` 符号协议及 `String` 联动方法，并实现三大浏览器均已支持的 `RegExp.escape()`（ES2025）。同时在 `Realm` 上维护小型正则编译 LRU 缓存，避免循环中重复 `new RegExp(pattern, flags)` 重新编译 DFA/字节码。
+将 `rejs_regex` 绑定至 ECMA-262 `RegExp` 构造器与协议方法、`RegExp.escape()`（ES2025）以及与 `String.prototype.{match,matchAll,replace,replaceAll,search,split}` 的完整联动；同时吸收 `../git/brimstone/src/js/runtime/regexp/fast_proto_guard.rs` 经验，利用 `ValidityCell` 在原型未被篡改时让 `String` 与 `RegExp.prototype.test` 走免数组分配与免动态查表快路径。
 
 ## 二、核心设计与规范要求
 
-1. **`RegExp` 构造与静态方法**：
-   - `new RegExp(pattern, flags)`、`RegExp(re)` 规范化（含处理 `Symbol.match` 与已有 `RegExp` 覆盖 `flags` 语义）。
-   - ES2025 **`RegExp.escape(str)`**：按规范转义首字符十进制数字/ASCII 字母、语法元字符、`SyntaxCharacter`、控制字符与空白/行终结符，确保可安全拼入动态正则。
-   - 接入每 Realm 编译缓存（`ihash` 键值 `(pattern_str, flags)`，容量如 64 项固定环槽），命中直接复用已编译正则字节码与预过滤状态。
-2. **`RegExp.prototype` 属性与方法**：
-   - 访问器：`source`、`flags`（按固定字母序 `dgimsuvy` 排列）、`global`/`ignoreCase`/`multiline`/`dotAll`/`unicode`/`unicodeSets`/`sticky`/`hasIndices`。
-   - 核心方法：`exec`（更新 `lastIndex`、写入具名捕获 `.groups` 与 `/d` 标志的 `.indices` 与 `.indices.groups`）、`test`（对无捕获需求的简单正则跳过数组构造快路径！）。
-   - 全部 5 个 Well-Known Symbol 协议方法：`[Symbol.match]`、`[Symbol.matchAll]`（返回懒迭代器）、`[Symbol.replace]`（支持 `$$`/`$&`/`$\``/`$'`/`$n`/`$<name>` 与替换函数）、`[Symbol.search]`、`[Symbol.split]`。
+1. **`RegExp` 构造、静态方法与编译缓存**：
+   - `new RegExp(pattern, flags)`、`RegExp(re)` 规范化及 **`RegExp[Symbol.species]`**。
+   - **ES2025 `RegExp.escape(str)`**：按规范仅对首字符 ASCII 字母/十进制数字做 `\xNN` 转义，并完整转义 `SyntaxCharacter`、`ControlEscape`、空白/行终结符与**孤立 UTF-16 代理项**。
+   - 每 Realm 固定大小单线程不可变编译缓存（`ihash` 环槽命中 `(pattern_atom_or_slice, flags)` -> `CompiledRegex` 不可变句柄，绝不共享可变 DFA 状态或引入 `Mutex`）。
+2. **`RegExp.prototype` 访问器、快路径 `FastProtoGuard` 与符号方法**：
+   - 全部标志访问器与 `source`、`flags`（按 `dgimsuvy` 字典序）及 **`RegExp.prototype.toString()`**。
+   - `exec`（`/d` 标志 `.indices` & `.indices.groups`、重名捕获组聚合、`/g`/`/y` `lastIndex` 及合法代理对步进 `AdvanceStringIndex`）。
+   - `test`：当且仅当 **`RegExp.prototype.exec` 与实例自身 `exec` 未被覆写** 时走免数组分配 Lazy DFA 快路径；若被脚本覆写 `exec` 则按规范委托自定义 `exec`！
+   - 完整实现 `[Symbol.match]`/`[Symbol.matchAll]`/`[Symbol.replace]`/`[Symbol.search]`/`[Symbol.split]`，并借 `FastProtoGuard`（绑定 `ValidityCell`）加速未篡改 `RegExp.prototype` 时的 `String.prototype.{match,replace,search,split}` 联调（替换函数重入时遵循 `HandleScope` 根保护）。
 
 ## 三、相对参考路径
 
 - `./crate/rejs_builtin/src/`
 - `./skill/rust.md`
-- `../git/quickjs/quickjs.c`
-- `../git/hermes/lib/VM/JSRegExp.cpp`
+- `../git/brimstone/src/js/runtime/regexp/fast_proto_guard.rs`
+- `../git/brimstone/src/js/runtime/intrinsics/regexp_prototype.rs`
 
 ## 四、验收标准与执行命令
 
-1. 单元测试覆盖：`/g` 与 `/y` `lastIndex` 推进边界、`test()` 无全局标志免分配、`hasIndices` (`/d`) `indices.groups` 精确偏移、`RegExp.escape` 全边界字符与代理项转义、`String.prototype.replaceAll` 与正则协议联动。
+1. 单元测试验证：`RegExp.prototype.toString()`、`RegExp[Symbol.species]`、`RegExp.escape("foo_123")` 首字符与孤立代理转义、`test()` 在覆盖 `re.exec = ...` 时正确退回规范路径、`FastProtoGuard` 在修改 `RegExp.prototype[Symbol.match]` 后自动失效、与 `025` `String` 全方法联调。
 2. 运行 `./sh/clippy.sh` 与 `./test.sh` 全绿通过。

@@ -1,4 +1,4 @@
-# 048 实现零依赖手写 x86_64 原生汇编编码器
+# 048 实现零依赖手写 x86_64 原生汇编编码器（含 Win64 ABI）
 
 目标包: `rejs_jit`
 目标文件: `crate/rejs_jit/src/asm/x64.rs`
@@ -6,17 +6,17 @@
 
 ## 一、背景与动机
 
-为保障 Windows（`miniblink132` 桌面主力平台）与 Linux x86_64 服务器同样享有 Tier 2 基线 JIT 加速，需手写轻量零依赖 x86_64 指令编码器，覆盖通用整数 ALU、SSE2 双精度标量浮点、REX/ModRM/SIB 寻址以及短/长相对分支回填。
+x86_64（Linux/macOS System V AMD64 与 Windows Microsoft x64）同样需要完整可复用的原生指令编码器，同时供 Tier-2 基线 JIT、Tier-3 `rejs_opt`（`075`）与 `regex_jit`（`077`）共享。本单集中攻克 ModRM/SIB 硬件特例、`ucomisd NaN` 条件标志及 Win64 调用约定保存寄存器的所有细节。
 
 ## 二、核心设计与规范要求
 
-1. 定义 `X64Reg(u8)`（`Rax..R15`）、`XmmReg(u8)`（`Xmm0..Xmm15`）、条件码 `Cc` 与 `LabelId(u32)`。
-2. 统一提取 `emit_rex`、`emit_modrm_disp`、`emit_modrm_sib` 辅助方法（零重复位拼装逻辑），实现基线 JIT 所需指令：
-   - 移动与 64-bit 常量：`mov_rr`、`mov_ri64`、`mov_rm`（`[base + disp32]` 访问 `regs[idx * 8]`）、`mov_mr`、`movzx`/`movsx`、`push`/`pop`、`lea`。
-   - ALU（32/64-bit）：`add`/`sub`/`imul`/`cdq_idiv`/`and`/`or`/`xor`/`shl`/`shr`/`sar`/`cmp`/`test`/`jo`（利用 x86 硬件 `OF` 溢出标志零开销检测 `i32` 加减乘溢出！）。
-   - SSE2 标量 `f64`：`movq_to_xmm`/`movq_from_xmm`、`cvtsi2sd`/`cvttsd2si`、`addsd`/`subsd`/`mulsd`/`divsd`/`ucomisd`。
-   - 控制流：`jmp_rel32`、`jcc_rel32`、`call_reg`、`ret`，支持前向 `Label` 偏移回填（`patch_rel32`）。
-3. 注意调用约定适配：同时支持 System V AMD64（Linux/macOS）与 Microsoft x64（Windows 32-byte shadow space 与不同参数寄存器）的极简序言/尾声宏切换。
+1. 定义 `X64Reg(u8)`（`Rax..R15`）、`XmmReg(u8)`（`Xmm0..Xmm15`）、完整条件码 `Cc`（含奇偶/无序标志 **`Jp` / `Jnp`** 处理 **`ucomisd` 遇 `NaN` 置 `ZF=PF=CF=1`**！）与 `LabelId(u32)`。
+2. 统一提取 `emit_rex`、`emit_modrm_disp`、`emit_modrm_sib` 辅助函数（彻底覆盖 **`RBP`/`R13` 无偏移需强制编码 `[mod=01, disp8=0]`** 及 **`RSP`/`R12` 基址必须插入 SIB `0x24`** 硬件陷阱！）：
+   - 访存 **`reg_base[idx * 8]`**（`mov_rm` / `mov_mr`）、`movzx`/`movsx`、`mov_ri64`、`lea`、`push`/`pop`。
+   - ALU：`add`/`sub`/`imul`/`cdq`/`idiv`（精确生成带溢出检测的 `jo`）/位运算/`cmp`/`test`/`mov byte [reg], imm8`（卡片写屏障）。
+   - SSE2 `f64`：`movq`/`cvtsi2sd`/`cvttsd2si`/`addsd`/`subsd`/`mulsd`/`divsd`/`ucomisd`。
+   - 控制流：`jmp_rel32`、`jcc_rel32`、`call_reg`、`ret` + 前向偏移回填。
+3. **双调用约定序言/尾声**：同时实现 System V AMD64 与 **Microsoft x64**（32-byte shadow space + **额外保存/恢复 `XMM6..XMM15` 与 `RDI`/`RSI`**）。
 
 ## 三、相对参考路径
 
@@ -26,5 +26,5 @@
 
 ## 四、验收标准与执行命令
 
-1. 单元测试逐条比对生成字节码与标准 x86_64 编码（涵盖高位寄存器 `R8..R15` REX.B/R 扩展、负偏移 ModRM、`jo` 溢出分支与 `ucomisd`）。
+1. 单元测试逐条比对编码字节序：`RBP`/`R13` 与 `RSP`/`R12` 寻址特例、`R8..R15` REX 扩展、`XMM6..XMM15` Win64 序言/尾声、以及 `ucomisd` `NaN` `Jp` 无序条件分支。
 2. `./sh/clippy.sh` 与 `./test.sh` 全绿通过。

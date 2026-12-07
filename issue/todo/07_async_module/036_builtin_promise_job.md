@@ -1,35 +1,32 @@
-# 036 实现环缓冲 JobQueue、Promise A+ 与 DisposableStack
+# 036 实现核心 Promise + 环缓冲 JobQueue 与 DisposableStack
 
 目标包: `rejs_vm`, `rejs_builtin`
-目标文件: `crate/rejs_vm/src/job.rs`, `crate/rejs_builtin/src/promise.rs`
-前置依赖: `028`, `035`
+目标文件: `crate/rejs_vm/src/{job.rs,promise_core.rs}`, `crate/rejs_builtin/src/{promise.rs,disposable.rs}`
+前置依赖: `028`, `031`, `032`, `035`
 
 ## 一、背景与动机
 
-`Promise` 与微任务调度直接连接 Blink 事件循环（`miniblink132` 专用的 `JS_ExecutePendingJob` 带 `JSRunJobPendingCb` 钩子）和前端异步控制流。同时，三大浏览器均已支持的 `Promise.try()`、`Promise.withResolvers()` 与显式资源管理对象 `DisposableStack` / `AsyncDisposableStack` 也在本单统一落地。
+由于 `rejs_vm` 的 `async`/`await`（`037`）与 ESM TLA / `import()`（`038`）都必须在 `rejs_vm` 内部直接创建、决议并链式挂接 `Promise`，若将 `Promise` 状态机留在上层 `rejs_builtin` 会造成严重循环依赖。本单将基于 `rejs_object::JsPromise` 的**核心 `Promise` 状态机与微任务环缓冲 `JobQueue` 统一下沉进 `rejs_vm`**，上层 `rejs_builtin` 仅保留 JS API 绑定与 `DisposableStack` 构造器；并在此完成 `FinalizationRegistry` 与 `Atomics.waitAsync` 异步 Promise 的全链路联调。
 
 ## 二、核心设计与规范要求
 
-1. **零分配环缓冲微任务队列（`job.rs`）**：
-   - 使用 `VecDeque<PendingJob>` 管理待执行微任务（记录 `realm: RealmId`、`func: Value`、`arg_li: SmallArgStorage`），GC 自动扫描队列内强引用。
-   - 暴露 `run_pending_jobs(pre_post_cb)`，在每个任务前后按需触发宿主钩子（精确支持 `miniblink132` 的 `is_pre_call` 回调语义以配合 Chromium V8 MicrotaskScope）。
-   - 支持未处理拒绝追踪器 `HostPromiseRejectionTracker(realm, promise, reason, is_handled)`，微任务队列清空后若仍有无 `catch` 句柄的 Rejected Promise 则上报宿主。
-2. **完整 `Promise` A+（`promise.rs`）**：
-   - 内部状态机：`Pending { fulfill_reactions, reject_reactions }`、`Fulfilled(Value)`、`Rejected { reason, is_handled }`；单次决议幂等保证与 `thenable` 安全解包（防无限递归与 getter 仅读一次）。
-   - 原型方法：`then`、`catch`、`finally`。
-   - 静态方法：`resolve`、`reject`、`all`、`allSettled`、`race`、`any`（抛 `AggregateError`）、**`withResolvers()`** 与 ES2025 **`Promise.try(fn, ...args)`**。
-3. **显式资源管理栈对象（可并入 `promise.rs` 或拆独立小函数）**：
-   - `DisposableStack`（`use`/`adopt`/`defer`/`dispose`/`move`/`disposed`/`[Symbol.dispose]`）与 `AsyncDisposableStack`（`use`/`adopt`/`defer`/`disposeAsync`/`move`/`disposed`/`[Symbol.asyncDispose]`），按 LIFO 逆序释放并在多重抛错时链式封装为 `SuppressedError`。
+1. **零 `dyn` 微任务队列与 `promise_core`（`rejs_vm/src/{job.rs,promise_core.rs}`）**：
+   - `VecDeque<PendingJob>`（记 `realm`、`func`、`arg_li`，GC 全扫强根）。
+   - 提供通用函数指针回调 **`JobHook { before_job, after_job, opaque }` 与 `drain_job_queue(hook)`**（禁用复数 `run_pending_jobs`；彻底剥离 QuickJS `JS_ExecutePendingJob`/`JSRunJobPendingCb` 命名；作业边界自动触发 `Heap::clear_kept_objects()` 清空 `WeakRef` `KeepDuringJob`！）。
+   - 支持未处理拒绝追踪 `HostPromiseRejectionTracker`；核心状态机使用单数集合命名 **`fulfill_reaction_li`**、**`reject_reaction_li`**，实现 `promise_new`/`promise_resolve`/`promise_reject`/`perform_promise_then`。
+2. **`Promise` A+ JS API（`rejs_builtin/src/promise.rs`）**：
+   - 薄绑定委托 `rejs_vm::promise_core`：`then`/`catch`/`finally`、`resolve`/`reject`/`all`/`allSettled`/`race`/`any`/`withResolvers`/`Promise.try`，遵循 `HandleScope` 根保护；并接通 `031` `FinalizationRegistry` 清理任务与 `032` `Atomics.waitAsync` 异步 `{ async: true, value: promise }` 联调！
+3. **`DisposableStack` 与 `AsyncDisposableStack`（`rejs_builtin/src/disposable.rs`）**：
+   - 完整实现 `use`/`adopt`/`defer`/`dispose`/`disposeAsync`/`move`/`disposed`/`[Symbol.dispose]`/`[Symbol.asyncDispose]`，LIFO 逆序销毁并将多重异常封装为 `SuppressedError`。
 
 ## 三、相对参考路径
 
 - `./crate/rejs_vm/src/`
 - `./crate/rejs_builtin/src/`
 - `./skill/rust.md`
-- `../git/quickjs/quickjs.c`
-- `../git/miniblink132/quickjs/quickjs.h`
+- `../git/brimstone/src/js/runtime/{promise_object.rs,tasks.rs}`
 
 ## 四、验收标准与执行命令
 
-1. 单元测试验证：`Promise` 微任务 FIFO 序、嵌套 `thenable` 解包、`Promise.try` 同步抛错自动转为 Rejected、`Promise.any([])` 抛 `AggregateError`、未捕获拒绝再补 `.catch()` 时触发 `is_handled = true`、`DisposableStack` LIFO 释放与 `SuppressedError` 链。
+1. 单元测试验证：`Promise` FIFO 微任务序、`KeepDuringJob` 在 `drain_job_queue` 期间保留并在清队后释放 `WeakRef`、`FinalizationRegistry` 清理任务触发、`Atomics.waitAsync` 异步 Promise 唤醒、`Promise.try`/`any` 与 `DisposableStack` LIFO + `SuppressedError`。
 2. 运行 `./sh/clippy.sh` 与 `./test.sh` 全绿通过。

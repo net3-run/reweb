@@ -1,35 +1,37 @@
-# 020 实现 4-Way 多态内联缓存（PIC）与原型负匹配属性访问
+# 020 实现 ValidityCell 4-Way PIC 与 ECMA-262 MOP/Proxy 核
 
 目标包: `rejs_vm`
-目标文件: `crate/rejs_vm/src/{pic.rs,op_prop.rs}`
+目标文件: `crate/rejs_vm/src/{pic.rs,op_prop.rs,mop.rs,proxy_ops.rs}`
 前置依赖: `019`
 
 ## 一、背景与动机
 
-在面向对象代码与前端框架（如 React 组件树、`richards`/`deltablue`）中，属性访问占运行时总开销的 30%-50%。QuickJS 完全没有指令站点内联缓存；Hermes 仅提供单槽（Monomorphic）缓存，遇到 2-4 种形态（如不同 DOM 节点或 AST 节点）即频繁失效退化。本单在每个 `RuntimeCode` 上分配紧凑 **4-Way 多态内联缓存（PIC）**，并结合 Hermes 原型负匹配与 Shape 转换写缓存，使单态与常见多态访问全部收敛到 O(1) 槽位直读/直写。
+属性访问与对象元对象协议（MOP）是 OOP 负载（`Richards`/`DeltaBlue`/`Box2D`/`TypeScript`）的胜负手。本单在继承 4-Way 多态内联缓存的基础上落地两项决定性修正：① 用 `../git/brimstone` 的 **`ValidityCell` 细粒度级联原型守卫** + `Shape` 不可缓存不变式（将 `is_extensible`/`has_interceptor`/`is_proxy`/`is_dict` 锁在 `ShapeId` 转移上）修补全部 PIC 越界/失效/冻结绕过漏洞；② 把 ECMA-262 **13 个内部 MOP 方法与 `JsProxy` 陷阱不变量校验器**直接放在 `rejs_vm/src/{mop.rs,proxy_ops.rs}`（读取 `rejs_object::JsProxy`），彻底切断 `rejs_vm <-> rejs_builtin` 循环依赖。
 
 ## 二、核心设计与规范要求
 
-1. **4-Way `ReadPicEntry`（4 个条目轮换缓存）**：
-   - 每条缓存项保存：`shape_id: ShapeId`、`holder_proto_epoch: u32`、`slot_idx: u16`、`kind: PicReadKind`（`OwnInline`、`OwnOverflow`、`ProtoInline(depth)`、`ProtoAccessor`、`NegativeNotFound`）。
-   - 借鉴 Hermes `negMatchClazz` 思想：当读取来自原型链上的方法（如 `arr.push` 或 `obj.toString`）或不存在的属性时，同时记录接收者自身 `shape_id` 与原型链 `proto_epoch`，下次命中时 **1 次比较接收者 Shape + 1 次全局原型 Epoch 整数比较** 即可跳过整条原型链遍历直取方法。
-2. **4-Way `WritePicEntry`（覆盖写与转换写）**：
-   - 覆盖已有可写数据属性：校验 `shape_id` 匹配 + 属性非只读/非访问器，直接写入 `inline_slot[slot]` 或 `overflow[slot]`（同时触发老生代写屏障）。
-   - 新增属性（Transition Add-Cache）：缓存 `(src_shape_id, dst_shape_id, new_slot_idx)`，只要源 `ShapeId` 与原型 `proto_epoch` 未被破坏（原型无同名只读/setter），直接切换对象 `shape_id = dst_shape_id` 并写槽位，跳过重新查转移树。
-3. **`GlobalPicEntry`**：
-   - 缓存全局对象属性槽位与 `global_epoch`，加速未加限定的全局内建/函数访问（如 `Math`、`Object`、全局函数）。
-4. **慢路径透明穿透**：
-   - 遇到 `ExoticInterceptor`（Blink DOM 拦截器）、`Proxy`、`Accessor`（getter/setter）、不可写属性严格模式抛 `TypeError` 或超过 4 态（Megamorphic）时，无条件路由至完整 ECMA-262 `get_property_slow`/`set_property_slow`（可通过全局小哈希表可选加速 Megamorphic 站点），并维持 `set_property_force` 语义（供 `miniblink132` 的 `JS_SetPropertyFocus` 使用）。
+1. **4-Way `ReadPicEntry`（彻底堵死 5 处语义漏洞）**：
+   - 覆盖 `OwnInline`、`OwnOverflow`、`OwnAccessor`（补全之前缺失的自有 getter）、`ProtoInline(holder)`、`ProtoAccessor(holder)`、`NegativeNotFound` 与 `ConstructCache`（缓存 `new Foo()` 目标初始 `Shape`）。
+   - **原型链精确失效**：采用 **`ValidityCell`**（每个 `Proto*`/`NegativeNotFound` 条目绑定持有者/接收者 `ValidityCell` 指针，单次布尔判断即校验整条原型链，绝不误伤无关原型；修改 `Object.setPrototypeOf` 自动更新 `ShapeId` 与级联脏单元）。
+   - 遇到原型链含 `Proxy` 或 `ExoticInterceptor`，以及自身具备 `is_proxy`/`has_interceptor`/`is_dict` 的 `ShapeId` 时，**严禁写入任何 Read/Write PIC**，无条件直走慢路径 MOP。
+2. **4-Way `WritePicEntry` & `GlobalPicEntry`**：
+   - 覆写已有属性：校验 `shape_id` 可写非访问器；若写入槽位在 `overflow` 且为 `GcPtr`，必调写屏障。
+   - **Transition Add-Cache**：必须校验目标源 `Shape` 为 **`is_extensible == true`**、所有祖先原型未含同名只读/setter（经 `ValidityCell` 护航）；若 `new_slot_idx >= inline_cap` 且 `overflow` 容量不足，转慢路径扩容后写入。
+   - `GlobalPicEntry`：除 `global_epoch` 外，每次 `<script>` 向 `Realm::lexical_env` 新增/初始化全局 `let`/`const` 绑定时自增 `lexical_epoch` 且优先检查词法遮蔽。
+   - 超 4 态（Megamorphic）接入固定大小全局二级小散列缓存加速，同时在 `op_prop.rs` 导出干净通用方法 `set_property_force`（禁止使用 QuickJS `JS_SetPropertyFocus` 命名）。
+3. **ECMA-262 13 项 MOP 内部方法与 `JsProxy` 引擎（`mop.rs`, `proxy_ops.rs`）**：
+   - 实现 `[[GetPrototypeOf]]`、`[[SetPrototypeOf]]`、`[[IsExtensible]]`、`[[PreventExtensions]]`、`[[GetOwnProperty]]`、`[[DefineOwnProperty]]`、`[[HasProperty]]`、`[[Get]]`、`[[Set]]`、`[[Delete]]`、`[[OwnPropertyKeys]]`、`[[Call]]`、`[[Construct]]`。
+   - 完整路由 `JsProxy`（13 个陷阱分发、`revocable` 撤销检查与不可配置/不可扩展严格不变量校验）以及 `ExoticInterceptor`（Blink DOM 7 钩子分发），为上层 `034`（`Proxy`/`Reflect` JS 绑定）提供单一无环实现内核。
 
 ## 三、相对参考路径
 
 - `./crate/rejs_vm/src/`
 - `./skill/rust.md`
+- `../git/brimstone/src/js/runtime/bytecode/cache.rs`
+- `../git/brimstone/src/js/runtime/proxy_object.rs`
 - `../git/hermes/include/hermes/VM/PropertyCache.h`
-- `../git/hermes/lib/VM/Interpreter.cpp`
 
 ## 四、验收标准与执行命令
 
-1. 单元测试验证：1-态/2-态/4-态/8-态（Megamorphic）对象循环属性读写全命中与降级正确；在对象原型链中途 `Object.defineProperty(proto, 'x', { writable: false })` 或挂上 setter 后 `proto_epoch` 立即使缓存失效；新增属性转换写后对象共享同构 `ShapeId`。
-2. 校验 PIC 命中率统计计数接口，在典型 4-态多态遍历场景命中率 >= 99%。
-3. 运行 `./sh/clippy.sh` 与 `./test.sh` 全绿通过。
+1. 单元测试验证：1–4 态循环命中与 > 4 态 Megamorphic 正确性、`OwnAccessor` 与原型 `getter` `receiver` 传递、`Object.preventExtensions`/`freeze` 阻断 Add-Cache、原型 `Proxy`/DOM 拦截器禁用缓存、全局 `let x` 遮蔽失效 `GlobalPic`、以及全部 13 个 `JsProxy` 陷阱与不变量报错测试。
+2. 运行 `./sh/clippy.sh` 与 `./test.sh` 全绿通过。

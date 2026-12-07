@@ -1,25 +1,25 @@
-# 工期 08：C ABI 封装与 miniblink132 QuickJS 原位替换
+# 工期 08：纯原生现代 C ABI（include/rejs.h）与 Blink/Tauri 宿主集成
 
-构建同时导出原生极简 C ABI（`include/rejs.h`）与完整 QuickJS + `miniblink132` 扩展兼容层（`include/rejs_qjs_compat.h`）的 `rejs_capi`（`cdylib` + `staticlib`），通过 `CapiHandleTable` 无缝桥接移动式分代 GC 与引用计数 C 句柄模型，并通过真实 C++ 链接与符号等价核查确保可直接替换 `../git/miniblink132/quickjs/`。
+彻底抛弃历史遗留的 QuickJS `JS_DupValue`/`JS_FreeValue` 引用计数兼容层，在 `rejs_capi` 中从零打造**单一、现代、面向移动分代 GC 与裁剪版 Chromium/Blink 及 Tauri 宿主**的 `include/rejs.h` 原生 C ABI（`cdylib` + `staticlib` + `rlib`）。
 
-- 波次：第 6 波（与 [09_jit_baseline](../09_jit_baseline/README.md)、[10_wasm_runtime](../10_wasm_runtime/README.md)、[11_temporal_intl](../11_temporal_intl/README.md) 并行）
+- 波次：第 6 波（`040`..`043` 与 [09_jit_baseline](../09_jit_baseline/README.md)、[10_wasm_runtime](../10_wasm_runtime/README.md)、[11_temporal_intl](../11_temporal_intl/README.md) 并行；`044` 汇总可选扩展，`045` 全栈实机联调与 ASan 压测）
 - 涉及包：`rejs_capi`
-- 前置工期：[07_async_module](../07_async_module/README.md)
+- 前置工期：[07_async_module](../07_async_module/README.md)（`044` 另待 `054`, `056`, `058`；`045` 待 `050`, `076`）
 - 下游解锁：[12_bench_compat](../12_bench_compat/README.md)
 
 ## 任务清单
 
-- [040_capi_handle_core.md](040_capi_handle_core.md) 实现 `CapiHandleTable` 移动 GC 句柄桥与原生版本化 `rejs.h`（包：`rejs_capi`；前置 `008`, `039`）
-- [041_capi_qjs_runtime_val.md](041_capi_qjs_runtime_val.md) 实现 QuickJS Runtime/Context/Value/String 兼容层与 `rejs_qjs_compat.h`（包：`rejs_capi`；前置 `040`）
-- [042_capi_qjs_prop_class.md](042_capi_qjs_prop_class.md) 实现 QuickJS Atom/Property/Prototype/Class/CFunction 兼容层（包：`rejs_capi`；前置 `041`）
-- [043_capi_qjs_eval_buf_job.md](043_capi_qjs_eval_buf_job.md) 实现 Eval/Bytecode/JSON/TypedArray/Promise/JobQueue/Module/Stack 兼容层（包：`rejs_capi`；前置 `042`）
-- [044_capi_miniblink_hook.md](044_capi_miniblink_hook.md) 实现 `miniblink132`（`weolar`）全套专属扩展钩子与拦截器（包：`rejs_capi`；前置 `043`）
-- [045_capi_miniblink_verify.md](045_capi_miniblink_verify.md) C++ 宿主实机编译链接、`nm` 符号表 100% 对齐校验与 ASan 零泄漏验证（包：`rejs_capi`；前置 `044`）
+- [040_capi_core_handle.md](040_capi_core_handle.md) 实现 ABI 契约、O(1) `RejsHandleScope`、`PersistTable`、`RejsRt` 与 `RejsCtx`（包：`rejs_capi`；前置 `039`）
+- [041_capi_val_str_buf.md](041_capi_val_str_buf.md) 实现 `RejsVal`、零拷贝外部字符串、`ArrayBuffer` 与 12 种 `TypedArray` C API（包：`rejs_capi`；前置 `040`）
+- [042_capi_obj_class_func.md](042_capi_obj_class_func.md) 实现对象/属性/宿主类内联字段与统一 `RejsCallInfo` 函数 C API（包：`rejs_capi`；前置 `040`）
+- [043_capi_dom_gc_hook.md](043_capi_dom_gc_hook.md) 实现 7 钩子 Blink DOM 拦截器、`SCAN->FREE` 两阶段弱析构与协同宿主 GC 追踪（包：`rejs_capi`；前置 `041`, `042`）
+- [044_capi_eval_job_mod_ext.md](044_capi_eval_job_mod_ext.md) 实现求值/`.rjsb`/微任务前后钩子/ESM 与 `#ifdef REJS_FEATURE_*` 可选扩展（包：`rejs_capi`；前置 `041`, `042`, `043`, `054`, `056`, `058`）
+- [045_capi_verify_stress.md](045_capi_verify_stress.md) 实现 C99 严格校验、导出表全量比对、C++20 Blink 模拟宿主演练与 ASan/UBSan 压测（包：`rejs_capi`；前置 `044`, `050`, `076`）
 
 ## 出口验收
 
-1. `../git/miniblink132/quickjs/{MiniV8Api.cpp,MiniV8Impl.cpp}` 与 `../git/miniblink132/fastmake/QjsFastMake.cpp` 引用的全部约 170 个 `JS_*` 符号在 `librejs_capi.a` 中 100% 导出且 ABI 签名一致。
-2. C++ 测试桩在开启 AddressSanitizer 下通过 DOM 拦截器、两阶段弱回收、`ExternalString`、`TypedArray` 与微任务回调全部校验；`./sh/clippy.sh` 与 `./test.sh` 全绿通过。
+1. `include/rejs.h` 导出的全部 `REJS_API` 符号与 `librejs_capi.a` 导出表 100% 双向一致；完全不含 `qjs-compat` 与 `JS_*` 历史符号。
+2. C++20 模拟 Blink DOM 宿主在 `-fsanitize=address,undefined` 与高强度 Minor/Major GC 交替运行下零悬垂、零泄漏、零未定义行为；`./sh/clippy.sh` 与 `./test.sh` 全绿通过。
 
 ## 导航
 

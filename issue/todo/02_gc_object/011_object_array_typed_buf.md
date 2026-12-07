@@ -1,37 +1,39 @@
-# 011 实现自适应 Elements Kind JsArray、ArrayBuffer 与 12 种 TypedArray
+# 011 实现 GC 堆 7 态 ElemKind JsArray、安全可调 ArrayBuffer 与 12 种 TypedArray
 
 目标包: `rejs_object`
 目标文件: `crate/rejs_object/src/{array.rs,buf.rs,typed_array.rs}`
-前置依赖: `010`
+前置依赖: `008`, `010`
 
 ## 一、背景与动机
 
-QuickJS 中数组一律按 `JSValue`（8 字节/元素）存储；Hermes 虽区分了 `FastArray` 与 `ArrayStorage`，但仍全量装箱。`rejs` 引入受 V8 启发的 **自适应 Elements Kind**，让纯整数数组与纯浮点数组直接以未装箱 `i32` / `f64` 连续数组存储，配合指令 Quickening 实现无装箱读取与写屏障豁免（`PackedI32`/`PackedF64` 不含任何 `GcPtr`，GC Trace 完全跳过数组扫描）。
+自适应未装箱数组（`Elements Kind`）是 V8 数值循环与容器性能的核心支柱，而 `../git/brimstone` 目前尚无此优化导致性能落后。同时针对旧设计存在的“短命数组在新生代使用堆外 `Vec` 导致内存泄漏”、“缺少 `HoleyF64` 与 `-0.0` 升级”、“稀疏数组缺少 `PropAttr` 无法表达 `freeze`/不可配置截断”以及“`TypedArray::cached_data_ptr` 在 `Resizable ArrayBuffer` 重分配时引发 Use-After-Free”四大 P0 漏洞，本单一步到位给出完全内存安全的高性能设计（统一采用单数命名 `ElemKind` / `elem`）。
 
 ## 二、核心设计与规范要求
 
-1. **自适应 `ElementsKind` 与自动降级状态机**：
-   - 定义单向降级格（Lattice）：`Empty` -> `PackedI32(Vec<i32> / GcSlice)` -> `PackedF64` -> `PackedValue` -> `HoleyValue` -> `SparseDict(ihash::HashMap<u32, Value>)`。
-   - **关键不变量**：`PackedI32` 与 `PackedF64` 内部不含 `GcPtr`（`needs_gc_trace == false`），GC 扫描零开销；一旦写入非 `i32` 数字自动无缝转为 `PackedF64`，写入对象/字符串或产生空洞（`arr[idx] = v` 当 `idx > len` 或 `delete arr[i]`）单向降级为 `PackedValue` / `HoleyValue` / `SparseDict`。
-   - 空洞检查使用专门哨兵 `Value::empty()`，当 `HoleyValue` 原型链干净（`is_std_array_proto == true`）时快路径直接返回 `undefined`，无需向上查原型链。
-   - 支持数组具名额外属性溢出到 `JsObj` 自身 `Shape` 槽位（例如 `arr.foo = 1` 不破坏密集数组快路径）。
-2. **`ArrayBuffer`（含 ES2024 可调整大小/迁移）与 `SharedArrayBuffer`（`buf.rs`）**：
-   - `JsArrayBuffer` 支持四种所有权与状态：`Owned(Vec<u8>)`、`Resizable { buf: Vec<u8>, max_byte_len: usize }`（支持 `resize(new_len)` 与 `transfer()`/`transferToFixedLength()`）、`External { ptr, len, free_cb, opaque }`（精准对接 `miniblink132` 与 `rejs_wasm` 零拷贝线性内存）、`Detached`（`detach()` 后字节长度归零，所有关联视图读写抛出 `TypeError`）。
-   - `JsSharedArrayBuffer` 支持固定与可增长模式，并保留外部 `sab_alloc` / `sab_free` / `sab_dup` 钩子。
+1. **全 GC 托管 7 态自适应 `ElemKind`（彻底消除短命数组 `Vec` 泄漏）**：
+   - 所有密集后备缓冲 **`ElemStore` 直接作为 GC 单元格（`CellKind::ElemStore`）分配在 Nursery/OldGen 堆上**（超 32 KiB 路由 `LargeObj`），与 `JsArray` 同享 0 析构高速回收，`PackedI32`/`PackedF64`/`HoleyF64` 无需任何写屏障与 GC 子指针扫描！
+   - 严格单调降级格：`Empty -> PackedI32 -> PackedF64 -> HoleyF64 -> PackedVal -> HoleyVal -> SparseDict(ihash::HashMap<u32, ElemEntry { val: Value, attr: PropAttr }>)`：
+     - **`HoleyF64`**：复用负静默 NaN 毒值 **`HOLE_F64_BITS = 0xFFF8_0000_0000_0001`** 标记空洞，零额外位图、零 GC 扫描（`new Array(1000)` 填入浮点全速运行不退化为全装箱！）。
+     - **懒尾部空洞（`storage.len() < array.len`）**：`new Array(1000)` 按索引顺序写入保持 `PackedI32` / `PackedF64`。
+     - **`-0.0` 保护**：向 `PackedI32` 写入 `-0.0` 必须升级为 `PackedF64` 保留 `Object.is(a[i], -0.0) === true`。
+     - **完整描述符语义**：仅当 `ElemStore` 为 `SparseDict`（挂 `has_finalizer` 在死亡时释放）时支持只读/不可配置/访问器数组元素，`arr.length = n` 遇到 `!CONFIGURABLE` 元素严格中止截断并抛 `TypeError`；常规 `Holey*` 当 `NoElementsProtector` 有效时越界或空洞读零查找直返 `Undefined`。
+2. **抗 UAF `ArrayBuffer`（含 ES2024 可调大小/迁移）与 `SharedArrayBuffer`（`buf.rs`）**：
+   - **`Owned(Box<[u8]>)`**、`External { ptr, len, free_cb, opaque, owner: Value }`（原生服务 Blink 与 `rejs_wasm` 零拷贝内存，`owner` 保活所属 `WasmMemory`）、`Detached`。
+   - **`Resizable` 防 UAF 铁律**：构造 `new ArrayBuffer(len, { maxByteLength })` 时**一次性按 `max_byte_len` 预保留后备缓冲容量（不二次重分配移动地址）**，内部仅更新逻辑 `byte_len`（确保指针永不悬垂！），并支持 `resize()`、`transfer()` 与 `transferToFixedLength()`；`Detached`/`External`/`SparseDict` 统一走 `has_finalizer` 清理。
+   - `JsSharedArrayBuffer` 支持固定与可增长模式，保留零 `dyn` 的外部分配/释放函数指针钩子。
 3. **`DataView` 与全套 12 种 `TypedArray`（`typed_array.rs`）**：
-   - 用单个 `TypedArrayKind` 枚举（`Uint8Clamped`, `Int8`, `Uint8`, `Int16`, `Uint16`, `Int32`, `Uint32`, `Float16`, `Float32`, `Float64`, `BigInt64`, `BigUint64`）统一驱动元素宽度、有符号/无符号转换、`Float16` IEEE-754 半精度编解码、`Uint8Clamped` 饱和截断与端序存取，零重复逻辑与零 `dyn`。
-   - 直接保存 `(buffer: GcPtr<JsArrayBuffer>, byte_offset: usize, byte_length: usize, cached_data_ptr: *mut u8)`，每次循环迭代仅需单次越界与 `is_detached` 检查即可裸指针读写，性能对齐 C 数组。
+   - 单一 `TypedArrayKind` 枚举（`Uint8Clamped`, `Int8`, `Uint8`, `Int16`, `Uint16`, `Int32`, `Uint32`, `Float16` via `half::f16`, `Float32`, `Float64`, `BigInt64`, `BigUint64`）统一驱动。
+   - 区分定长视图快路径（直接缓存 `byte_length` 与基址）与 **`is_resizable_or_growable`（含 `is_length_tracking`）动态视图**：可调视图每次读写实时校验 `buffer.is_detached()` 与 `buffer.current_byte_len()`，准确实现 ES2024 `IsTypedArrayOutOfBounds`（缩容越界返回 `undefined` / `length == 0`，`DataView` 抛 `TypeError`），彻底杜绝 `cached_data_ptr` 悬垂。
 
 ## 三、相对参考路径
 
 - `./crate/rejs_object/src/`
 - `./skill/rust.md`
+- `../git/brimstone/src/js/runtime/array_properties.rs`
+- `../git/brimstone/src/js/runtime/intrinsics/typed_array_fast.rs`
 - `../git/hermes/lib/VM/FastArray.cpp`
-- `../git/hermes/lib/VM/ArrayStorage.cpp`
-- `../git/quickjs/quickjs.c`
-- `../git/miniblink132/quickjs/quickjs.h`
 
 ## 四、验收标准与执行命令
 
-1. 单元测试验证：`PackedI32` -> `PackedF64` -> `PackedValue` -> `HoleyValue` -> `SparseDict` 全状态转移正确且数据无损；`ArrayBuffer::detach()` 使所有共享 `TypedArray`/`DataView` 立即失效；12 种 `TypedArray`（含 `Float16Array` 精度与 NaN/Inf 舍入）越界、负值截断、`Uint8Clamped` 银行家舍入及 `Resizable` 缩容失效行为。
+1. 单元测试覆盖：100 万次短命数组循环分配零堆外内存泄漏、`PackedI32` 写入 `-0.0` 升 `PackedF64`、`HoleyF64` 空洞与合法非规范 NaN 隔离、`new Array(1000)` 顺序写保持紧致、不可配置元素阻止 `arr.length = 0`、`Resizable ArrayBuffer` 扩缩容与 `Detached` 下 12 种 `TypedArray`（含 `Float16Array`）零 UAF 与越界语义。
 2. 运行 `./sh/clippy.sh` 与 `./test.sh` 全绿通过。

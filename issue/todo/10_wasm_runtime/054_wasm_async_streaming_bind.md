@@ -1,33 +1,32 @@
-# 054 实现异步 compile/instantiate、流式钩子与 rejs/rejs_capi 挂载
+# 054 实现异步/流式加载、可选 JSPI 与 install_wasm（零 W6 冲突）
 
-目标包: `rejs_wasm`, `rejs`, `rejs_capi`
-目标文件: `crate/rejs_wasm/src/{async_api.rs,install.rs}`, `crate/rejs_wasm/tests/wasm_js_api.rs`
+目标包: `rejs_wasm`
+目标文件: `crate/rejs_wasm/src/{async_api.rs,jspi.rs,install.rs}`, `crate/rejs_wasm/tests/wasm_js_api.rs`
 前置依赖: `036`, `053`
 
 ## 一、背景与动机
 
-现代 Web 应用绝大多数通过 `await WebAssembly.instantiate(bytes, imports)` 或 `await WebAssembly.instantiateStreaming(fetch(...), imports)` 加载模块。本单将异步与流式 API 接入 `rejs_vm` 的微任务 `JobQueue`，并暴露统一入口 `install_wasm(&mut Vm, realm)` 在 `rejs` 与 `rejs_capi` 的 `wasm` 特性下自动挂载到全局 `WebAssembly` 对象。
+现代 Web 应用与 Wasm 评测以 `compile`/`instantiate`/`instantiateStreaming` 为主流入口，三大浏览器亦最新支持 **JSPI（`WebAssembly.Suspending` / `WebAssembly.promising`）**。为彻底避免 Wave-6 与 `044`/`056`/`058` 并行开发时的 Git 合并冲突，**本单严格仅交付 `crate/rejs_wasm` 本包（导出 `install_wasm`）**，不直接修改 `rejs_capi` 或 `rejs`（分别由 `044` 与 `059` 无冲突汇合装配）。
 
 ## 二、核心设计与规范要求
 
-1. **异步与流式 API（`async_api.rs`）**：
-   - `WebAssembly.compile(bufferSource)` -> 返回 `Promise<WebAssembly.Module>`（经 `JobQueue` 异步决断，校验失败以 `CompileError` reject 而非同步 throw）。
-   - `WebAssembly.instantiate(bufferSource | module, importObject?)` -> 按入参类型返回 `Promise<{ module, instance }>` 或 `Promise<Instance>`（连接错误以 `LinkError` reject）。
-   - `WebAssembly.compileStreaming(source)` 与 `WebAssembly.instantiateStreaming(source, importObject?)`：在 `Realm` 上提供可插拔宿主字节流提取回调 `WasmStreamHook`（支持 `miniblink132` 宿主把 `Response` 对象解包为字节切片；无流式宿主回调时若传入 Promise-like `{ arrayBuffer() }` 亦可自动兼容消费，否则按规范以 `TypeError` reject）。
-2. **统一安装入口与特性门控（`install.rs`）**：
-   - 提供 `pub fn install_wasm(vm: &mut Vm, realm: RealmId)`：创建并冻结标准 `WebAssembly` 命名空间对象（`[Symbol.toStringTag] = "WebAssembly"`）、挂载全部静态方法与构造器及三个错误类到全局对象。
-   - 在 `rejs`（`Engine`/`Context`）和 `rejs_capi`（`JS_NewContext`）中受 `#[cfg(feature = "wasm")]` 自动触发挂载；当关闭 `wasm` 特性时，全局不存在 `WebAssembly` 且二进制完全剔除 `rejs_wasm` 与 `wasmtime`。
-3. **集成测试套件（`tests/wasm_js_api.rs`）**：
-   - 覆盖真实手写 `.wasm` 字节码模块测试：SIMD128 / 递归 / 内存共享 / `table` 间接调用 / `global` `i64` / `multi-value` / `async instantiate` / `externref` 穿透 GC / 异常穿透，及连续创建销毁多个 `Realm` 零资源泄漏校验。
+1. **异步与零-`dyn` 流式 API（`async_api.rs`，禁用复数 `bytes`/`imports`，改用 `wasm_buf`/`import_obj`）**：
+   - `WebAssembly.compile(wasm_buf)`、`WebAssembly.instantiate(source, import_obj?)` 接入 `036` `JobQueue` 异步决断，错误以 `CompileError`/`LinkError` reject。
+   - `compileStreaming` / `instantiateStreaming`（兼容可选 `{ builtins, importedStringConstants }` 选项）：在 `Realm` 提供**零-`dyn` 静态函数指针表 `WasmStreamHook`** 供宿主解包 `Response`，无宿主回调时支持自动消费 `{ arrayBuffer() }`。
+2. **可选 JSPI（`jspi.rs`，受 `#[cfg(feature = "wasm-jspi")]` 门控）**：
+   - 基于 `wasmtime` `async` 纤程（无 `tokio`）实现 `new WebAssembly.Suspending(fn)` 与 `WebAssembly.promising(wasmFn)`，让同步 Wasm 导出通过挂起纤程 `await` JS `Promise`，并在非法嵌套同步跨界挂起时抛 `WebAssembly.SuspendError`。
+3. **统一安装入口与集成测试（`install.rs`, `tests/wasm_js_api.rs`）**：
+   - 提供 `pub fn install_wasm(vm: &mut Vm, realm: RealmId)`：创建并挂载 `WebAssembly` 命名空间与全部构造器/错误类（严禁直接修改 `rejs_capi`/`rejs`，彻底消除 `JS_NewContext`/`miniblink132` 历史命名）。
+   - `tests/wasm_js_api.rs` 覆盖真 Wasm 二进制：SIMD128 / Relaxed SIMD / WasmGC 结构体 / Exception Handling `Tag` / Memory64 / `toResizableBuffer` / `JS String Builtins` / `JSPI`（`#[cfg(feature = "wasm-jspi")]`）/ `externref` 穿透 GC 与连续销毁多 `Realm` 配额无泄漏。
 
 ## 三、相对参考路径
 
 - `./crate/rejs_wasm/src/`
-- `./rejs/src/`
-- `./crate/rejs_capi/src/`
+- `./crate/rejs_wasm/tests/`
 - `./skill/rust.md`
+- `./issue/compat_matrix.nt`
 
 ## 四、验收标准与执行命令
 
-1. 运行 `cargo test -p rejs_wasm` 与 `cargo test -p rejs`（开启与关闭 `--no-default-features`）全绿通过。
+1. 运行 `cargo test -p rejs_wasm`、`cargo test -p rejs_wasm --features wasm-winch` 与 `cargo test -p rejs_wasm --features wasm-jspi` 全绿通过。
 2. `./sh/clippy.sh` 与 `./test.sh` 全绿通过。

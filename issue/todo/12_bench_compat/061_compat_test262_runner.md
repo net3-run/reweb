@@ -1,38 +1,34 @@
-# 061 实现 compat.nt 驱动的 3 层兼容评测与差分预言机
+# 061 实现固定 SHA Test262、javascript-zoo/conformance 与差分预言机
 
 目标包: `rejs_bench`
-目标文件: `bench/rejs_bench/src/bin/{rejs_compat.rs,diff_oracle.rs}`, `bench/rejs_bench/test262-rejs.toml`
+目标文件: `bench/rejs_bench/src/bin/{rejs_compat.rs,diff_oracle.rs}`, `bench/rejs_bench/test262-rejs.toml`, `bench/rejs_bench/install_test262.sh`
 前置依赖: `059`
 
 ## 一、背景与动机
 
-遵循用户指示“不追求完美实现冷门历史语法，但需覆盖日常 V8 绝大部分并对齐三大主流浏览器 Baseline（包括 `wasm`、`temporal`、`intl` 等可选特性）”。本单将 [../../../compat.nt](../../../compat.nt) 与 [../../compat_matrix.nt](../../compat_matrix.nt) 直接接入 Rust 测试跑道，构建 3 层自动化兼容性评测工具，量化给出各特性域通过率与回归告警。
+单一笼统的“总通过率 >= 95%”容易被海量简单语言用例掩盖核心子系统（如 `RegExp`/`Promise`/`Temporal`/`JIT`）的集中失败，且上游 `tc39/test262` 未固定 Commit SHA 会破坏多机对比可复现性。本单固定 `test262` 上游版本，接入 [ivankra/javascript-zoo](https://github.com/ivankra/javascript-zoo) 的 `conformance/`（`es1..es5` + `compat-table`）并细化分域及特征回归红线。
 
 ## 二、核心设计与规范要求
 
-1. **Tier A：Everyday-V8 + 3-Browser Baseline `test262` 运行器（`rejs_compat.rs` + `test262-rejs.toml`）**：
-   - 参考 `../git/quickjs/run-test262.c` 与 `../git/quickjs/test262.conf`，编写并发多线程（测试运行器允许线程池隔离单测）`test262` 解析执行器：读取测试文件 YAML Frontmatter（`negative`/`flags`/`includes`/`features`），注入 harness（`assert.js`/`sta.js`），单用例设硬超时（如 2s 防无限循环）与栈/内存隔离。
-   - `test262-rejs.toml` 分组定义：
-     - `core`（ES5–ES2026 语言、表达式、语句、类、闭包、Promise、ESM、Builtins、RegExp）
-     - `wasm`（WebAssembly JS-API 套件，开启 `wasm` 时自动跑）
-     - `temporal`（`built-ins/Temporal/**`，开启 `temporal` 时自动跑）
-     - `intl`（`intl402/**`，开启 `intl` 时自动跑）
-     - 显式 `exclude` 列表（仅含已决策放弃的 Annex B HTML 包装、非严格 `arguments` 映射、过时 `escape` 等）。
-   - 输出分域统计 JSON + Markdown 摘要，并与基线快照比对检测任何新退化。
-2. **Tier B：自动差分预言机（`diff_oracle.rs`）**：
-   - 支持将目录/Fuzz 语料或 [../../compat_matrix.nt](../../compat_matrix.nt) 中抽样脚本同时投喂 `rejs`（解释器 & JIT）、QuickJS 与 V8（`d8`/Bun），比对标准输出、返回值类型与异常名称，发现静默语义偏差立即落盘最小复现 `.js` 用例。
-3. **Tier C：主流前端与 `miniblink132` 真实脚本冒烟集**：
-   - 收录常用真实 JS 片段（如轻量响应式框架、JSON Schema、URL/日期解析、Markdown 解析器等纯 JS 算法脚本）作为零 Node 依赖真实生态冒烟门禁。
+1. **Tier A：固定 SHA Test262 + `javascript-zoo/conformance/` 运行器（`rejs_compat.rs`）**：
+   - 新增 `install_test262.sh`：拉取并锁定明确 **`tc39/test262` Commit SHA**（支持 `TEST262_DIR` 环境变量）；同时支持一键拉取运行 `ivankra/javascript-zoo` 的 **`conformance/`（`es1`..`es5` 与 `compat-table/` ES6–ESNext/Intl）** 计分。
+   - `test262-rejs.toml` 分域配置与显式标注排除原因（严禁无标注跳过；宿主 Worker API `js-modules-workers` 显式归属浏览器宿主排除）：
+     - `language/*` **`>= 96.5%`**、`built-ins/*` **`>= 95.5%`**、`RegExp` **`>= 95.0%`**、`Promise/async` **`>= 97.0%`**、`module-code` **`>= 95.0%`** -> 核心加权总通过率 **`>= 96.5%`**；
+     - `rejs-jit`（及后续 `rejs-opt`）相对解释器 **`0 回归`**；
+     - `wasm` **`>= 98.0%`**、`temporal` **`>= 95.0%`**、`intl` **`>= 92.0%`**。
+2. **Tier B：3 层等价差分预言机（`diff_oracle.rs`）**：
+   - 将脚本并行投喂 `rejs-interp`、`rejs-jit`（+ `rejs-opt`）与 QuickJS / V8（`d8`/Bun），严格比对 stdout、`Object.is` 返回值与异常构造函数名称，自动收敛保存最小复现 `.js` 用例。
+3. **Tier C：主流前端真实纯 JS 脚本冒烟集**（轻量响应式框架、JSON Schema、URL/日期/Markdown 解析）。
 
 ## 三、相对参考路径
 
 - `./bench/rejs_bench/`
 - `./compat.nt`
 - `./issue/compat_matrix.nt`
+- `../git/brimstone/tests/test262/`
 - `../git/quickjs/run-test262.c`
-- `../git/quickjs/test262.conf`
 
 ## 四、验收标准与执行命令
 
-1. 运行 `cargo run -p rejs_bench --bin rejs_compat -- --smoke` 在内置测试样本上输出各域通过率 JSON 报表，确认 `test262-rejs.toml` 与 `issue/compat_matrix.nt` 路由同步无遗漏。
+1. 运行 `cargo run -p rejs_bench --bin rejs_compat -- --smoke` 输出分域通过率 JSON 且与 `compat_matrix.nt` 路由同步。
 2. `./sh/clippy.sh` 与 `./test.sh` 全绿通过。

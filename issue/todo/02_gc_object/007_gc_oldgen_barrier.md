@@ -1,4 +1,4 @@
-# 007 实现大小分级老生代、512B 卡片表写屏障与增量标记清扫
+# 007 实现分级老生代、卡片表 + BOT 写屏障与完整 Mark-Remark-Sweep
 
 目标包: `rejs_gc`
 目标文件: `crate/rejs_gc/src/{oldgen.rs,card.rs,mark.rs,sweep.rs}`
@@ -6,22 +6,24 @@
 
 ## 一、背景与动机
 
-长期存活的对象（原型链、函数字节码、Shape、大数组、DOM 包装器）从新生代晋升至老生代后需要低碎片、低暂停的管理。参考 Hermes `Hades` 的大小分级空闲链表与卡片表机制，并在单线程前提下剔除全部锁与原子写屏障，打造极低开销的老生代分配器与增量三色标记清扫器。
+长期存活对象晋升至老生代后需要低碎片、低停顿与绝对内存安全的跨代记忆集管理。针对原规范中“8B 空闲桶容不下 8B header + 8B next_free 指针”、“脏卡无法定位跨卡大对象起点导致读取载荷当堆头”、“`LargeObj` 走普通段卡片公式越界崩溃”以及“增量标记缺少 Remark 与并发 Minor GC 三色守卫”四项 P0 缺陷，本单同步落地工业级修正（后续并在 `078` 增补按页压缩与 `gc-stress` 毒化模式）。
 
 ## 二、核心设计与规范要求
 
 1. **大小分级老生代段（`OldSegment` / `OldGen`）**：
-   - 每个老生代段为固定尺寸（如 2 MiB 对齐段），头部挂载该段的空闲位图与 **512B 粒度卡片表（Card Table）**。
-   - 空闲链表按对象大小严格分级（Size-Segregated Free List）：`8..=512` 字节按 8 字节步长分 64 个桶，`512..=2048` 按 64 字节分桶，更大块按 2 的幂分桶，分配时优先从最接近尺寸桶弹出，O(1) 满足常规对象分配，无紧凑移动开销。
-   - 超大对象（如大 `ArrayBuffer` 包装器、长字符串）进入独立双向链表，直接由分配器托管并计入堆配额。
-2. **零原子卡片表写屏障（`write_barrier`）**：
-   - 当往老生代对象槽位写入新生代 `Value`（或增量标记进行期间向黑色对象写入未标记白色对象）时，执行无分支快路径：
-     - `is_old_ptr(container)` 且 `is_nursery_ptr(val)` -> 计算段内卡片索引 `card[(addr & SEG_MASK) >> 9] = CARD_DIRTY`（单条字节存储指令，无锁无原子）。
-     - 若处于增量标记阶段（`marking_active`），同时将被覆盖或新写入的白色对象推入 `gray_stack`（Dijkstra/Yuasa 混合屏障保证三色不变式）。
-3. **增量三色标记与按需清扫（Major GC）**：
-   - 维持 `White`/`Gray`/`Black` 状态机；`mark_step(budget_bytes)` 每次推进固定扫描工作量（例如 16 KiB 对象图），将单次标记停顿控制在 **< 1 ms**；若老生代占用超过阈值，同步完成剩余标记并进入分段惰性清扫（Lazy Sweep），将相邻空闲块合并回对应 Size-Class 桶。
-4. **内存配额与可观测统计**：
-   - 支持 `set_memory_limit(bytes)`、`set_gc_threshold(bytes)` 与 `HeapStat { nursery_used, old_used, total_allocated, minor_count, major_count, max_pause_ns }`，超出内存限制时返回明确 `MemoryLimit` 错误而非 `panic`。
+   - 每个老生代段为 2 MiB 对齐虚拟内存段（`#[cfg(miri)]` 下缩为 64 KiB `std::alloc`），强制校验范围 `< (1usize << 48)`。
+   - 最小分配单元 `MIN_CELL_SIZE = 16`（确保每个空闲单元稳定容纳 `8B GcHeader + 8B next_free`）：Size-Segregated Free List 按 **`16..=512`（步长 8B，63 桶）**、`512..=2048`（步长 64B）与 2 的幂分桶。
+   - **段头双表**：头部并排挂载 **512B 卡片表（`card_table`）** 与 **块偏移表 `CardObjectTable`（BOT，`card_obj_offset`）**，分配老生代对象跨过 512B 边界时写入起止偏移（支持对数步长回跳），保证 Minor GC 从任意脏卡精确还原真实 `GcHeader` 起点而绝不解引用字段载荷！
+   - 超大对象（`LargeObj`，`is_large == true`）进入独立双向链表，绝不落在 `OldSegment` 卡片地址运算范围。
+2. **完整安全的写屏障（`write_barrier`）**：
+   - 当往容器写非原始 `Value` 时：
+     - 跨代屏障：仅当 `is_old(container) && is_nursery(val)` 时进入冷路径——若 `container.header.is_large()` 成立，加入 **`dirty_large_li` 记忆集**（绝不执行 `addr & SEG_MASK`！）；否则置脏对应段卡片 `card[(addr & SEG_MASK) >> 9] = CARD_DIRTY`。
+     - 增量标记屏障（`marking_active`）：压入新值/被覆盖白色对象进 `gray_stack`。
+3. **完整增量 Major GC 周期（Incremental Mark -> STW Remark -> Lazy Sweep）**：
+   - `mark_step(budget)` 每次增量推进固定字节预算（暂停 **< 1 ms**）。
+   - **增量标记期间触发 Minor GC 的强制不变式**：任何晋升进老生代的存活对象强制标为 `Gray` 并压入 `gray_stack`（绝不留白被误收，也绝不直接标黑漏扫子老生代对象）。
+   - 标记队列清空后进入 **STW Remark**：重扫 VM 栈/`HandleScope`/`PersistentTable` 脏根 -> 排空 `gray_stack` -> 触发 Ephemeron 不动点（`008`）-> 清理弱引用/外部弱回调 -> 执行 Lazy Sweep 合并相邻空闲块归桶。
+4. **内存配额与统计**：提供 `set_memory_limit(limit)`、`set_gc_threshold(threshold)`（禁用 `bytes` 等复数参数名）与 `HeapStat`，超限返回明确 `MemoryLimit` 错误。
 
 ## 三、相对参考路径
 
@@ -32,6 +34,6 @@
 
 ## 四、验收标准与执行命令
 
-1. 编写高晋升率、跨代老指新引用（验证卡片表精确捕捉与清理脏卡）、增量标记中途写屏障压测与内存超限返回测试。
-2. 运行 `cargo +nightly miri test -p rejs_gc` 验证老生代分级分配、块拆分合并与清扫无内存越界与别名 UB。
+1. 单元测试与压测覆盖：**跨 512B 卡片边界对象**的脏卡还原测试（验证 BOT）、**向 `LargeObj` 写入新生代指针**的写屏障测试（验证走 `dirty_large_li` 零越界）、**增量标记中途频繁触发 Minor GC** 的并发三色完备性测试、以及 `MemoryLimit` 边界返回。
+2. `cargo +nightly miri test -p rejs_gc` 验证老生代 16B+ 桶分配、块拆分合并与清扫无 UB。
 3. 运行 `./sh/clippy.sh` 与 `./test.sh` 全绿通过。

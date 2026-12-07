@@ -1,4 +1,4 @@
-# 008 实现 Ephemeron 弱引用与 miniblink132 外部 Trace 钩子
+# 008 实现 Minor/Major Ephemeron、KeepDuringJob 与宿主协同 Trace 协议
 
 目标包: `rejs_gc`
 目标文件: `crate/rejs_gc/src/{weak.rs,external.rs}`
@@ -6,30 +6,29 @@
 
 ## 一、背景与动机
 
-ECMAScript 需要 `WeakMap`/`WeakSet`/`WeakRef`/`FinalizationRegistry`；同时，替换 `../git/miniblink132/quickjs/` 的关键难点在于 Blink DOM C++ 对象与 JS 对象之间存在双向跨语言引用（C++ 持 `JSValue`，JS 对象持 `userdata`），这在 `../git/miniblink132/quickjs/MiniV8Impl.cpp` 中通过 `JS_SetUserdata`、`JS_MarkUserdataObj` 与两阶段弱回调（`JS_USER_DATA_WEAK_SCAN` / `JS_USER_DATA_WEAK_FREE`）完成联合环回收。`rejs_gc` 必须原生内建这一两阶段外部追踪协议。
+ECMAScript 要求完备的 `WeakMap`/`WeakSet`/`WeakRef`/`FinalizationRegistry`（含 ES2021 `KeepDuringJob` 与 ES2023 非注册 `Symbol` 弱键）；同时裁剪版 Chromium/Blink 与 Tauri 等 C++ 宿主需要在纯原生 `rejs_capi` 之上安全回收 C++ DOM 节点与 JS 包装器组成的跨语言引用环，通过协同 Trace、`trace_epoch` 防环与 `WeakStep::Scan -> WeakStep::Free` 两阶段弱清理避免析构重入。
 
 ## 二、核心设计与规范要求
 
-1. **Ephemeron（`WeakMap` / `WeakSet`）不动点标记**：
-   - 在常规强引用三色标记完成后，进入 Ephemeron 迭代轮：遍历活跃 `WeakMap` 列表，仅当 `key` 已被标记为可达（Black/Gray）时，才标记对应 `value` 并将其加入 `gray_stack`；重复迭代直到无新对象被标记（处理链式键依赖 `k1 -> v1(k2) -> v2`）。
-2. **`WeakRef` 与 `FinalizationRegistry`**：
-   - `WeakRef` 所指目标在当前 GC 轮次存活则保留并在疏散时更新转发指针，否则原子清零为 `Undefined`（同一微任务轮次 Keep-Alive 集合保护由 `rejs_vm` 协同）。
-   - `FinalizationRegistry` 死亡目标在清扫前收集其 `held_value` 入队等待 JS 微任务回调执行，同时支持 `unregister_token`。
-3. **C++/宿主外部追踪与两阶段弱析构钩子（`external.rs`）**：
-   - 为带外部 `userdata` 的对象或字符串维护紧凑旁表或扩展记录 `ExternalEntry { userdata: *mut c_void, weak_cb: Option<ExternalWeakFn>, trace_epoch: u32 }`：
-     - 外部强追踪钩子：`set_external_tracer(cb, opaque)`，允许 `rejs_capi` 在标记阶段被回调执行 `JS_MarkUserdataObj` / `JS_MarkTraceCountValue` 语义，并用 `trace_epoch` 防止 C++/JS 互指死循环。
-     - **两阶段弱清理协议**：清扫确认目标不可达后，先对全批死亡外部对象按阶段 `WeakStep::Scan` 触发回调（允许宿主清理句柄索引/解绑 V8Head 双向链而不触发重入销毁），再在第二趟 `WeakStep::Free` 真正释放 `userdata` 内存并回收堆槽位。
-   - 若析构/弱回调仅存在少量常规外部缓冲区（如 `ArrayBuffer` 后备内存），直接挂入 `FinalizerList` 批量释放。
+1. **全代际 Ephemeron（`WeakMap` / `WeakSet`）处理**：
+   - Major GC 标记阶段后执行标准 Ephemeron 不动点循环（支持链式 `k1 -> v1(k2) -> v2`）；同时补齐 **Minor GC 专有弱表清理与疏散**：老生代 `WeakMap` 持有 `(old_key -> nursery_val)` 时疏散并更新 `nursery_val` 转发地址；`(nursery_key -> nursery_val)` 中死 key 不被卡片表误强留活（WeakMap 条目写屏障不走强引用卡片扫描，而是纳入 `nursery_weak_li` 统一迭代裁决）。
+   - 同时支持对象与 **ES2023 非注册 `Symbol`** 作为 `WeakMap` 键、`WeakSet` 值、`WeakRef` 目标与 `FinalizationRegistry` 注册对象/`unregister_token`。
+2. **`WeakRef`（ES2021 `KeepDuringJob`）与 `FinalizationRegistry`**：
+   - `Heap::add_to_kept_objects(val)` 与 `Heap::clear_kept_objects()`（供微任务队列在作业边界清空）：不仅 `.deref()`，连 **`new WeakRef(target)` 构造时也必须调用 `add_to_kept_objects`** 防止同轮作业中被提前回收；目标死亡后由单线程 GC **直接清零**为 `Undefined`（严禁原子操作）。
+   - `FinalizationRegistry` 严格保持：**`held_value` 为强引用**（必须 Trace 并随 Minor GC 转发更新），**`unregister_token` 与 `target` 为弱引用**（死亡时清理映射并投递回调任务至队列）。
+3. **纯原生宿主外部追踪与两阶段弱清理协议（`external.rs`，彻底剥离 QuickJS `JS_*` 历史命名）**：
+   - 为带外部 `userdata` 的对象或字符串维护紧凑记录 `ExternalEntry { userdata: *mut c_void, weak_cb: Option<ExternalWeakFn>, trace_epoch: u32 }`：
+     - `HostTracer` 回调钩子 `set_external_tracer(cb, opaque)`：在标记/Remark 阶段通知 `rejs_capi` 回调宿主 `trace_host_cb`，宿主通过 `mark_val` / `trace_epoch` 防止 C++/JS 双向引用死循环。
+     - **两阶段弱清理**：死亡外部对象先批处理 `WeakStep::Scan`（允许宿主解绑句柄/清空反向指针且严禁销毁槽位与重入 JS），再第二趟批处理 `WeakStep::Free`（真正释放宿主 C++ 内存与外部数据结构）；同样应用于所有携带 `has_finalizer` 的 `External` 字符串与 `ArrayBuffer` 在常规 GC 及 `Heap::drop` 阶段的完整销毁。
 
 ## 三、相对参考路径
 
 - `./crate/rejs_gc/src/`
 - `./skill/rust.md`
 - `../git/miniblink132/quickjs/MiniV8Impl.cpp`
-- `../git/miniblink132/quickjs/quickjs.h`
 - `../git/hermes/doc/GenGC.md`
 
 ## 四、验收标准与执行命令
 
-1. 单元测试验证：链式 `WeakMap` key-value 可达性、`WeakRef` 回收清零、`FinalizationRegistry` 清理任务生成、C++ 风格双向环状 `ExternalEntry` 通过外部 tracer 与 `WeakStep::Scan` -> `WeakStep::Free` 两阶段完整回收无悬垂访问。
+1. 单元测试验证：链式 `WeakMap`、`WeakRef` `KeepDuringJob`（`clear_kept_objects` 前绝不回收，之后立即回收）、Minor GC 下 `(old_key -> nursery_val)` 保活 vs `(nursery_key -> nursery_val)` 回收、`FinalizationRegistry` 弱 `unregister_token` + 强 `held_value`、ES2023 非注册 `Symbol` 弱键，以及 `WeakStep::Scan -> Free` 双向环无重入回收。
 2. 运行 `./sh/clippy.sh` 与 `./test.sh` 全绿通过。

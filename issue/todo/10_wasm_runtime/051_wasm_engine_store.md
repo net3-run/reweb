@@ -1,4 +1,4 @@
-# 051 集成最小化 wasmtime 引擎、AOT 缓存与 WasmExternTable GC 桥
+# 051 集成最小化 wasmtime、惰性 Engine、借用安全 Store 与 WasmExternTable
 
 目标包: `rejs_wasm`
 目标文件: `crate/rejs_wasm/{Cargo.toml,clippy.toml}`, `crate/rejs_wasm/src/{lib.rs,error.rs,engine.rs,store.rs,extern_ref.rs}`
@@ -6,30 +6,30 @@
 
 ## 一、背景与动机
 
-主流三大浏览器均完整支持 WebAssembly 2.0/3.0（`simd128`、多返回值、引用类型、`tail-call`、共享内存）。在 Rust 生态中，Bytecode Alliance 官方的 `wasmtime` 凭借 `Cranelift` 优化 JIT（1.4x–1.8x 原生 C 速度）与 4 GiB 虚拟内存护栏页（消除每条读写边界检查）稳居执行性能榜首，且其可选 `Winch` 单遍编译器带来 15x–20x 冷编译加速。本单以最小化特性裁剪集成 `wasmtime`，避免拉入 WASI / Component Model / tokio / DWARF 体积膨胀。
+针对 `compat_matrix.nt` 中三大浏览器最新基准（Wasm 2.0/3.0、WasmGC、Exception Handling、Memory64、Relaxed SIMD、Tail Calls、Extended Const、Branch Hinting）以及原规划暴露出的四项硬缺陷：① 仅开 `cranelift,runtime,std` 无法编译 `ExternRef`/`WasmGC`/`Exceptions`/`SharedMemory`；② 启动即初始化 `wasmtime::Engine` 会把未用 Wasm 场景冷启动拖慢数毫秒；③ `WasmHostData(*mut Vm)` 在调用与导入回调间叠加 `&mut Vm` 触发别名 UB；④ 须严格定义 `WasmExternTable` 槽位回收与析构销毁次序。
 
 ## 二、核心设计与规范要求
 
-1. **最小化 `wasmtime` 依赖配置（`Cargo.toml` & `clippy.toml`）**：
-   - 使用 `cargo add -p rejs_wasm wasmtime --no-default-features --features cranelift,runtime,std`，并定义透传可选特征 `wasm-winch = ["wasmtime/winch"]`。严禁开启 `component-model`、`wasi`、`async`、`debug-builtins` 或 `coredump`。
-   - `crate/rejs_wasm/clippy.toml` 豁免同步原语（封装 `wasmtime` 内部线程模型），但仍强制保留 6 条 `std` HashMap/Set 禁用规则。
-2. **Engine 配置与 AOT `.cwasm` 缓存（`engine.rs`）**：
-   - 配置 `wasmtime::Config`：开启 `wasm_simd(true)`、`wasm_multi_value(true)`、`wasm_reference_types(true)`、`wasm_tail_call(true)`、`wasm_threads(true)`（按需）、`memory_reservation(4 GiB)` 与护栏页（确保 x86_64/AArch64 零显式边界检查指令）；启用 epoch interruption 绑定 `Vm` 中断器。
-   - 支持可切换编译策略：`Strategy::Cranelift`（默认最高运行时速度）与 `Strategy::Winch`（`#[cfg(feature = "wasm-winch")]` 极速冷启动），并暴露 `.cwasm` 预编译序列化/零拷贝加载接口。
-3. **Per-Realm `WasmStore` 与移动 GC 安全的 `WasmExternTable`（`store.rs`, `extern_ref.rs`）**：
-   - `WasmStore` 持有单线程 `wasmtime::Store<WasmHostData>` 挂载在目标 `Realm` 上；`WasmHostData` 直接包含当前 `Vm` 指针供导入函数零锁回调。
-   - `WasmExternTable`：在 JS 与 Wasm 间传递 `externref` 时，将任意 JS `Value` 存放在受 `rejs_gc` 强扫描更新的句柄槽位中（复用 `Root` 槽位策略），并向 Wasm 暴露稳定 `u32` ID（封装为 `wasmtime::ExternRef`），确保 Minor GC 移动对象后不悬垂且 Wasm 丢弃 `externref` 后及时释放 JS 引用。
-4. **Wasm 错误体系（`error.rs`）**：
-   - 创建并注册 `WebAssembly.CompileError`、`WebAssembly.LinkError`、`WebAssembly.RuntimeError`（均继承自 `Error.prototype` 并带懒构造 `.stack`）。
+1. **正确最小化的 `wasmtime` Cargo 特性（`Cargo.toml`, `clippy.toml`）**：
+   - 使用 **`cargo add -p rejs_wasm wasmtime --no-default-features --features cranelift,runtime,std,gc,gc-drc,threads`**。
+   - 声明可选传递特性：`wasm-winch = ["wasmtime/winch"]` 与 `wasm-jspi = ["wasmtime/async"]`（注意仅启用轻量纤程，`cargo tree` 严禁引入 `tokio`、`wasmtime-wasi`、`component-model`、`coredump`！）。
+   - 根 `Cargo.toml` 启用了 `panic = "immediate-abort"`，必须验证 `cargo build --release -p rejs_wasm` 编译全绿；`clippy.toml` 保留极简同步豁免与全部 6 条 `std` 哈希禁用。
+2. **惰性 `OnceCell` `Engine` 与全 3 浏览器 Wasm 配置（`engine.rs`）**：
+   - `wasmtime::Engine` 通过单线程 `OnceCell` **严格惰性构造**（仅在脚本首次访问/编译 `WebAssembly` 时实例化，常规 JS 冷启动 `< 50 µs` 零税！）。
+   - 开启全量 3 浏览器标志：`wasm_simd`、`wasm_relaxed_simd`、`wasm_multi_value`、`wasm_reference_types`、`wasm_bulk_memory`、`wasm_tail_call`、`wasm_extended_const`、`wasm_gc`、`wasm_function_references`、`wasm_exceptions`、`wasm_memory64`、`wasm_multi_memory`、`wasm_threads`、`wasm_branch_hinting`，配置 4 GiB 护栏内存与 epoch 中断绑定，支持 `Cranelift` / `Winch` / `.cwasm` AOT。
+3. **无别名 UB `WasmStore` 与紧凑 `WasmExternTable`（`store.rs`, `extern_ref.rs`）**：
+   - **`WasmStore` 拆分借用生命周期**：进入 `Func::call` 前释放外层涵盖 `Vm` 的 `&mut Vm`，通过独立指针持有 `Box<WasmStore>`，使 Wasm 回调 JS 导入函数重建 `&mut Vm` 时完全遵守 Stacked/Tree Borrows 无别名重叠 UB！
+   - **`WasmExternTable`**：`null` 直接映射 `Option<ExternRef>::None`；**非堆立即数（`i32`/`f64`/`bool`/`undefined`）直接位编码进 `ExternRef` payload，零根表占槽！** 仅含 `GcPtr` 值进入受 GC 追踪根表，并在 payload `Drop` 中回收 `slot_id`；Major Full GC 前触发 `wasm_store.gc(...)` 避免跨图滞留；`Realm` 销毁强制**先 drop `WasmStore` 再清理 `WasmExternTable`**。
+4. **Wasm 错误家族（`error.rs`）**：`WebAssembly.CompileError`、`LinkError`、`RuntimeError`（外加可选 `SuspendError`），继承 `Error.prototype` 并支持 `.stack` 与 `Error.isError`。
 
 ## 三、相对参考路径
 
 - `./crate/rejs_wasm/src/`
 - `./skill/rust.md`
-- `./issue/index.md`
+- `./issue/compat_matrix.nt`
 
 ## 四、验收标准与执行命令
 
-1. 验证 `cargo check -p rejs_wasm` 与 `cargo check -p rejs_wasm --features wasm-winch` 均编译通过，检查 `cargo tree -p rejs_wasm` 不包含 `tokio`、`wasmtime-wasi`、`wasmtime-component-macro`。
-2. 单元测试覆盖：`WasmExternTable` 经历 50 次 Minor GC 后 JS 对象引用仍完整存活且释放后可正常回收；3 种 `WebAssembly.*Error` 原型链与 `Error.isError` 检查通过。
-3. 运行 `./sh/clippy.sh` 与 `./test.sh` 全绿通过。
+1. 验证 `cargo check -p rejs_wasm`、`--features wasm-winch`、`--features wasm-jspi` 与 **`cargo build --release -p rejs_wasm`** 均成功，且 `cargo tree -p rejs_wasm` 零 `tokio`/`wasmtime-wasi`。
+2. 单元测试覆盖：未碰 Wasm 零 `Engine` 初始化开销、50 轮 Minor GC 下 `WasmExternTable` 立即数零占槽 + `GcPtr` 正常重定位 + `Drop` 槽复用 + Wasm 回调导入 JS 再调回 Wasm 无 UB。
+3. `./sh/clippy.sh` 与 `./test.sh` 全绿通过。

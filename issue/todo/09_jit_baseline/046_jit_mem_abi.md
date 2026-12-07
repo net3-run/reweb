@@ -1,26 +1,26 @@
-# 046 实现 W^X 可执行内存管理、固定寄存器 ABI 与热点计数器
+# 046 实现双映射 W^X 可执行内存、JitExit ABI 与零环 JitHookTable
 
 目标包: `rejs_jit`
 目标文件: `crate/rejs_jit/src/{lib.rs,mem.rs,abi.rs,tier.rs}`
-前置依赖: `018`, `039`
+前置依赖: `018`, `019`, `020`
 
 ## 一、背景与动机
 
-严格禁止引入 Cranelift/LLVM 等庞大第三方库作为 JS JIT，以保留毫秒级编译启动与极小二进制体积。基线 JIT 在首次热函数或热循环回边触发时以微秒级 1:1 翻译字节码为本地机器码。本单构建跨平台 W^X 可执行代码页池、固定的 VM-JIT 寄存器调用约定与轻量热点采样计数机制。
+严格禁止引入 Cranelift/LLVM 作为 JS JIT；同时必须先修补旧设计中四项工程与安全漏洞：① 在 Linux 若复用同一 64 KiB `mprotect(RX)` 块写入新函数，正在栈上的旧函数会失去 EXEC 权限或触发 SIGSEGV；② >8B 的 `JitExit` 结构体返回在 Windows x64 ABI 会强制占用 `RCX` `sret`；③ `046` 前置 `039` 会形成编译环；④ 禁止与 `rejs_vm` 之间使用 `dyn` 或形成循环依赖。
 
 ## 二、核心设计与规范要求
 
-1. **跨平台 W^X 可执行代码页分配器（`mem.rs`）**：
-   - macOS（`aarch64-apple-darwin`）：使用 `mmap(..., PROT_READ | PROT_WRITE | PROT_EXEC, MAP_PRIVATE | MAP_ANON | MAP_JIT, -1, 0)`；写入代码时通过 `pthread_jit_write_protect_np(0)` 切为可写，写毕立即切回 `pthread_jit_write_protect_np(1)` 并调用 `sys_icache_invalidate` 刷新指令缓存。
-   - Linux：先 `mmap(PROT_READ | PROT_WRITE)` 写入，块提交时 `mprotect(PROT_READ | PROT_EXEC)` 并刷 I-cache（x86_64/AArch64 `__builtin___clear_cache` 等价汇编写法）。
-   - Windows：`VirtualAlloc(MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE)` -> `VirtualProtect(..., PAGE_EXECUTE_READ)` + `FlushInstructionCache`。
-   - 使用 64 KiB 块级 Bump 分配器汇总函数机器码，支持随 `Vm` 析构一次性归还全部 OS 页。
-2. **固定寄存器约定与 C/Rust 慢路径跳板（`abi.rs`）**：
-   - 定义 `#[repr(C)] pub struct JitFrameCtx { vm: *mut Vm, regs: *mut Value, pic_read: *const ReadPicEntry, pic_write: *const WritePicEntry, const_pool: *const Value }`。
-   - 规定平台 Callee-Saved 钉死寄存器：`REG_CTX`、`REG_REGS`、`REG_SCRATCH0..3`、`FREG_SCRATCH0..1`，避免热指令反复读写内存栈帧。
-   - 定义所有统一慢路径辅助符号（`extern "C" fn jit_slow_add / get_by_id / put_by_id / call / throw / gc_safepoint`），返回 `u64`（正常编码值或哨兵触发去优化/异常展开）。
-3. **热点计数与编译预算控制（`tier.rs`）**：
-   - 在 `RuntimeCode` 头部保留 `hotness: u16`（默认阈值如调用/回边累计 32 次），达到阈值即触发同步基线编译；若单函数字节码过大（如 > 32 KiB 初始化大包脚本）跳过 JIT 以防冷启动退化。
+1. **跨平台无 SIGSEGV 的 W^X 可执行代码页池（`mem.rs`，通过最小手写 `unsafe extern "C"` OS FFI 声明，零额外依赖）**：
+   - **macOS (`aarch64-apple-darwin`)**：`mmap(..., MAP_JIT)` + **`WriteProtectGuard` RAII 守卫**（即使错误退出也确保恢复 `pthread_jit_write_protect_np(1)`）+ 精准增量 `sys_icache_invalidate(ptr, len)`。
+   - **Linux (`x86_64` / `aarch64`)**：采用 **`memfd_create` RW+RX 双映射（Dual Mapping）**——同一物理页同时映射只写虚拟视图与只执行虚拟视图（支持 64 KiB 无 `mprotect` 连续 Bump 打包且绝不剥夺栈上在飞函数 EXEC 权限！）；ARM64 显式刷 I-Cache（`__clear_cache` / `DC CVAU + DSB ISH + IC IVAU + DSB ISH + ISB`）。
+   - **Windows**：`CreateFileMapping` 双映射（或按 4 KiB 独立页提交绝不覆写已冻结 `RX` 页）+ `FlushInstructionCache`。
+2. **固定寄存器约定与 Win64 兼容单 `u64` ABI（`abi.rs`）**：
+   - 定义 `#[repr(C)] pub struct JitFrameCtx { vm: *mut Vm, reg_base: *mut Value, pic_read: *const ReadPicEntry, pic_write: *const WritePicEntry, const_pool: *const Value, exit_pc: u32, exit_val: u64 }`（**严禁使用复数 `regs` / `REG_REGS`，统一用 `reg_base` / `REG_BASE`！**）。
+   - 规定平台 Callee-Saved 钉死寄存器 `REG_CTX`、`REG_BASE`、`REG_SCRATCH0..3`、`FREG_SCRATCH0..1`。
+   - 所有慢路径跳板（`jit_slow_*`）与 JIT 入口函数**仅返回单个 `u64` 编码 `JitExit` 哨兵**，附加恢复偏移与值通过 `JitFrameCtx::{exit_pc, exit_val}` 传递，100% 消除 Microsoft x64 隐藏 `sret` 寄存器偏移陷阱！
+3. **无环安装协议与 Tier-2 热度预算（`tier.rs`）**：
+   - 提供 `install_jit(vm: &mut Vm)` 将纯函数指针表 `rejs_vm::JitHookTable` 注入 `Vm`（`rejs_vm` 对 `rejs_jit` 零依赖！）。
+   - 维护 Tier-2 触发预算与函数字节码体积上限，并随 `Vm` 析构统一释放全部 OS 页；iOS/无 `jit` 特性时完全不参与编译。
 
 ## 三、相对参考路径
 
@@ -31,5 +31,5 @@
 
 ## 四、验收标准与执行命令
 
-1. 单元测试在当前平台分配 W^X 页、写入最小函数返回机器码（如 `ret 42`）并刷 I-cache 后安全执行验证返回值与页释放。
+1. 单元测试在当前平台分配双映射 / `MAP_JIT` 页，连续写入多个函数（模拟栈上激活 A 时再写 B），刷新 I-Cache 后并发/嵌套执行验证零 SIGSEGV 与准确返回，析构全归还 OS 内存。
 2. `./sh/clippy.sh` 与 `./test.sh` 全绿通过。

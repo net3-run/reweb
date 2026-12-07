@@ -1,35 +1,38 @@
-# 005 生成零运行时依赖两级 Trie rejs_unicode 表
+# 005 生成零运行时依赖两级 Trie rejs_unicode 表（含 /v 与规范化数据）
 
 目标包: `rejs_unicode`
-目标文件: `crate/rejs_unicode/src/{lib.rs,table.rs,case.rs,prop.rs}`
-前置依赖: `001`
+目标文件: `crate/rejs_unicode/src/{lib.rs,table.rs,case.rs,prop.rs,norm.rs}`
+前置依赖: `001r1`
 
 ## 一、背景与动机
 
-ECMA-262 词法分析器需要 `ID_Start` / `ID_Continue` / `WhiteSpace` / `LineTerminator` 判定，字符串与正则引擎需要 Unicode 大小写映射、正则 CaseFold（`/i` 与 `/iu`）及 `\p{...}` 属性类匹配。引入 `unicode-*` 运行时 crate 会带来多余依赖与间接查找开销；对照 `../git/quickjs/libunicode.c` 与 `unicode_gen.c`，我们实现纯 `const` 两级压缩块表，将全部查询降为 O(1) 两次数组索引且零运行时依赖。
+ECMA-262 词法分析需要 `ID_Start`/`ID_Continue`/`WhiteSpace`/`LineTerminator`；`String.prototype` 需要完整大小写（含希腊语上下文词尾 Sigma）与 `normalize("NFC"/"NFD"/"NFKC"/"NFKD")`；ES2024 `/v` `unicodeSets` 正则还必须支持 Properties of Strings（`\p{Basic_Emoji}`、`\p{RGI_Emoji}` 等 7 项）与 `Script_Extensions`。我们在 `rejs_unicode` 编译期生成紧凑 `const` 两级共享页表（参考 `../git/brimstone/icu/custom_data/` 与 `../git/quickjs/unicode_gen.c`），零运行时外部依赖且全查询 O(1)。
 
 ## 二、核心设计与规范要求
 
-1. ASCII 快速路径全部 `#[inline(always)]` 编译期 128-byte 查表或位掩码（`< 0x80` 绝不访问大表）：
+1. ASCII `< 0x80` 全部 `#[inline(always)]` 单表/位掩码快路径：
    - `is_id_start(cp: u32) -> bool`、`is_id_continue(cp: u32) -> bool`
-   - `is_whitespace(cp: u32) -> bool`、`is_line_terminator(cp: u32) -> bool`
-2. 设计两级压缩块表（Page Size = 256 或 128 码点，相同属性页去重共享索引），总静态 `.rodata` 体积控制在 **200 KB 以内**：
-   - `ID_Start` / `ID_Continue` 合并双位属性页表（`u8` 每码点 2 bit）。
-   - `to_lower(cp: u32, out: &mut [u32; 3]) -> usize` 与 `to_upper(cp: u32, out: &mut [u32; 3]) -> usize`（支持 1 对多特殊大小写如 `ß` -> `SS`，`i` 土耳其规则留独立参数或标准根规则）。
-   - `canonicalize_regex(cp: u32, unicode_mode: bool) -> u32`（同时支持非 Unicode `/i` 与 Unicode `/iu` 规范化及反查等价类，用于 `rejs_regex`）。
-   - 核心 `\p{...}` 属性范围表：涵盖 Unicode General Category（`L`/`Lu`/`Ll`/`N`/`Nd`/`Z`/`Zs`/`P`/`S`/`M`/`C` 等全部 30 个类别）及常用 Script（`Latin`/`Han`/`Hiragana`/`Katakana`/`Hangul`/`Cyrillic`/`Greek`/`Arabic`）与 `ASCII`/`Alphabetic`/`White_Space`/`Hex_Digit` 等二元属性（有序 `[start..=end]` 范围或 bitset 查询）。
-3. 编写可复现的离线生成脚本或开发工具（不引入运行时构建依赖），从 Unicode UCD 或对照 `../git/quickjs/unicode_gen.c` 产出静态表，并在包内附带简洁校验注释。
+   - `is_whitespace(cp: u32) -> bool`（覆盖全部 Unicode `Zs` 类 + `\u{FEFF}` + ASCII 空白）
+   - `is_line_terminator(cp: u32) -> bool`（`\n`, `\r`, `\u{2028}`, `\u{2029}`）
+2. 大小写映射与正则表达式展开：
+   - `to_lower(cp: u32, out: &mut [u32; 3]) -> usize`、`to_upper(cp: u32, out: &mut [u32; 3]) -> usize`、`is_cased(cp: u32) -> bool`、`is_case_ignorable(cp: u32) -> bool`（支撑希腊语词尾 Sigma `Σ -> ς/σ` 上下文判定）。
+   - `canonicalize_regex(cp: u32, unicode_mode: bool) -> u32` 与 **`case_fold_equiv(cp: u32, unicode_mode: bool, out: &mut [u32; 4]) -> usize`**（直接向 `rejs_regex` Lazy DFA 与 PikeVM 展开如 `'k'`/`'K'`/`'\u{212A}'` 等价类）。
+3. 完整 ES2024–ES2026 正则属性查询：
+   - Unicode General Category 全部 30 个类别、ECMA-262 Table 65/66 全部二元属性（`ASCII`/`Alphabetic`/`White_Space`/`Hex_Digit`/`IDS_Binary_Operator` 等）、`Script` 与 **`Script_Extensions`**（`\p{scx=...}`）。
+   - ES2024 7 项 **Properties of Strings**（`Basic_Emoji`、`Emoji_Keycap_Sequence`、`RGI_Emoji_Modifier_Sequence`、`RGI_Emoji_Flag_Sequence`、`RGI_Emoji_Tag_Sequence`、`RGI_Emoji_ZWJ_Sequence`、`RGI_Emoji` 排序范围与字符串序列数组，参照 `../git/brimstone/icu/custom_data/*.rs`）。
+4. `norm.rs` 紧凑静态 `ccc`（Canonical Combining Class）、NFD/NFKD 分解与 NFC 合成双映射表，供 `String.prototype.normalize` 零外部依赖运行。
+5. 静态 `.rodata` 页表共享去重以控总体积，并附带可复现 UCD 生成脚本说明（零运行时依赖）。
 
 ## 三、相对参考路径
 
 - `./crate/rejs_unicode/src/`
 - `./skill/rust.md`
-- `../git/quickjs/libunicode.c`
-- `../git/quickjs/libunicode-table.h`
+- `../git/brimstone/icu/custom_data/`
+- `../git/brimstone/src/js/common/unicode_property.rs`
 - `../git/quickjs/unicode_gen.c`
 
 ## 四、验收标准与执行命令
 
 1. 确认 `crate/rejs_unicode/Cargo.toml` 无任何外部运行时依赖。
-2. 单元测试对照 `../git/quickjs/libunicode.c` 抽样验证：BMP 与补充平面标识符合法性（如中文汉字、`\u{1F600}` 非法标识符、`$`、`_`、ZWNJ/ZWJ `ID_Continue`）、全码点 `0..=0x10FFFF` 大小写映射无越界与 panic、常用 `\p{Letter}`/`\p{Script=Han}` 命中。
+2. 单元测试覆盖：希腊语词尾 Sigma (`"Σ"`, `"ΟΔΥΣΣΕΥΣ".toLowerCase()`)、`\u{00A0}`/`\u{FEFF}`/`\u{3000}` 空白判定、`/iu` `'k'`/`'\u{212A}'` 等价类、`RGI_Emoji`/`Basic_Emoji` 属性与 NFC/NFD 经典用例。
 3. 运行 `./sh/clippy.sh` 与 `./test.sh` 全绿通过。

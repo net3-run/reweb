@@ -1,34 +1,36 @@
-# 057 基于 ICU4X 实现 Intl.Locale、Collator、NumberFormat 与 PluralRules
+# 057 基于 ICU4X 2.x 实现 Intl.Locale、Collator、NumberFormat v3 与 PluralRules
 
 目标包: `rejs_intl`
-目标文件: `crate/rejs_intl/{Cargo.toml,clippy.toml}`, `crate/rejs_intl/src/{lib.rs,error.rs,locale.rs,collator.rs,number_fmt.rs,plural.rs}`
+目标文件: `crate/rejs_intl/Cargo.toml`, `crate/rejs_intl/src/{lib.rs,error.rs,locale.rs,collator.rs,number_fmt.rs,plural.rs}`
 前置依赖: `028`, `039`
 
 ## 一、背景与动机
 
-传统引擎依赖庞大 C++ ICU4C（体积动辄 20+ MB）。Unicode 官方纯 Rust 国际化库 **`icu`（ICU4X 2.x）** 采用按组件裁剪与零拷贝序列化数据模型，体积可压缩至传统方案的一小部分且无任何 C++ 依赖。本单为 `rejs_intl` 设计双数据子特性（`intl-compiled-data` 零配置内置数据 vs `intl-external-data` 运行时加载外部数据 Blob），并实现 `Intl` 基础语言标签与格式化核心。
+针对原规划中 ICU4X 2.x 依赖与特性设计的两项隐患：① `RelativeTimeFormat`/`DisplayNames`/`DurationFormat`/`NumberFormat` v3 在 ICU4X 2.x 中需要 **`icu_experimental`**，而外部 `.postcard` Blob 数据加载需要 **`icu_provider_blob`**（+ `icu/serde`）；② `intl-compiled-data` 与 `intl-external-data` 必须可叠加（additive）而非互斥，否则 `--all-features` 编译必定崩溃。同时单线程 `rejs_intl` 严禁携带 `clippy.toml` 同步原语豁免，并全面补齐 `compat_matrix.nt` 所列 `Locale`/`NumberFormat v3`/`PluralRules` 新特性。
 
 ## 二、核心设计与规范要求
 
-1. **模块化 ICU4X 依赖与数据裁剪（`Cargo.toml`）**：
-   - 通过 `cargo add -p rejs_intl icu` 添加必要组件，声明子特性 `intl-compiled-data`（默认随 `intl` 开启）与 `intl-external-data`（允许浏览器宿主从资源包统一加载单一 `.postcard` 数据 Blob，多标签页零重复占用内存）。
-2. **`Intl.Locale` 与全局辅助函数（`locale.rs`）**：
-   - 实现 `Intl.getCanonicalLocales(locales)` 与 `Intl.supportedValuesOf(key)`（`"calendar"`, `"collation"`, `"currency"`, `"numberingSystem"`, `"timeZone"`, `"unit"`）。
-   - 实现 `Intl.Locale(tag, options?)`：`maximize()`/`minimize()`、基础属性与三大浏览器已通过 Baseline 的 `Intl.Locale` Info 扩展访问器/方法（`getCalendars`/`getCollations`/`getHourCycles`/`getNumberingSystems`/`getTimeZones`/`getTextInfo`/`getWeekInfo`）。
-3. **`Intl.Collator`（`collator.rs`）**：
-   - 接入 `icu::collator`，支持 `usage` (`sort`/`search`)、`sensitivity` (`base`/`accent`/`case`/`variant`)、`numeric`、`caseFirst`、`ignorePunctuation`、`compare(a, b)` 与 `resolvedOptions()`。
-   - 联动 `String.prototype.localeCompare`：开启 `intl` 时挂载升级为遵守 `locales`/`options` 的实现。
-4. **`Intl.NumberFormat` 与 `Intl.PluralRules`（`number_fmt.rs`, `plural.rs`）**：
-   - `NumberFormat`：支持 `decimal`/`currency`/`percent`/`unit`、`notation` (`standard`/`scientific`/`engineering`/`compact`)、`signDisplay`、`roundingMode`、`format`/`formatToParts`/`formatRange`/`formatRangeToParts`（支持 `BigInt`）。
-   - `PluralRules`：支持 `cardinal`/`ordinal`、`select`/`selectRange`/`resolvedOptions`。
+1. **ICU4X 2.x 真实组件边界与叠加数据架构（`Cargo.toml`, `lib.rs`）**：
+   - 使用 **`cargo add -p rejs_intl`** 按需接入 `icu`（2.x）、**`icu_experimental`** 与 **`icu_provider_blob`**；**删除多余 `crate/rejs_intl/clippy.toml`**。
+   - `intl-compiled-data` 与 `intl-external-data` 严格**可同时开启**（优先查找运行时注入的外部 `.postcard` `BlobDataProvider`，缺省回退编译期内置数据）。
+2. **`Intl.Locale` 与全局辅函数（`locale.rs`）**：
+   - `Intl.getCanonicalLocales`、`Intl.supportedValuesOf`。
+   - `Intl.Locale`：`maximize()`/`minimize()`、信息访问器（`getCalendars`/`getCollations`/`getHourCycles`/`getNumberingSystems`/`getTimeZones`/`getTextInfo`/`getWeekInfo`）及最新 **`firstDayOfWeek`**、**`variants`** getter（含对应构造器选项验证）。
+3. **`Intl.Collator`（`collator.rs`）**：完整 `usage`/`sensitivity`/`numeric`/`caseFirst`/`ignorePunctuation`/`compare`/`resolvedOptions` + **`supportedLocalesOf`**。
+4. **`Intl.NumberFormat` v3 与 `Intl.PluralRules`（`number_fmt.rs`, `plural.rs`）**：
+   - **`NumberFormat` v3 完整特性**：`roundingIncrement`、`roundingPriority`（`"auto"`/`"morePrecision"`/`"lessPrecision"`）、`trailingZeroDisplay`（`"auto"`/`"stripIfInteger"`）、`useGrouping` 字符串值（`"always"`/`"auto"`/`"min2"`）、`signDisplay: "negative"`、**`format(stringDecimal)` 任意精度字符串十进制格式化**、`formatToParts`/`formatRange`/`formatRangeToParts`/`resolvedOptions`/**`supportedLocalesOf`**。
+   - **`PluralRules` 补全**：支持 `notation`、`compactDisplay`、`roundingMode`、`roundingPriority`、`trailingZeroDisplay`、`select`/`selectRange`/`resolvedOptions`/**`supportedLocalesOf`**。
 
 ## 三、相对参考路径
 
 - `./crate/rejs_intl/src/`
 - `./skill/rust.md`
+- `./issue/compat_matrix.nt`
+- `../git/brimstone/icu/`
 - `../git/quickjs/intl/`
 
 ## 四、验收标准与执行命令
 
-1. 单元测试验证：`Intl.Locale("zh-Hans-CN").maximize()`、中文拼音/笔画排序 `Collator`、多币种与紧凑数字 `NumberFormat.formatToParts`、`PluralRules` 英文序数词与范围选择。
-2. `./sh/clippy.sh` 与 `./test.sh` 全绿通过。
+1. 验证 `crate/rejs_intl/clippy.toml` 不存在，且同时开启 `--features intl-compiled-data,intl-external-data` 与单独开启分别编译通过。
+2. 单元测试覆盖：`Intl.Locale("zh-Hans-CN").{firstDayOfWeek,variants}`、`Collator` 拼音排序、`NumberFormat` v3（`"12345678901234567890.123"` 字符串精确格式、`roundingIncrement`、`useGrouping: "min2"`、`signDisplay: "negative"`）、`PluralRules` `compact` 与 `supportedLocalesOf`。
+3. `./sh/clippy.sh` 与 `./test.sh` 全绿通过。
