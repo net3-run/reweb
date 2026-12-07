@@ -1,6 +1,6 @@
 #!/usr/bin/env -S bun
 import { existsSync } from 'node:fs'
-import { readdir, stat } from 'node:fs/promises'
+import { readdir, readFile, stat } from 'node:fs/promises'
 import { dirname, join, relative, resolve } from 'node:path'
 import read from '@1-/read'
 import { TODO_DIR } from './issueState.js'
@@ -12,6 +12,8 @@ const USAGE =
   LOCAL_PREFIX = './',
   NO_MD = '<no markdown found>',
   PATH_TOKEN_RE = /`((?:\.\.\/git\/|\.\/)[^`\s]*)`/g,
+  // A reference may pin a source location: `../git/v8/src/a.cc:12` or `:12-30`.
+  LINE_SUFFIX_RE = /:(\d+)(?:-\d+)?$/,
   BRACE_RE = /\{([^{}]+)\}/,
   LINK_RE = /\]\(([^)\s]+)\)/g,
   URL_PREFIX_RE = /^[a-z][a-z0-9+.-]*:/i,
@@ -21,10 +23,18 @@ const USAGE =
   refOfLine = (line) => {
     const out_li = []
     for (const [, token] of line.matchAll(PATH_TOKEN_RE)) {
-      if (!isGlob(token)) out_li.push(...braceExpand(token))
+      if (isGlob(token)) continue
+      const hit = token.match(LINE_SUFFIX_RE),
+        path = hit ? token.slice(0, hit.index) : token,
+        ref_line = hit ? Number(hit[1]) : 0
+      braceExpand(path).forEach((item) => out_li.push([item, ref_line]))
     }
     return out_li
   },
+  // The last line of a file has no terminator, so a trailing newline does not
+  // open a new one.
+  lineTotal = (text) =>
+    text === '' ? 0 : text.split('\n').length - (text.endsWith('\n') ? 1 : 0),
   // Markdown link targets are relative to the file that holds the link.
   linkOfLine = (line) => {
     const out_li = []
@@ -63,20 +73,32 @@ export const braceExpand = (path) => {
   // A missing `../git` reference or link is a broken pointer into a reference
   // checkout. A missing `./` path is usually a file the card is about to
   // create, so it is reported as pending and only fails in strict mode.
-  scanRef = (text, ref_dir, link_dir) => {
+  scanRef = async (text, ref_dir, link_dir) => {
     const bad_li = [],
       pending_li = []
     let total = 0
-    const check = (line_no, path, base_dir) => {
+    const check = async (line_no, path, base_dir, ref_line) => {
       ++total
-      if (existsSync(resolve(base_dir, path))) return
-      const sink_li = path.startsWith(LOCAL_PREFIX) ? pending_li : bad_li
-      sink_li.push([line_no, path])
+      const abs_path = resolve(base_dir, path)
+      if (!existsSync(abs_path)) {
+        const sink_li = path.startsWith(LOCAL_PREFIX) ? pending_li : bad_li
+        sink_li.push([line_no, path])
+        return
+      }
+      // A pinned line must exist inside the referenced file.
+      if (
+        ref_line > 0 &&
+        ref_line > lineTotal(await readFile(abs_path, 'utf8'))
+      )
+        bad_li.push([line_no, `${path}:${ref_line}`])
     }
-    text.split('\n').forEach((line, idx) => {
-      refOfLine(line).forEach((path) => check(idx + 1, path, ref_dir))
-      linkOfLine(line).forEach((path) => check(idx + 1, path, link_dir))
-    })
+    const line_li = text.split('\n')
+    for (let idx = 0; idx < line_li.length; ++idx) {
+      for (const [path, ref_line] of refOfLine(line_li[idx]))
+        await check(idx + 1, path, ref_dir, ref_line)
+      for (const path of linkOfLine(line_li[idx]))
+        await check(idx + 1, path, link_dir, 0)
+    }
     return { bad_li, pending_li, total }
   },
   issueRefCheck = async (target_li, root_dir = ROOT, is_strict = false) => {
@@ -96,7 +118,7 @@ export const braceExpand = (path) => {
             bad_li: cur_li,
             pending_li: cur_pending_li,
             total
-          } = scanRef(await read(md_path), root_dir, dirname(md_path)),
+          } = await scanRef(await read(md_path), root_dir, dirname(md_path)),
           collect = (src_li, dest_li) =>
             src_li.forEach(([line_no, path]) =>
               dest_li.push([rel_path, line_no, path])
@@ -134,7 +156,12 @@ if (import.meta.main) {
     is_strict
   )
   const line = ([md_path, line_no, path]) => `${md_path}:${line_no} ${path}`
-  bad_li.forEach((item) => console.log('✗ missing ' + line(item)))
+  bad_li.forEach((item) =>
+    console.log(
+      (LINE_SUFFIX_RE.test(item[2]) ? '✗ line out of range ' : '✗ missing ') +
+        line(item)
+    )
+  )
   if (is_verbose) {
     pending_li.forEach((item) => console.log('… pending ' + line(item)))
   }

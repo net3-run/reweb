@@ -48,7 +48,7 @@ test('braceExpand splits alternatives and keeps plain paths', () => {
 test('scanRef resolves backtick paths from the root and links from the file', async () => {
   const [root] = await setupTree()
   await touch(join(root, 'issue', 'index.md'))
-  const { bad_li, pending_li, total } = scanRef(
+  const { bad_li, pending_li, total } = await scanRef(
     [
       '- `./crate/rejs_core/src/lib.rs`',
       '- `./crate/rejs_core/src/missing.rs`',
@@ -66,6 +66,33 @@ test('scanRef resolves backtick paths from the root and links from the file', as
   ])
   expect(pending_li).toEqual([[2, './crate/rejs_core/src/missing.rs']])
   expect(total).toBe(6)
+})
+
+test('a pinned line must stay inside the referenced file', async () => {
+  const [root, ref] = await setupTree()
+  await writeFile(join(ref, 'v8', 'src', 'b.cc'), 'x\ny\nz\n')
+  const { bad_li, total } = await scanRef(
+    [
+      '- `../git/v8/src/b.cc:3`',
+      '- `../git/v8/src/b.cc:4`',
+      '- `../git/v8/src/b.cc:2-3`',
+      '- `../git/v8/src/b.cc:5-9`',
+      '- `../git/v8/src/a.h:1`',
+      '- `../git/v8/src/{a.h,b.cc}:2`',
+      '- `../git/v8/src/gone.cc:7`',
+      ''
+    ].join('\n'),
+    root,
+    join(root, 'issue', 'todo', '01_x')
+  )
+  expect(bad_li).toEqual([
+    [2, '../git/v8/src/b.cc:4'],
+    [4, '../git/v8/src/b.cc:5'],
+    [5, '../git/v8/src/a.h:1'],
+    [6, '../git/v8/src/a.h:2'],
+    [7, '../git/v8/src/gone.cc']
+  ])
+  expect(total).toBe(8)
 })
 
 test('issueRefCheck walks markdown files and reports missing targets', async () => {
