@@ -1,0 +1,11 @@
+[package]
+name = "rejs_unicode"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Compile-time Unicode property, case-folding and identifier tables for rejs"
+keywords = ["unicode", "javascript", "trie", "case-folding"]
+
+[lints]
+workspace = true

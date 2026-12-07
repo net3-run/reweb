@@ -1,0 +1,14 @@
+[package]
+name = "rejs_object"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "JavaScript object model, hidden classes, strings and arrays for rejs"
+keywords = ["javascript", "engine", "object-model", "typed-array"]
+
+[dependencies]
+thiserror = "2.0.21"
+
+[lints]
+workspace = true

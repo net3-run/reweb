@@ -1,0 +1,14 @@
+[package]
+name = "rejs_temporal"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "TC39 Temporal API implementation for rejs"
+keywords = ["temporal", "javascript", "date-time", "calendar"]
+
+[dependencies]
+thiserror = "2.0.21"
+
+[lints]
+workspace = true

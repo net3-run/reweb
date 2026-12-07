@@ -1,0 +1,31 @@
+[package]
+name = "rejs_capi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "C ABI and QuickJS-compatible embedding interface for rejs"
+keywords = ["javascript", "c-abi", "ffi", "quickjs"]
+
+[lib]
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+rejs_intl = { version = "0.1.0", path = "../rejs_intl", optional = true }
+rejs_jit = { version = "0.1.0", path = "../rejs_jit", optional = true }
+rejs_temporal = { version = "0.1.0", path = "../rejs_temporal", optional = true }
+rejs_wasm = { version = "0.1.0", path = "../rejs_wasm", optional = true }
+thiserror = "2.0.21"
+
+[features]
+default = ["jit", "wasm", "temporal"]
+jit = ["dep:rejs_jit"]
+wasm = ["dep:rejs_wasm"]
+temporal = ["dep:rejs_temporal"]
+intl = ["dep:rejs_intl"]
+full = ["jit", "wasm", "temporal", "intl"]
+qjs-compat = []
+browser = ["full", "qjs-compat"]
+
+[lints]
+workspace = true

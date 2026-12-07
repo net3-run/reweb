@@ -1,0 +1,14 @@
+[package]
+name = "rejs_bench"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Performance benchmarks and compatibility checks for rejs"
+keywords = ["javascript", "benchmark", "performance", "compatibility"]
+
+[dependencies]
+thiserror = "2.0.21"
+
+[lints]
+workspace = true

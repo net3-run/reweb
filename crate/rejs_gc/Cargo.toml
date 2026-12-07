@@ -1,0 +1,14 @@
+[package]
+name = "rejs_gc"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Single-threaded generational garbage collector for the rejs engine"
+keywords = ["javascript", "engine", "garbage-collector", "single-threaded"]
+
+[dependencies]
+thiserror = "2.0.21"
+
+[lints]
+workspace = true
