@@ -3,6 +3,63 @@
 
 use super::prop::{BinaryProperty, GeneralCategory, StringPropertyKind};
 
+/// Number of generated binary properties; `prop.rs` asserts its enum count.
+pub(crate) const BINARY_PROPERTY_COUNT: usize = 53;
+
+const _: () = assert!(BinaryProperty::Ascii as u64 == 0);
+const _: () = assert!(BinaryProperty::AsciiHexDigit as u64 == 1);
+const _: () = assert!(BinaryProperty::Alphabetic as u64 == 2);
+const _: () = assert!(BinaryProperty::Any as u64 == 3);
+const _: () = assert!(BinaryProperty::Assigned as u64 == 4);
+const _: () = assert!(BinaryProperty::BidiControl as u64 == 5);
+const _: () = assert!(BinaryProperty::BidiMirrored as u64 == 6);
+const _: () = assert!(BinaryProperty::CaseIgnorable as u64 == 7);
+const _: () = assert!(BinaryProperty::Cased as u64 == 8);
+const _: () = assert!(BinaryProperty::ChangesWhenCasefolded as u64 == 9);
+const _: () = assert!(BinaryProperty::ChangesWhenCasemapped as u64 == 10);
+const _: () = assert!(BinaryProperty::ChangesWhenLowercased as u64 == 11);
+const _: () = assert!(BinaryProperty::ChangesWhenNfkcCasefolded as u64 == 12);
+const _: () = assert!(BinaryProperty::ChangesWhenTitlecased as u64 == 13);
+const _: () = assert!(BinaryProperty::ChangesWhenUppercased as u64 == 14);
+const _: () = assert!(BinaryProperty::Dash as u64 == 15);
+const _: () = assert!(BinaryProperty::DefaultIgnorableCodePoint as u64 == 16);
+const _: () = assert!(BinaryProperty::Deprecated as u64 == 17);
+const _: () = assert!(BinaryProperty::Diacritic as u64 == 18);
+const _: () = assert!(BinaryProperty::Emoji as u64 == 19);
+const _: () = assert!(BinaryProperty::EmojiComponent as u64 == 20);
+const _: () = assert!(BinaryProperty::EmojiModifier as u64 == 21);
+const _: () = assert!(BinaryProperty::EmojiModifierBase as u64 == 22);
+const _: () = assert!(BinaryProperty::EmojiPresentation as u64 == 23);
+const _: () = assert!(BinaryProperty::ExtendedPictographic as u64 == 24);
+const _: () = assert!(BinaryProperty::Extender as u64 == 25);
+const _: () = assert!(BinaryProperty::GraphemeBase as u64 == 26);
+const _: () = assert!(BinaryProperty::GraphemeExtend as u64 == 27);
+const _: () = assert!(BinaryProperty::HexDigit as u64 == 28);
+const _: () = assert!(BinaryProperty::IdsBinaryOperator as u64 == 29);
+const _: () = assert!(BinaryProperty::IdsTrinaryOperator as u64 == 30);
+const _: () = assert!(BinaryProperty::IdContinue as u64 == 31);
+const _: () = assert!(BinaryProperty::IdStart as u64 == 32);
+const _: () = assert!(BinaryProperty::Ideographic as u64 == 33);
+const _: () = assert!(BinaryProperty::JoinControl as u64 == 34);
+const _: () = assert!(BinaryProperty::LogicalOrderException as u64 == 35);
+const _: () = assert!(BinaryProperty::Lowercase as u64 == 36);
+const _: () = assert!(BinaryProperty::Math as u64 == 37);
+const _: () = assert!(BinaryProperty::NoncharacterCodePoint as u64 == 38);
+const _: () = assert!(BinaryProperty::PatternSyntax as u64 == 39);
+const _: () = assert!(BinaryProperty::PatternWhiteSpace as u64 == 40);
+const _: () = assert!(BinaryProperty::QuotationMark as u64 == 41);
+const _: () = assert!(BinaryProperty::Radical as u64 == 42);
+const _: () = assert!(BinaryProperty::RegionalIndicator as u64 == 43);
+const _: () = assert!(BinaryProperty::SentenceTerminal as u64 == 44);
+const _: () = assert!(BinaryProperty::SoftDotted as u64 == 45);
+const _: () = assert!(BinaryProperty::TerminalPunctuation as u64 == 46);
+const _: () = assert!(BinaryProperty::UnifiedIdeograph as u64 == 47);
+const _: () = assert!(BinaryProperty::Uppercase as u64 == 48);
+const _: () = assert!(BinaryProperty::VariationSelector as u64 == 49);
+const _: () = assert!(BinaryProperty::WhiteSpace as u64 == 50);
+const _: () = assert!(BinaryProperty::XidContinue as u64 == 51);
+const _: () = assert!(BinaryProperty::XidStart as u64 == 52);
+
 pub fn binary_property_by_name(name: &str) -> Option<BinaryProperty> {
   match name {
     "ASCII" => Some(BinaryProperty::Ascii),
