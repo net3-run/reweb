@@ -9,7 +9,7 @@
 
 ## 任务清单
 
-- [../../done/02_gc_object/006_gc_arena_nursery.md](../../done/02_gc_object/006_gc_arena_nursery.md) 实现 Bit-0 转发 8B 堆头、Bump 新生代、固定页 `HandleScope` 与零-`dyn` `CellOps`（包：`rejs_gc`；前置 `002`, `065`）
+- [../../reviewed/02_gc_object/006_gc_arena_nursery.md](../../reviewed/02_gc_object/006_gc_arena_nursery.md) 实现 Bit-0 转发 8B 堆头、Bump 新生代、固定页 `HandleScope` 与零-`dyn` `CellOps`（包：`rejs_gc`；前置 `002`, `065`）（**已归档**）
 - [007_gc_oldgen_barrier.md](007_gc_oldgen_barrier.md) 实现分级老生代、512B 卡片表 + `CardObjectTable`（BOT）与完整 Mark-Remark-Sweep（包：`rejs_gc`；前置 `006`）
 - [008_gc_weak_external_hook.md](008_gc_weak_external_hook.md) 实现 Minor/Major Ephemeron、`KeepDuringJob` 与宿主协同 Trace/两阶段弱清理钩子（包：`rejs_gc`；前置 `007`）
 - [009_object_string_rope.md](009_object_string_rope.md) 实现 16B 头五布局 `JsStr`（跨编码哈希一致与 `Rope` 转发展平）（包：`rejs_object`；前置 `003`, `004`, `005`, `007`, `008`, `065`）
