@@ -5,16 +5,16 @@
 - 波次：第 1 波（核心关键路径起点）
 - 涉及包：`工作区根`、`rejs_core`、`rejs_unicode`、`rejs_macro`（`065` 并行）
 - 前置工期：无
-- 下游解锁：[02_gc_object](../02_gc_object/README.md)、[03_front_compiler](../03_front_compiler/README.md)、[029_regex_engine](../06_builtin_ext/029_regex_engine.md)、[065_macro_gc_object_builtin](../13_macro_snapshot/065_macro_gc_object_builtin.md)
+- 下游解锁：[02_gc_object](../02_gc_object/README.md)、[03_front_compiler](../03_front_compiler/README.md)、[029_regex_engine](../06_builtin_ext/029_regex_engine.md)、[065_macro_gc_object_builtin](../../ing/13_macro_snapshot/065_macro_gc_object_builtin.md)
 
 ## 任务清单
 
 - [../../reviewed/01_workspace_core/001_workspace_scaffold.md](../../reviewed/01_workspace_core/001_workspace_scaffold.md) 初始化 16 包工作区、lint 门禁与单线程约束（**已归档**）
 - [../../reviewed/01_workspace_core/001r1_workspace_v8_cleanup.md](../../reviewed/01_workspace_core/001r1_workspace_v8_cleanup.md) 修订工作区为 19 包 V8 架构并清除 `qjs-compat`（包：`工作区根`、`rejs`、`rejs_capi` 等；前置 `001` 已归档）（**已归档**）
-- [002_core_value_nanbox.md](002_core_value_nanbox.md) 实现负 qNaN 空间 `Value(u64)` NaN-boxing 与核心错误类型（包：`rejs_core`；前置 `001r1`）
+- [../../ing/01_workspace_core/002_core_value_nanbox.md](../../ing/01_workspace_core/002_core_value_nanbox.md) 实现负 qNaN 空间 `Value(u64)` NaN-boxing 与核心错误类型（包：`rejs_core`；前置 `001r1`）
 - [003_core_atom_interner.md](003_core_atom_interner.md) 实现高低数组索引隔离的 `AtomId` 驻留表与 `phf` 预定义表（包：`rejs_core`；前置 `002`）
 - [004_core_num_simd_util.md](004_core_num_simd_util.md) 实现 ECMA 数字解析格式化（`zmij`/`itoa`，`ryu-js` 仅作 dev 差分预言机，进制转换移植 V8 `DoubleToRadixStringView`）及 SIMD 字符串原语（包：`rejs_core`；前置 `002`）
-- [005_unicode_trie_table.md](005_unicode_trie_table.md) 生成零运行时依赖两级 Trie `rejs_unicode` 表（含 `/v` 字符串属性与规范化表）（包：`rejs_unicode`；前置 `001r1`）
+- [../../ing/01_workspace_core/005_unicode_trie_table.md](../../ing/01_workspace_core/005_unicode_trie_table.md) 生成零运行时依赖两级 Trie `rejs_unicode` 表（含 `/v` 字符串属性与规范化表）（包：`rejs_unicode`；前置 `001r1`）
 
 ## 出口验收
 

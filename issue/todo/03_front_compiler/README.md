@@ -4,7 +4,7 @@
 
 - 波次：第 2 波（与 [02_gc_object](../02_gc_object/README.md)、[029_regex_engine](../06_builtin_ext/029_regex_engine.md) 并行）
 - 涉及包：`rejs_parse`、`rejs_bc`
-- 前置工期：[01_workspace_core](../01_workspace_core/README.md)、[065_macro_gc_object_builtin](../13_macro_snapshot/065_macro_gc_object_builtin.md)
+- 前置工期：[01_workspace_core](../01_workspace_core/README.md)、[065_macro_gc_object_builtin](../../ing/13_macro_snapshot/065_macro_gc_object_builtin.md)
 - 下游解锁：[04_vm_ic](../04_vm_ic/README.md)、[066_parse_preparse_lazy](../13_macro_snapshot/066_parse_preparse_lazy.md)
 
 ## 任务清单
