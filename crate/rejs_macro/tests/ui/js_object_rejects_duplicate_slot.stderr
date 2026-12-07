@@ -1,0 +1,6 @@
+error: only one field may be marked with #[js(slot)]
+  --> tests/ui/js_object_rejects_duplicate_slot.rs:10:3
+   |
+10 | /   #[js(slot)]
+11 | |   second: [Value; 2],
+   | |____________________^

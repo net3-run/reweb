@@ -54,6 +54,19 @@ pub mod alias {
   }
 }
 
+const ARRAY_LEN: usize = array::BUILTIN_LI.len();
+const ARRAY_FIRST_NAME: &str = array::BUILTIN_LI[0].name;
+const ARRAY_LAST_LENGTH: u32 = array::BUILTIN_LI[2].length;
+const ARRAY_PUSH: fn(Val, &[Val]) -> Val = array::BUILTIN_LI[0].func;
+
+#[test]
+fn table_is_usable_in_const_context() {
+  assert_eq!(ARRAY_LEN, 3);
+  assert_eq!(ARRAY_FIRST_NAME, "push");
+  assert_eq!(ARRAY_LAST_LENGTH, 2);
+  assert_eq!(ARRAY_PUSH(1, &[2, 3]), 3);
+}
+
 #[test]
 fn table_preserves_order_and_metadata() {
   assert_eq!(array::BUILTIN_LI.len(), 3);

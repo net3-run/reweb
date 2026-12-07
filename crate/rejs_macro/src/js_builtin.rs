@@ -3,11 +3,13 @@
 //! The macro consumes an inline module. Every function marked with
 //! `#[js(name = "...", length = N, kind = ...)]` becomes a `BuiltinDesc`
 //! constant, and all entries are collected into one `const` table.
-//! Unmarked functions stay untouched and can act as local helpers.
+//! Unmarked functions stay untouched and can act as local helpers. Every JS
+//! name in one table must be unique, getter and setter pairs included.
 //!
 //! Everything is evaluated at compile time: the resulting table is a plain
 //! slice of `Copy` descriptors, so the runtime performs no allocation and no
 //! dynamic dispatch. All marked hooks in one block must share one signature.
+//! A module may contain only function items and `use` declarations.
 
 use proc_macro2::{Literal, Span, TokenStream};
 use quote::{format_ident, quote};
@@ -105,8 +107,16 @@ pub(crate) fn expand(attr: TokenStream, item: TokenStream) -> Result<TokenStream
   let mut entry_li = Vec::new();
   let mut shape: Option<SigShape> = None;
   for item in item_li.iter_mut() {
+    // Only hook functions carry descriptors; imports are needed to name the
+    // shared signature, and any other item would sit outside the table.
     let Item::Fn(func) = item else {
-      continue;
+      if matches!(item, Item::Use(_)) {
+        continue;
+      }
+      return Err(Error::new_spanned(
+        item,
+        "js_builtin modules may only contain hook functions and use declarations",
+      ));
     };
     let Some(mark) = parse_mark(&func.attrs)? else {
       continue;
@@ -140,25 +150,36 @@ pub(crate) fn expand(attr: TokenStream, item: TokenStream) -> Result<TokenStream
   for (index, entry) in entry_li.iter().enumerate() {
     if entry_li[..index]
       .iter()
+      .any(|previous| previous.name.value() == entry.name.value())
+    {
+      return Err(Error::new_spanned(
+        &entry.func,
+        format!(
+          "duplicate JS name `{}` in one builtin table; names must be unique",
+          entry.name.value()
+        ),
+      ));
+    }
+    if entry_li[..index]
+      .iter()
       .any(|previous| previous.desc == entry.desc)
     {
       return Err(Error::new_spanned(
         &entry.func,
-        "two builtin hooks map to the same descriptor name; rename one of them",
+        format!(
+          "descriptor `{}` is generated twice; rename one of the hooks",
+          entry.desc
+        ),
       ));
     }
   }
 
   let arg_ty_li = &shape.arg_ty_li;
   let ret_ty = &shape.ret_ty;
+  // Storing every hook into this pointer type lets the compiler accept
+  // equivalent spellings such as a type alias, while a genuine mismatch is
+  // reported at the offending function.
   let fn_ty: Type = parse_quote!(fn(#(#arg_ty_li),*) -> #ret_ty);
-
-  // Every hook must coerce to the shared function pointer type. Letting the
-  // type system check this accepts equivalent spellings such as an alias.
-  let check_li = entry_li.iter().map(|entry| {
-    let func = &entry.func;
-    quote!(const _: #fn_ty = #func;)
-  });
 
   let kind_variant_li: Vec<Ident> = Kind::ORDER_LI
     .iter()
@@ -205,7 +226,6 @@ pub(crate) fn expand(attr: TokenStream, item: TokenStream) -> Result<TokenStream
       pub func: #fn_ty,
     }
 
-    #(#check_li)*
     #(#desc_li)*
 
     /// Static table of builtin descriptors.

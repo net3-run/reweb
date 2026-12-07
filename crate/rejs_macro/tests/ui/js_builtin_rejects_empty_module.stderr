@@ -1,0 +1,5 @@
+error: js_builtin requires at least one function marked with #[js(..)]
+ --> tests/ui/js_builtin_rejects_empty_module.rs:4:9
+  |
+4 | pub mod empty {}
+  |         ^^^^^

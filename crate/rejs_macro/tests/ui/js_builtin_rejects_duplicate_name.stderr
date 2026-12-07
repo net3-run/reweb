@@ -1,0 +1,5 @@
+error: duplicate JS name `same` in one builtin table; names must be unique
+  --> tests/ui/js_builtin_rejects_duplicate_name.rs:11:10
+   |
+11 |   pub fn second(value: u8, _arg_li: &[u8]) -> u8 {
+   |          ^^^^^^

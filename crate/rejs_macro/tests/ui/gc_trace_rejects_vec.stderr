@@ -1,0 +1,5 @@
+error[E0080]: evaluation panicked: assertion failed: !needs_drop::<Bad>()
+  --> tests/ui/gc_trace_rejects_vec.rs:11:10
+   |
+11 | #[derive(GcTrace)]
+   |          ^^^^^^^ evaluation of `_` failed here

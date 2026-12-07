@@ -1,0 +1,5 @@
+error: #[repr(packed)] is not supported: inline slots must stay aligned
+ --> tests/ui/js_object_rejects_packed.rs:7:8
+  |
+7 | struct Bad {
+  |        ^^^

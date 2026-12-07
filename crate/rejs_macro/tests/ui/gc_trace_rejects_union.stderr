@@ -1,0 +1,5 @@
+error: GcTrace cannot be derived for unions
+  --> tests/ui/gc_trace_rejects_union.rs:13:7
+   |
+13 | union Bad {
+   |       ^^^

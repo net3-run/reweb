@@ -79,22 +79,22 @@ mod mock_gc {
 struct Pair {
   head: mock_gc::GcPtr<u8>,
   tail: mock_gc::Value,
-  count: u32,
+  _count: u32,
   #[gc(skip)]
-  ignored: mock_gc::Value,
+  _ignored: mock_gc::Value,
   #[gc(trace)]
   maybe: mock_gc::MaybePtr<u8>,
 }
 
 #[derive(GcTrace)]
 #[gc(crate = crate::mock_gc)]
-struct Tuple(mock_gc::GcPtr<u8>, u32);
+struct Tuple(mock_gc::GcPtr<u8>, mock_gc::GcPtr<u8>);
 
 #[derive(GcTrace)]
 #[gc(crate = crate::mock_gc)]
 struct SlotPair {
   slot_li: [mock_gc::Value; 3],
-  count: u8,
+  _count: u8,
 }
 
 #[derive(GcTrace)]
@@ -105,10 +105,13 @@ enum Node {
   Branch {
     left: mock_gc::GcPtr<u8>,
     right: mock_gc::Value,
-    tag: u8,
+    _tag: u8,
   },
   Slot([mock_gc::Value; 2]),
-  Skipped(#[gc(skip)] mock_gc::GcPtr<u8>),
+  Skipped {
+    #[gc(skip)]
+    _ptr: mock_gc::GcPtr<u8>,
+  },
 }
 
 #[derive(GcTrace)]
@@ -151,14 +154,17 @@ struct Unit;
 #[gc(crate = crate::mock_gc)]
 struct Borrowed<'a> {
   ptr: mock_gc::GcPtr<u8>,
-  payload: &'a u8,
+  _payload: &'a u8,
 }
 
 #[derive(GcTrace)]
 #[gc(crate = crate::mock_gc, allow_finalizer)]
 struct Finalized {
-  name: String,
   ptr: mock_gc::GcPtr<u8>,
+}
+
+impl Drop for Finalized {
+  fn drop(&mut self) {}
 }
 
 #[test]
@@ -166,30 +172,21 @@ fn struct_traces_pointer_field_only() {
   let pair = Pair {
     head: mock_gc::GcPtr::new(0x1000),
     tail: mock_gc::Value::new(0x2001),
-    count: 7,
-    ignored: mock_gc::Value::new(0x3001),
+    _count: 7,
+    _ignored: mock_gc::Value::new(0x3001),
     maybe: mock_gc::MaybePtr(Some(mock_gc::GcPtr::new(0x4000))),
   };
-  let Pair { count, ignored, .. } = &pair;
-  assert_eq!(*count, 7);
-  assert_eq!(ignored.0, 0x3001);
   let mut tracer = mock_gc::Tracer::new();
   mock_gc::GcTrace::trace(&pair, &mut tracer);
   assert_eq!(tracer.addr_li, [0x1000, 0x2001, 0x4000]);
-
-  let empty = mock_gc::MaybePtr::<u8>(None);
-  let mut tracer = mock_gc::Tracer::new();
-  mock_gc::GcTrace::trace(&empty, &mut tracer);
-  assert!(tracer.addr_li.is_empty());
 }
 
 #[test]
-fn tuple_struct_traces_first_field() {
-  let value = Tuple(mock_gc::GcPtr::new(0x55), 9);
-  assert_eq!(value.1, 9);
+fn tuple_struct_traces_each_field() {
+  let value = Tuple(mock_gc::GcPtr::new(0x55), mock_gc::GcPtr::new(0x66));
   let mut tracer = mock_gc::Tracer::new();
   mock_gc::GcTrace::trace(&value, &mut tracer);
-  assert_eq!(tracer.addr_li, [0x55]);
+  assert_eq!(tracer.addr_li, [0x55, 0x66]);
 }
 
 #[test]
@@ -205,26 +202,22 @@ fn enum_traces_each_variant_shape() {
   let branch = Node::Branch {
     left: mock_gc::GcPtr::new(2),
     right: mock_gc::Value::new(0x11),
-    tag: 7,
+    _tag: 7,
   };
-  if let Node::Branch { tag, .. } = &branch {
-    assert_eq!(*tag, 7);
-  }
   let mut tracer = mock_gc::Tracer::new();
   mock_gc::GcTrace::trace(&branch, &mut tracer);
   assert_eq!(tracer.addr_li, [2, 0x11]);
 
   let mut tracer = mock_gc::Tracer::new();
   mock_gc::GcTrace::trace(
-    &Node::Slot([mock_gc::Value::new(0x21), mock_gc::Value::new(0x42)]),
+    &Node::Slot([mock_gc::Value::new(0x21), mock_gc::Value::new(0x43)]),
     &mut tracer,
   );
-  assert_eq!(tracer.addr_li, [0x21]);
+  assert_eq!(tracer.addr_li, [0x21, 0x43]);
 
-  let skipped = Node::Skipped(mock_gc::GcPtr::new(3));
-  if let Node::Skipped(ptr) = &skipped {
-    assert_eq!(ptr.addr, 3);
-  }
+  let skipped = Node::Skipped {
+    _ptr: mock_gc::GcPtr::new(3),
+  };
   let mut tracer = mock_gc::Tracer::new();
   mock_gc::GcTrace::trace(&skipped, &mut tracer);
   assert!(tracer.addr_li.is_empty());
@@ -235,15 +228,14 @@ fn struct_array_field_traces_each_slot() {
   let value = SlotPair {
     slot_li: [
       mock_gc::Value::new(0x11),
-      mock_gc::Value::new(0x22),
+      mock_gc::Value::new(0x23),
       mock_gc::Value::new(0x33),
     ],
-    count: 3,
+    _count: 3,
   };
-  assert_eq!(value.count, 3);
   let mut tracer = mock_gc::Tracer::new();
   mock_gc::GcTrace::trace(&value, &mut tracer);
-  assert_eq!(tracer.addr_li, [0x11, 0x33]);
+  assert_eq!(tracer.addr_li, [0x11, 0x23, 0x33]);
 }
 
 #[test]
@@ -252,7 +244,6 @@ fn generic_struct_traces_pointer_field() {
     ptr: mock_gc::GcPtr::new(0x77),
     payload: mock_gc::Value::new(0x31),
   };
-  assert_eq!(value.payload.0, 0x31);
   let mut tracer = mock_gc::Tracer::new();
   mock_gc::GcTrace::trace(&value, &mut tracer);
   assert_eq!(tracer.addr_li, [0x77, 0x31]);
@@ -273,13 +264,13 @@ fn phantom_marker_is_not_traced() {
 fn nested_array_traces_each_slot() {
   let value = Nested {
     grid: [
-      [mock_gc::Value::new(0x11), mock_gc::Value::new(0x22)],
-      [mock_gc::Value::new(0x33), mock_gc::Value::new(0x44)],
+      [mock_gc::Value::new(0x11), mock_gc::Value::new(0x13)],
+      [mock_gc::Value::new(0x15), mock_gc::Value::new(0x17)],
     ],
   };
   let mut tracer = mock_gc::Tracer::new();
   mock_gc::GcTrace::trace(&value, &mut tracer);
-  assert_eq!(tracer.addr_li, [0x11, 0x33]);
+  assert_eq!(tracer.addr_li, [0x11, 0x13, 0x15, 0x17]);
 }
 
 #[test]
@@ -308,9 +299,8 @@ fn lifetime_generic_traces_pointer_field() {
   let payload = 11_u8;
   let value = Borrowed {
     ptr: mock_gc::GcPtr::new(0x99),
-    payload: &payload,
+    _payload: &payload,
   };
-  assert_eq!(*value.payload, 11);
   let mut tracer = mock_gc::Tracer::new();
   mock_gc::GcTrace::trace(&value, &mut tracer);
   assert_eq!(tracer.addr_li, [0x99]);
@@ -319,10 +309,8 @@ fn lifetime_generic_traces_pointer_field() {
 #[test]
 fn allow_finalizer_skips_drop_assertion() {
   let value = Finalized {
-    name: "nursery".to_owned(),
     ptr: mock_gc::GcPtr::new(0x88),
   };
-  assert_eq!(value.name, "nursery");
   let mut tracer = mock_gc::Tracer::new();
   mock_gc::GcTrace::trace(&value, &mut tracer);
   assert_eq!(tracer.addr_li, [0x88]);

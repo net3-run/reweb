@@ -1,0 +1,6 @@
+error: the inline slot field must be the last field
+ --> tests/ui/js_object_rejects_non_tail_slot.rs:8:3
+  |
+8 | /   #[js(slot)]
+9 | |   slot_li: [Value; 2],
+  | |_____________________^
