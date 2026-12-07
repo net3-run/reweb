@@ -1,0 +1,5 @@
+error[E0080]: evaluation panicked: assertion failed: ::core::mem::size_of::<Value>() > 0
+ --> tests/ui/js_object_rejects_zero_size_slot.rs:5:1
+  |
+5 | #[js_object]
+  | ^^^^^^^^^^^^ evaluation of `_::_` failed here

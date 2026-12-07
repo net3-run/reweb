@@ -24,6 +24,13 @@ pub struct TailObj<const N: usize> {
 
 #[js_object]
 #[repr(C)]
+pub struct GenericObj<T> {
+  pub tag: u32,
+  pub slot_li: [T; 2],
+}
+
+#[js_object]
+#[repr(C)]
 pub struct TupleObj(pub u32, pub [Value; 2]);
 
 #[js_object]
@@ -111,6 +118,28 @@ fn const_generic_slot_count_tracks_parameter() {
   assert!(TailObj::<3>::is_inline_slot_offset(
     TailObj::<3>::INLINE_SLOT_START
   ));
+}
+
+#[test]
+fn generic_slot_element_tracks_parameter_size() {
+  assert_eq!(GenericObj::<u32>::INLINE_SLOT_SIZE, size_of::<u32>());
+  assert_eq!(GenericObj::<u32>::INLINE_SLOT_COUNT, 2);
+  assert_eq!(
+    GenericObj::<u32>::INLINE_SLOT_START,
+    offset_of!(GenericObj<u32>, slot_li)
+  );
+  assert_eq!(
+    GenericObj::<u32>::INLINE_SLOT_END,
+    GenericObj::<u32>::INLINE_SLOT_START + 2 * size_of::<u32>()
+  );
+
+  let obj = GenericObj::<u32> {
+    tag: 1,
+    slot_li: [3, 4],
+  };
+  assert_eq!(obj.inline_slot_li(), &[3, 4][..]);
+  assert_eq!(obj.inline_slot_at(1), Some(&4));
+  assert_eq!(obj.inline_slot_at(2), None);
 }
 
 #[test]

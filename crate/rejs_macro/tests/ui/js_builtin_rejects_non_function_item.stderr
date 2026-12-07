@@ -1,0 +1,6 @@
+error: js_builtin modules may only contain hook functions and use declarations
+ --> tests/ui/js_builtin_rejects_non_function_item.rs:5:3
+  |
+5 | /   #[js(name = "value")]
+6 | |   pub const VALUE: u8 = 1;
+  | |__________________________^

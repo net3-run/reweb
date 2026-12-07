@@ -62,6 +62,22 @@ fn rewrites_byte_literal() {
   assert_eq!(is_x(u32::from(b'y')), 0);
 }
 
+/// A char literal in the guard or the arm body is not a pattern, so it must
+/// keep its `char` type; both positions would stop compiling if rewritten.
+fn guard_and_body_keep_char(code: u32, last: char) -> char {
+  match_u32!(match code {
+    '+' if last == 'x' => 'x',
+    _ => 'y',
+  })
+}
+
+#[test]
+fn guard_and_arm_body_keep_char_literal() {
+  assert_eq!(guard_and_body_keep_char(u32::from(b'+'), 'x'), 'x');
+  assert_eq!(guard_and_body_keep_char(u32::from(b'+'), 'y'), 'y');
+  assert_eq!(guard_and_body_keep_char(u32::from(b'-'), 'x'), 'y');
+}
+
 #[test]
 fn nested_expansion_keeps_working() {
   fn pair(first: u32, second: u32) -> u8 {

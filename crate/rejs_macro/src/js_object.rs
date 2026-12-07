@@ -7,8 +7,9 @@
 //!
 //! The final field is the slot array. It may be marked explicitly with
 //! `#[js(slot)]`; a marked field must still be last so that the slots form
-//! the object's variable tail. Slot elements are expected to be non-zero
-//! sized, normally `Value`.
+//! the object's variable tail. Slot elements must be non-zero sized, normally
+//! `Value`; a zero-sized element is rejected at compile time because its
+//! offsets would all collapse to the same address.
 
 use proc_macro2::TokenStream;
 use quote::quote;
@@ -62,17 +63,40 @@ pub(crate) fn expand(attr: TokenStream, item: TokenStream) -> Result<TokenStream
   let generics = &item.generics;
   let (impl_generics, ty_generics, where_clause) = generics.split_for_impl();
 
+  // A zero-sized slot element makes every inline slot share one address, so
+  // the offset maths would silently collapse to zero width. A concrete layout
+  // is rejected eagerly; when the element may mention a generic parameter the
+  // assertion lives in `INLINE_SLOT_SIZE`, evaluated per instantiation.
+  let concrete = generics.params.is_empty();
+  let eager_size_check = if concrete {
+    quote! {
+      const _: () = assert!(::core::mem::size_of::<#elem>() > 0);
+    }
+  } else {
+    quote!()
+  };
+  let size_expr = if concrete {
+    quote!(size_of::<#elem>())
+  } else {
+    quote!({
+      assert!(::core::mem::size_of::<#elem>() > 0);
+      size_of::<#elem>()
+    })
+  };
+
   Ok(quote! {
     #item
 
     const _: () = {
+      #eager_size_check
       use ::core::mem::{offset_of, size_of};
       impl #impl_generics #name #ty_generics #where_clause {
         /// Byte offset from the object start to the first inline slot.
         pub const INLINE_SLOT_START: usize = offset_of!(Self, #member);
 
-        /// Size in bytes of one inline slot.
-        pub const INLINE_SLOT_SIZE: usize = size_of::<#elem>();
+        /// Size in bytes of one inline slot. A zero-sized element is rejected
+        /// at compile time.
+        pub const INLINE_SLOT_SIZE: usize = #size_expr;
 
         /// Number of inline slots stored in the object tail.
         pub const INLINE_SLOT_COUNT: usize = #len;

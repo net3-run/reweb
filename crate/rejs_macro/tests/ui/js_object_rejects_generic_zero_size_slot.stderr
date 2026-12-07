@@ -1,0 +1,11 @@
+error[E0080]: evaluation panicked: assertion failed: ::core::mem::size_of::<T>() > 0
+ --> tests/ui/js_object_rejects_generic_zero_size_slot.rs:3:1
+  |
+3 | #[js_object]
+  | ^^^^^^^^^^^^ evaluation of `_::<impl Bad<()>>::INLINE_SLOT_SIZE` failed here
+
+note: erroneous constant encountered
+  --> tests/ui/js_object_rejects_generic_zero_size_slot.rs:12:22
+   |
+12 | const _SIZE: usize = Bad::<()>::INLINE_SLOT_SIZE;
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^

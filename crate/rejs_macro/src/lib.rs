@@ -47,8 +47,9 @@ pub fn derive_gc_trace(input: TokenStream) -> TokenStream {
 /// Validate a `#[repr(C)]` object layout and generate inline-slot helpers.
 ///
 /// The last field must be an array (normally `[Value; N]`). The macro checks
-/// `#[repr(C)]`, rejects packed layouts and emits the inline slot start/end
-/// offsets, the slot count and zero-cost slice accessors.
+/// `#[repr(C)]`, rejects packed layouts and zero-sized slot elements, and
+/// emits the inline slot start/end offsets, the slot count and zero-cost slice
+/// accessors.
 #[proc_macro_attribute]
 pub fn js_object(attr: TokenStream, item: TokenStream) -> TokenStream {
   emit(js_object::expand(attr.into(), item.into()))
@@ -58,7 +59,8 @@ pub fn js_object(attr: TokenStream, item: TokenStream) -> TokenStream {
 ///
 /// Hook functions are marked with `#[js(name = "...", length = N, kind = ...)]`
 /// where `kind` is one of `function`, `method`, `getter`, `setter` or
-/// `constructor`. All marked functions must share one signature.
+/// `constructor`. All marked functions must share one signature, and JS names
+/// must be unique within one table, getter and setter pairs included.
 #[proc_macro_attribute]
 pub fn js_builtin(attr: TokenStream, item: TokenStream) -> TokenStream {
   emit(js_builtin::expand(attr.into(), item.into()))
